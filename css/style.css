@@ -104,6 +104,8 @@ input, select, textarea {
   align-items: center;
   gap: 7px;
   flex-wrap: nowrap;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .pill {
@@ -112,6 +114,8 @@ input, select, textarea {
   font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .pill-mode {
@@ -128,6 +132,12 @@ input, select, textarea {
   background: rgba(46, 173, 102, 0.25);
   border: 1px solid rgba(133, 238, 179, 0.45);
   color: #dcffe9;
+}
+
+.pill-rules {
+  background: rgba(255, 214, 102, 0.2);
+  border: 1px solid rgba(255, 224, 138, 0.45);
+  color: #fff3c4;
 }
 
 .top-actions {
@@ -497,6 +507,99 @@ button:disabled {
   line-height: 1.5;
 }
 
+/* 房主建房与规则区醒目双选大开关 */
+.host-preconfig-panel {
+  background: #fff4e0;
+  border: 2px solid #efc67c;
+  border-radius: 14px;
+  padding: 12px 13px;
+  margin: 10px 0 4px;
+}
+
+.preconfig-header {
+  font-size: 13px;
+  font-weight: 900;
+  color: #8a4b08;
+  margin-bottom: 9px;
+}
+
+.preconfig-inline-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.rule-switch-block {
+  margin-bottom: 11px;
+}
+
+.rule-switch-title {
+  font-size: 13px;
+  font-weight: 900;
+  color: #4a3319;
+  margin-bottom: 6px;
+}
+
+.seg-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.seg-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 11px;
+  background: #ffffff;
+  border: 2px solid #dfd0b8;
+  color: #5c4832;
+  position: relative;
+}
+
+.seg-btn strong {
+  font-size: 13px;
+  font-weight: 900;
+  display: block;
+  margin-bottom: 2px;
+}
+
+.seg-btn small {
+  font-size: 11px;
+  color: #857057;
+  line-height: 1.3;
+}
+
+.seg-btn.active {
+  background: linear-gradient(135deg, #fff6e8 0%, #ffe9c7 100%);
+  border-color: #e04f33;
+  color: #3a220d;
+  box-shadow: 0 3px 10px rgba(217, 78, 52, 0.16);
+}
+
+.seg-btn.active strong {
+  color: #c2361c;
+}
+
+.seg-btn.active::after {
+  content: "✓";
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: #e04f33;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .form-row {
   display: flex;
   flex-direction: column;
@@ -699,11 +802,18 @@ button:disabled {
   margin-bottom: 8px;
 }
 
-/* 玩家积分榜 */
+/* 玩家积分榜（兼容 2~8 人自动滚动） */
+.players-list-panel {
+  max-height: 44%;
+  min-height: 0;
+}
+
 .players-scoreboard {
   display: flex;
   flex-direction: column;
   gap: 7px;
+  overflow-y: auto;
+  padding-right: 2px;
 }
 
 .player-row-card {
@@ -1358,6 +1468,189 @@ button:disabled {
   z-index: 2;
 }
 
+.ticket-gained-badge {
+  position: absolute;
+  top: -7px;
+  left: -6px;
+  background: linear-gradient(135deg, #17b964, #0f8a48);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 900;
+  padding: 1px 6px;
+  border-radius: 999px;
+  box-shadow: 0 2px 6px rgba(15, 138, 72, 0.4);
+  z-index: 3;
+  animation: gainPulse 0.9s ease-in-out infinite;
+}
+
+.ticket-card.just-gained {
+  box-shadow: 0 0 0 2.5px #22c55e, 0 4px 10px rgba(34, 197, 94, 0.25);
+  transform: translateY(-2px);
+}
+
+@keyframes gainPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.14); }
+}
+
+/* 掷骰抽车票中央高清大卡揭晓浮层 */
+.ticket-draw-overlay {
+  position: absolute;
+  top: 42px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(45, 31, 16, 0.94);
+  border: 2px solid #f5c258;
+  border-radius: 18px;
+  padding: 10px 16px 12px;
+  color: #fff9ec;
+  z-index: 24;
+  box-shadow: 0 12px 32px rgba(20, 12, 4, 0.38);
+  text-align: center;
+  pointer-events: none;
+  animation: drawPopIn 0.26s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+
+@keyframes drawPopIn {
+  from { opacity: 0; transform: translateX(-50%) scale(0.82) translateY(-10px); }
+  to { opacity: 1; transform: translateX(-50%) scale(1) translateY(0); }
+}
+
+.draw-overlay-title {
+  font-size: 12.5px;
+  font-weight: 900;
+  color: #ffe299;
+  margin-bottom: 8px;
+  letter-spacing: 0.5px;
+}
+
+.draw-overlay-cards {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  align-items: center;
+}
+
+.drawn-ticket-big {
+  min-width: 106px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 2.5px solid #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.drawn-ticket-big .dt-sym {
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1.05;
+}
+
+.drawn-ticket-big .dt-name {
+  font-size: 13px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.drawn-ticket-big .dt-plus {
+  font-size: 11px;
+  font-weight: 900;
+  background: #16a34a;
+  color: #fff;
+  padding: 1px 8px;
+  border-radius: 999px;
+}
+
+/* 秘密终点抽卡揭晓大弹窗 & GO! 万能选票大卡弹窗 */
+.secret-draw-modal {
+  max-width: 440px;
+  text-align: center;
+  background: linear-gradient(160deg, #fffdf8 0%, #fff2d4 100%);
+  border: 3px solid #e6a82e;
+}
+
+.secret-card-back-box {
+  background: repeating-linear-gradient(-45deg, #4b356b, #4b356b 12px, #5c4382 12px, #5c4382 24px);
+  border: 3px solid #ffd166;
+  border-radius: 16px;
+  padding: 24px 18px;
+  color: #fff9ec;
+  margin: 10px 0 14px;
+  box-shadow: 0 8px 22px rgba(48, 28, 78, 0.3);
+}
+
+.big-city-card-showcase {
+  background: #fffdf9;
+  border: 2.5px solid #ebb238;
+  border-radius: 16px;
+  padding: 16px 16px 14px;
+  margin: 10px 0 14px;
+  box-shadow: 0 6px 18px rgba(180, 120, 20, 0.14);
+}
+
+.big-goal-formula {
+  background: #e7f9ee;
+  border: 1.5px solid #7fd9a4;
+  color: #136838;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.5;
+  padding: 9px 12px;
+  border-radius: 11px;
+  margin: 10px 0;
+  text-align: left;
+}
+
+.go-pick-modal {
+  max-width: 500px;
+  text-align: center;
+}
+
+.go-pick-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.go-pick-big-card {
+  padding: 12px 6px;
+  border-radius: 13px;
+  border: 2.5px solid #ccc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.go-pick-big-card:hover {
+  transform: translateY(-3px);
+}
+
+.new-card-badge {
+  background: linear-gradient(135deg, #ff3b30, #ff9500);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 900;
+  padding: 1px 6px;
+  border-radius: 999px;
+  margin-left: 4px;
+  animation: gainPulse 1.1s ease-in-out infinite;
+}
+
+.new-public-drawn-box {
+  background: #f2f8ff;
+  border: 1.5px dashed #69aee8;
+  border-radius: 12px;
+  padding: 9px 12px;
+  margin-bottom: 14px;
+  text-align: left;
+  font-size: 12.5px;
+  color: #1c4e80;
+}
+
 .dock-controls {
   display: flex;
   align-items: center;
@@ -1737,8 +2030,23 @@ button:disabled {
   }
 
   .pill-mode,
-  .pill-goal {
+  .pill-goal,
+  .pill-rules {
     display: none !important;
+  }
+
+  .preconfig-inline-row {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .go-pick-cards-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .drawn-ticket-big {
+    min-width: 92px;
+    padding: 6px 9px;
   }
 
   .top-actions {
@@ -2017,6 +2325,10 @@ button:disabled {
     min-height: 34px;
     padding-top: 2px;
     padding-bottom: 2px;
+  }
+  .ticket-draw-overlay {
+    top: 30px;
+    padding: 6px 12px;
   }
   .mobile-target-strip {
     display: none !important;
