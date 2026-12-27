@@ -73,13 +73,16 @@
   // 六面骰的6个面：5种颜色 + 1个 GO!
   const DICE_FACES = ['red', 'yellow', 'blue', 'green', 'purple', 'wild'];
 
-  // 玩家默认配色与可爱旅行棋子形象
+  // 玩家默认配色与可爱旅行棋子形象（支持 2 ~ 8 人同场畅玩！）
   const PLAYER_PRESETS = [
     { name: '小红探险家', color: '#E63946', accent: '#FFD6D9', avatar: '🎒', badge: '红旗' },
     { name: '小蓝航海家', color: '#1D78DC', accent: '#D6EBFF', avatar: '🧭', badge: '蓝帆' },
     { name: '小黄地理迷', color: '#E89B0C', accent: '#FFF1CC', avatar: '📷', badge: '金星' },
     { name: '小绿博物家', color: '#249E5B', accent: '#D7F7E5', avatar: '🐼', badge: '翠竹' },
-    { name: '小紫漫游者', color: '#8446DC', accent: '#EBDDFF', avatar: '🪁', badge: '紫燕' }
+    { name: '小紫漫游者', color: '#8446DC', accent: '#EBDDFF', avatar: '🪁', badge: '紫燕' },
+    { name: '小橙登山家', color: '#F46036', accent: '#FFE2D6', avatar: '🦊', badge: '橙峰' },
+    { name: '小青徐霞客', color: '#0D9488', accent: '#CCFBF1', avatar: '🚂', badge: '青云' },
+    { name: '小粉旅行家', color: '#DB2777', accent: '#FCE7F3', avatar: '🐯', badge: '粉荷' }
   ];
 
   /**
@@ -366,7 +369,7 @@
     });
   });
 
-  const CITY_MAP = {};
+  const CITY_MAP = Object.create(null);
   CITIES.forEach((c) => {
     CITY_MAP[c.id] = c;
   });
@@ -501,8 +504,8 @@
     { from: 'xishuangbanna', to: 'nanning', color: 'purple' }
   ];
 
-  // 构建邻接表
-  const ADJACENCY = {};
+  // 构建无原型纯净邻接表（防止 __proto__ / constructor 原型链属性碰撞）
+  const ADJACENCY = Object.create(null);
   CITIES.forEach((c) => {
     ADJACENCY[c.id] = [];
   });

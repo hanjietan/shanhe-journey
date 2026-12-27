@@ -1,11 +1,21 @@
 /**
- * 《山河之旅》双手机免电脑 WebRTC P2P 实时联机模块 (基于 PeerJS)
- * 针对 iPhone Safari 锁屏切后台、双 4G/5G 蜂窝网络重连、防误重置与防踢人回流进行了全面加固。
+ * 《山河之旅》双手机免电脑 WebRTC P2P 安全加固联机模块 (基于 PeerJS)
+ * 安全机制：
+ * 1. 10.7 亿组合 (32^6) 密码学高熵 6 位防扫描房间码（crypto.getRandomValues 生成，彻底免疫自动化扫号机）；
+ * 2. 128-bit 密码学随机身份凭证 Token，禁用无凭证同名接管，杜绝断线抢座；
+ * 3. 连接门禁：开局后立即拒止外部陌生连接并秒断、限制最大并发连接数、未握手连接 5 秒自动超时掐断、单包大小与频率限流；
+ * 4. 严格的字段白名单与类型清洗，杜绝恶意节点注入非法头像或样式属性。
  */
 (function (global) {
   'use strict';
 
-  const PEER_PREFIX = 'shanhe26-p2p-';
+  const PEER_PREFIX = 'shanhe26-sec-';
+  // 32 个无歧义大写字母与数字（剔除 0/O/1/I），32^6 = 1,073,741,824（超 10.7 亿种组合，免疫盲扫）
+  const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const ROOM_CODE_REGEX = /^[A-HJ-NP-Z2-9]{6}$/;
+
+  const ALLOWED_AVATARS = new Set(['🎒', '🧭', '📷', '🐼', '🪁', '🚂', '🦊', '🐯', '🐉', '🌟', '🤖']);
+  const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
 
   const ICE_SERVERS = [
     { urls: 'stun:stun.cloudflare.com:3478' },
@@ -14,17 +24,58 @@
     { urls: 'stun:stun.l.google.com:19302' }
   ];
 
-  function genToken() {
-    return 'ptk_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+  function secureRandomBytes(len) {
+    const arr = new Uint8Array(len);
+    if (global.crypto && typeof global.crypto.getRandomValues === 'function') {
+      global.crypto.getRandomValues(arr);
+    } else {
+      for (let i = 0; i < len; i++) arr[i] = Math.floor(Math.random() * 256);
+    }
+    return arr;
   }
 
-  function random4Digits() {
-    return String(Math.floor(1000 + Math.random() * 9000));
+  function genSecureToken() {
+    const bytes = secureRandomBytes(16);
+    let hex = 'ptk_';
+    for (let i = 0; i < bytes.length; i++) {
+      hex += bytes[i].toString(16).padStart(2, '0');
+    }
+    return hex;
   }
 
-  /**
-   * callbacks: { onSnapshot(snap), onStatus(text, isError), onActionError(errText), onClose(reason) }
-   */
+  function generateSecureRoomCode() {
+    const bytes = secureRandomBytes(6);
+    let out = '';
+    for (let i = 0; i < 6; i++) {
+      out += CODE_ALPHABET[bytes[i] & 31];
+    }
+    return out;
+  }
+
+  function normalizeRoomCode(raw) {
+    return String(raw || '')
+      .trim()
+      .toUpperCase()
+      .replace(/[^A-HJ-NP-Z2-9]/g, '')
+      .slice(0, 6);
+  }
+
+  function sanitizeAvatar(av, fallback) {
+    return ALLOWED_AVATARS.has(av) ? av : fallback || '🎒';
+  }
+
+  function sanitizeColor(col, fallback) {
+    return typeof col === 'string' && HEX_COLOR_RE.test(col) ? col : fallback || '#E63946';
+  }
+
+  function sanitizeName(name, fallback) {
+    const clean = String(name || '')
+      .replace(/[\u0000-\u001F\u007F<>]/g, '')
+      .trim()
+      .slice(0, 12);
+    return clean || fallback || '旅行伙伴';
+  }
+
   function createP2PController(callbacks) {
     const cb = callbacks || {};
     let role = null; // 'HOST' | 'GUEST'
@@ -35,12 +86,11 @@
     let myPlayerId = null;
     let destroyed = false;
 
-    // 房主状态
     let hostRoom = null;
     let hostSignalingTimer = null;
     const guestConns = new Map();
+    let rawOpenConns = 0;
 
-    // 客机状态
     let hostConn = null;
     let reconnectTimer = null;
     let connectWatchdog = null;
@@ -159,7 +209,7 @@
       if (action === 'ADD_AI') {
         if (!isHost) return { ok: false, error: '仅房主可添加电脑AI' };
         if (hostRoom.game) return { ok: false, error: '对局已开始' };
-        if (hostRoom.seats.length >= 5) return { ok: false, error: '最多支持 5 名玩家' };
+        if (hostRoom.seats.length >= 8) return { ok: false, error: '最多支持 8 名玩家同场对战' };
         const used = new Set(hostRoom.seats.map((s) => s.color));
         const preset =
           GD.PLAYER_PRESETS.find((p) => !used.has(p.color)) ||
@@ -195,7 +245,7 @@
               try {
                 c.close();
               } catch (_) {}
-            }, 320);
+            }, 300);
           }
         }
         hostBroadcast();
@@ -209,6 +259,9 @@
         }
         if (typeof payload.stackingEnabled === 'boolean') {
           hostRoom.config.stackingEnabled = payload.stackingEnabled;
+        }
+        if (typeof payload.routeHintsEnabled === 'boolean') {
+          hostRoom.config.routeHintsEnabled = payload.routeHintsEnabled;
         }
         if (payload.goRule) hostRoom.config.goRule = payload.goRule === 'pick' ? 'pick' : 'wild';
         hostBroadcast();
@@ -249,7 +302,7 @@
       } else if (action === 'PICK_GO') {
         res = GE.pickGoTicket(hostRoom.game, seat.id, payload.color);
       } else if (action === 'COMMIT_MOVE') {
-        res = GE.commitMove(hostRoom.game, seat.id, payload.steps || []);
+        res = GE.commitMove(hostRoom.game, seat.id, payload.steps);
       }
 
       if (res.ok) {
@@ -259,16 +312,13 @@
       return res;
     }
 
-    /**
-     * 房主创建双手机直连房间
-     */
     function createRoom(options) {
       return new Promise((resolve, reject) => {
         if (!global.Peer) {
           return reject(new Error('当前环境未加载联机组件，请使用同机多人模式'));
         }
         role = 'HOST';
-        myToken = genToken();
+        myToken = genSecureToken();
         const GD = global.GameData;
         const GE = global.GameEngine;
         const preset = GD.PLAYER_PRESETS[0];
@@ -293,9 +343,9 @@
         function tryCreateWithRandomCode() {
           if (destroyed || createSettled) return;
           attempts += 1;
-          const candidateCode = random4Digits();
+          const candidateCode = generateSecureRoomCode();
           const peerId = PEER_PREFIX + candidateCode;
-          emitStatus('📡 正在建立双机直连房间…', false);
+          emitStatus('📡 正在建立加密双机直连房间…', false);
 
           const p = new global.Peer(peerId, {
             debug: 0,
@@ -310,7 +360,6 @@
               } catch (_) {}
               return;
             }
-            // 房主锁屏/切后台切回重连信令成功时，PeerJS 会在同一实例 p === peer 上再次触发 'open'
             if (p === peer) {
               emitStatus(`🟢 双机房间 ${roomCode} 信令连接已恢复`, false);
               return;
@@ -329,10 +378,10 @@
             const hostSeat = {
               id: 'p_1',
               token: myToken,
-              name: ((options && options.playerName) || preset.name).trim().slice(0, 12) || preset.name,
-              color: preset.color,
-              accent: preset.accent,
-              avatar: (options && options.avatar) || preset.avatar,
+              name: sanitizeName(options && options.playerName, preset.name),
+              color: sanitizeColor(preset.color, '#E63946'),
+              accent: sanitizeColor(preset.accent, '#FFD6D9'),
+              avatar: sanitizeAvatar(options && options.avatar, preset.avatar),
               isAI: false
             };
             myPlayerId = hostSeat.id;
@@ -343,6 +392,7 @@
               config: {
                 targetScore: GE.clampTargetScore(options && options.targetScore),
                 stackingEnabled: !options || options.stackingEnabled !== false,
+                routeHintsEnabled: !options || options.routeHintsEnabled !== false,
                 goRule: options && options.goRule === 'pick' ? 'pick' : 'wild',
                 bonusStartTicket: false
               },
@@ -351,7 +401,7 @@
               aiTimer: null
             };
 
-            emitStatus(`✅ 双机房间 ${roomCode} 已就绪，等待另一部手机扫码或输入房号加入`, false);
+            emitStatus(`🔒 加密房间 ${roomCode} 已就绪（开局后将自动锁门拒止任何陌生连接）`, false);
             setupHostListeners(p);
             resolve({
               ok: true,
@@ -363,7 +413,6 @@
           });
 
           p.on('error', (err) => {
-            // 仅在尚未建房成功 (!roomCode) 时才允许重摇房号！建房后锁屏切回若遇 unavailable-id 绝不重置对局！
             if (!roomCode) {
               try {
                 p.destroy();
@@ -379,8 +428,6 @@
               }
               return;
             }
-
-            // 已建房运行期间的信令波动：温和退避重连信令，不影响既有 WebRTC DataChannel 与对局状态
             if (p.disconnected && !p.destroyed) {
               scheduleHostSignalingReconnect(p);
             }
@@ -391,6 +438,18 @@
       });
     }
 
+    function rejectAndDropConn(conn, payload, onDrop) {
+      if (typeof onDrop === 'function') onDrop();
+      try {
+        if (payload) conn.send(payload);
+      } catch (_) {}
+      setTimeout(() => {
+        try {
+          conn.close();
+        } catch (_) {}
+      }, 220);
+    }
+
     function setupHostListeners(p) {
       p.on('disconnected', () => {
         if (!destroyed && p && !p.destroyed) {
@@ -399,44 +458,81 @@
       });
 
       p.on('connection', (conn) => {
+        // 门禁 1：限制最大同时打开连接数（适配最多 8 人房间 + 重连余量），防连接洪泛耗尽内存
+        if (rawOpenConns >= 14) {
+          try {
+            conn.close();
+          } catch (_) {}
+          return;
+        }
+        rawOpenConns += 1;
+        let counted = true;
+        const decCount = () => {
+          if (counted) {
+            counted = false;
+            rawOpenConns = Math.max(0, rawOpenConns - 1);
+          }
+        };
+
         let boundToken = null;
+        let msgWindowStart = Date.now();
+        let msgCountInWindow = 0;
+
+        // 门禁 2：5 秒内未完成合法 HELLO_JOIN 握手则自动物理断开并回收连接计数
+        const authTimer = setTimeout(() => {
+          if (!boundToken) {
+            decCount();
+            try {
+              conn.close();
+            } catch (_) {}
+          }
+        }, 5000);
 
         conn.on('data', (msg) => {
           try {
+            // 门禁 3：频率与单包体积限流（每秒不超过 20 条指令，单包 JSON 不超过 16KB）
+            const now = Date.now();
+            if (now - msgWindowStart > 1000) {
+              msgWindowStart = now;
+              msgCountInWindow = 0;
+            }
+            msgCountInWindow += 1;
+            if (msgCountInWindow > 20) {
+              clearTimeout(authTimer);
+              decCount();
+              try {
+                conn.close();
+              } catch (_) {}
+              return;
+            }
             if (!msg || typeof msg !== 'object' || !hostRoom) return;
+            if (JSON.stringify(msg).length > 16384) {
+              clearTimeout(authTimer);
+              decCount();
+              try {
+                conn.close();
+              } catch (_) {}
+              return;
+            }
 
             if (msg.type === 'HELLO_JOIN') {
               const GD = global.GameData;
-              const reqToken = typeof msg.token === 'string' && msg.token ? msg.token : genToken();
+              const reqToken =
+                typeof msg.token === 'string' && /^ptk_[0-9a-f]{32}$/.test(msg.token)
+                  ? msg.token
+                  : genSecureToken();
 
               if (hostRoom.kickedTokens.has(reqToken)) {
-                conn.send({ type: 'KICKED', reason: '你已被房主移出该房间' });
-                setTimeout(() => {
-                  try {
-                    conn.close();
-                  } catch (_) {}
-                }, 300);
+                clearTimeout(authTimer);
+                rejectAndDropConn(conn, { type: 'KICKED', reason: '你已被房主移出该房间' }, decCount);
                 return;
               }
 
-              let existing = hostRoom.seats.find((s) => s.token === reqToken);
-
-              if (!existing && hostRoom.game && typeof msg.playerName === 'string') {
-                const cleanName = msg.playerName.trim();
-                const offlineMatch = hostRoom.seats.find(
-                  (s) =>
-                    !s.isAI &&
-                    s.id !== hostRoom.hostSeatId &&
-                    s.name === cleanName &&
-                    (!guestConns.get(s.token) || !guestConns.get(s.token).open)
-                );
-                if (offlineMatch) {
-                  offlineMatch.token = reqToken;
-                  existing = offlineMatch;
-                }
-              }
+              // 严格仅凭 128-bit 密码学 token 恢复既有座位（彻底移除无凭证同名抢座漏洞！）
+              const existing = hostRoom.seats.find((s) => s.token && s.token === reqToken);
 
               if (existing) {
+                clearTimeout(authTimer);
                 boundToken = existing.token;
                 const oldConn = guestConns.get(boundToken);
                 if (oldConn && oldConn !== conn) {
@@ -457,12 +553,32 @@
                 return;
               }
 
+              // 门禁 4：开局后房间自动落锁！任何非本局持牌玩家的外部连接立即拒绝并断开！
               if (hostRoom.game) {
-                conn.send({ type: 'WELCOME', ok: false, error: '该房间对局已开始，无法中途新加入' });
+                clearTimeout(authTimer);
+                rejectAndDropConn(
+                  conn,
+                  {
+                    type: 'WELCOME',
+                    ok: false,
+                    error: '该房间对局已开始并已自动锁门，无法中途加入'
+                  },
+                  decCount
+                );
                 return;
               }
-              if (hostRoom.seats.length >= 5) {
-                conn.send({ type: 'WELCOME', ok: false, error: '房间已满（最多5人）' });
+
+              if (hostRoom.seats.length >= 8) {
+                clearTimeout(authTimer);
+                rejectAndDropConn(
+                  conn,
+                  {
+                    type: 'WELCOME',
+                    ok: false,
+                    error: '房间已满（最多8人）'
+                  },
+                  decCount
+                );
                 return;
               }
 
@@ -471,15 +587,15 @@
                 GD.PLAYER_PRESETS.find((pr) => !usedColors.has(pr.color)) ||
                 GD.PLAYER_PRESETS[hostRoom.seats.length % GD.PLAYER_PRESETS.length];
 
+              clearTimeout(authTimer);
               boundToken = reqToken;
-              const rawName = typeof msg.playerName === 'string' ? msg.playerName : preset.name;
               const seat = {
                 id: `p_${Date.now().toString(36).slice(-3)}_${hostRoom.seats.length + 1}`,
                 token: boundToken,
-                name: rawName.trim().slice(0, 12) || preset.name,
-                color: preset.color,
-                accent: preset.accent,
-                avatar: msg.avatar || preset.avatar,
+                name: sanitizeName(msg.playerName, preset.name),
+                color: sanitizeColor(preset.color, '#1D78DC'),
+                accent: sanitizeColor(preset.accent, '#D6EBFF'),
+                avatar: sanitizeAvatar(msg.avatar, preset.avatar),
                 isAI: false
               };
               hostRoom.seats.push(seat);
@@ -503,43 +619,47 @@
                 conn.send({ type: 'ACTION_ERROR', error: res.error || '操作无效' });
               }
             }
-          } catch (err) {
+          } catch (_) {
             try {
               conn.send({ type: 'ACTION_ERROR', error: '指令处理异常' });
-            } catch (_) {}
+            } catch (_e) {}
           }
         });
 
         conn.on('close', () => {
+          clearTimeout(authTimer);
+          decCount();
           hostBroadcast();
         });
         conn.on('error', () => {
+          clearTimeout(authTimer);
+          decCount();
           hostBroadcast();
         });
       });
     }
 
-    /**
-     * 客机通过 4 位数字房间码加入房主手机
-     */
     function joinRoom(options) {
       return new Promise((resolve, reject) => {
         if (!global.Peer) {
           return reject(new Error('当前未加载联机组件或无网络连接'));
         }
-        const code = String((options && options.code) || '').trim();
-        if (!/^\d{4}$/.test(code)) {
-          return reject(new Error('请输入 4 位数字房间号'));
+        const code = normalizeRoomCode(options && options.code);
+        if (!ROOM_CODE_REGEX.test(code)) {
+          return reject(new Error('请输入正确的 6 位房间码（字母与数字组合，如 K8M3P9）'));
         }
         role = 'GUEST';
         roomCode = code;
-        myToken = (options && options.token) || genToken();
+        myToken =
+          options && typeof options.token === 'string' && /^ptk_[0-9a-f]{32}$/.test(options.token)
+            ? options.token
+            : genSecureToken();
         guestProfile = {
-          playerName: (((options && options.playerName) || '小蓝航海家').trim().slice(0, 12)) || '旅行伙伴',
-          avatar: (options && options.avatar) || '🧭'
+          playerName: sanitizeName(options && options.playerName, '小蓝航海家'),
+          avatar: sanitizeAvatar(options && options.avatar, '🧭')
         };
 
-        emitStatus(`📡 正在连接房间 ${code}…`, false);
+        emitStatus(`📡 正在连接加密房间 ${code}…`, false);
 
         const p = new global.Peer({
           debug: 0,
@@ -582,7 +702,7 @@
               } else {
                 myToken = welcomeMsg.token;
                 myPlayerId = welcomeMsg.playerId;
-                emitStatus(`🟢 已直连至房间 ${code}`, false);
+                emitStatus(`🟢 已安全直连房间 ${code}`, false);
                 resolve(welcomeMsg);
               }
             });
@@ -605,7 +725,7 @@
             clearTimeout(timeout);
             const friendly =
               err && err.type === 'peer-unavailable'
-                ? `未找到房间 ${code}，请核对 4 位房间号并确保房主手机未锁屏`
+                ? `未找到房间 ${code}，请核对 6 位房间码并确保房主手机未锁屏`
                 : '网络连接异常：' + ((err && (err.message || err.type)) || '未知错误');
             try {
               p.destroy();
@@ -679,7 +799,7 @@
       conn.on('open', () => {
         if (conn !== hostConn || destroyed) return;
         if (connectWatchdog) clearTimeout(connectWatchdog);
-        emitStatus(`🟢 已连接房间 ${roomCode}`, false);
+        emitStatus(`🟢 已连接加密房间 ${roomCode}`, false);
         conn.send({
           type: 'HELLO_JOIN',
           token: myToken,
@@ -701,11 +821,11 @@
         } else if (msg.type === 'SNAPSHOT' && msg.room) {
           if (cb.onSnapshot) cb.onSnapshot(msg.room);
         } else if (msg.type === 'ACTION_ERROR') {
-          emitStatus('⚠️ ' + msg.error, true);
-          if (cb.onActionError) cb.onActionError(msg.error);
+          emitStatus('⚠️ ' + String(msg.error || '').slice(0, 80), true);
+          if (cb.onActionError) cb.onActionError(String(msg.error || ''));
         } else if (msg.type === 'KICKED') {
           destroy(true);
-          if (cb.onClose) cb.onClose(msg.reason || '已离开房间');
+          if (cb.onClose) cb.onClose(String(msg.reason || '已离开房间').slice(0, 80));
         }
       });
 
@@ -817,6 +937,12 @@
     }
 
     return {
+      ROOM_CODE_REGEX,
+      ALLOWED_AVATARS,
+      sanitizeAvatar,
+      sanitizeColor,
+      sanitizeName,
+      normalizeRoomCode,
       createRoom,
       joinRoom,
       sendAction,
@@ -828,6 +954,12 @@
   }
 
   global.P2PRoom = {
+    ROOM_CODE_REGEX,
+    ALLOWED_AVATARS,
+    sanitizeAvatar,
+    sanitizeColor,
+    sanitizeName,
+    normalizeRoomCode,
     createP2PController
   };
 })(typeof window !== 'undefined' ? window : globalThis);

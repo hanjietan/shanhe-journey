@@ -47,14 +47,15 @@
    */
   function createGame(playerConfigs, options) {
     const GD = getGameData();
-    if (!Array.isArray(playerConfigs) || playerConfigs.length < 2 || playerConfigs.length > 5) {
-      throw new Error('参战玩家人数必须在 2 ~ 5 人之间');
+    if (!Array.isArray(playerConfigs) || playerConfigs.length < 2 || playerConfigs.length > 8) {
+      throw new Error('参战玩家人数必须在 2 ~ 8 人之间');
     }
 
     const opts = options || {};
     const config = {
       targetScore: clampTargetScore(opts.targetScore),
       stackingEnabled: opts.stackingEnabled !== false,
+      routeHintsEnabled: opts.routeHintsEnabled !== false,
       goRule: opts.goRule === 'pick' ? 'pick' : 'wild',
       bonusStartTicket: Boolean(opts.bonusStartTicket)
     };
@@ -191,6 +192,7 @@
 
     let goToPick = 0;
     const gainedNames = [];
+    const gainedTickets = [];
 
     [f1, f2].forEach((face) => {
       if (face === 'wild' && state.config.goRule === 'pick') {
@@ -198,6 +200,7 @@
         gainedNames.push('🌈GO!(待选色)');
       } else {
         player.tickets[face] = (player.tickets[face] || 0) + 1;
+        gainedTickets.push(face);
         const tInfo = GD.TICKET_TYPES[face];
         gainedNames.push(`${tInfo.emoji}${tInfo.shortName}`);
       }
@@ -209,18 +212,20 @@
       addLog(
         state,
         'dice',
-        `🎲 ${player.name} 掷出了 ${gainedNames.join(' + ')}，请自选 ${goToPick} 张任意颜色车票！`
+        `🎲 ${player.name} 抽到了 ${gainedNames.join(' + ')}，请自选 ${goToPick} 张任意颜色车票！`
       );
     } else {
       state.pendingGoPicks = 0;
       state.turnPhase = 'MOVE';
-      addLog(state, 'dice', `🎲 ${player.name} 掷出了 ${gainedNames.join(' + ')}！`);
+      addLog(state, 'dice', `🎲 ${player.name} 抽到了车票：${gainedNames.join(' + ')}！`);
     }
 
     state.lastEvent = {
       type: 'DICE_ROLLED',
       playerId: player.id,
       dice: [f1, f2],
+      gainedTickets,
+      goToPick,
       ts: Date.now()
     };
 
@@ -275,15 +280,18 @@
    */
   function computeReachablePaths(startCityId, tickets, maxSteps, blockedCities) {
     const GD = getGameData();
-    const limit = typeof maxSteps === 'number' ? maxSteps : 12;
+    if (!GD.CITY_MAP[startCityId] || !tickets || typeof tickets !== 'object') {
+      return {};
+    }
+    const limit = typeof maxSteps === 'number' && maxSteps >= 0 ? Math.floor(maxSteps) : 12;
     const results = {};
     const initRem = {
-      red: tickets.red || 0,
-      yellow: tickets.yellow || 0,
-      blue: tickets.blue || 0,
-      green: tickets.green || 0,
-      purple: tickets.purple || 0,
-      wild: tickets.wild || 0
+      red: Math.max(0, tickets.red || 0),
+      yellow: Math.max(0, tickets.yellow || 0),
+      blue: Math.max(0, tickets.blue || 0),
+      green: Math.max(0, tickets.green || 0),
+      purple: Math.max(0, tickets.purple || 0),
+      wild: Math.max(0, tickets.wild || 0)
     };
     results[startCityId] = { steps: [], wildUsed: 0, stepCount: 0, remaining: Object.assign({}, initRem) };
 
@@ -596,11 +604,14 @@
     const secretCity = GD.CITY_MAP[player.secretCityId];
     const totalWithSecret = player.score + (secretCity ? secretCity.points : 0);
     let won = false;
+    let winReason = null;
 
     if (finalCityId === player.secretCityId && totalWithSecret >= state.config.targetScore) {
       won = true;
+      winReason = 'SECRET_GOAL';
       state.status = 'FINISHED';
       state.winnerId = player.id;
+      state.winReason = winReason;
       addLog(
         state,
         'win',
@@ -608,10 +619,14 @@
       );
     }
 
-    // 极端兜底：若牌堆与桌面公共卡全部耗尽后连续 40 个玩家回合仍无人抵达终点完赛，按含秘密终点总分最高者裁定获胜（防死锁）
+    // 牌堆与桌面公共卡全部耗尽兜底：若全场已无人够分冲线则立即按总分结算；若有人够分则给予 10 轮冲刺期后结算
     if (!won && state.deck.length === 0 && state.publicCards.length === 0) {
       state.emptyDeckTurns = (state.emptyDeckTurns || 0) + 1;
-      if (state.emptyDeckTurns >= state.players.length * 10) {
+      const anyCanReachTarget = state.players.some((p) => {
+        const sc = GD.CITY_MAP[p.secretCityId];
+        return p.score + (sc ? sc.points : 0) >= state.config.targetScore;
+      });
+      if (!anyCanReachTarget || state.emptyDeckTurns >= state.players.length * 10) {
         let bestP = state.players[0];
         let bestTot = -1;
         state.players.forEach((p) => {
@@ -623,8 +638,10 @@
           }
         });
         won = true;
+        winReason = 'DECK_EXHAUSTED';
         state.status = 'FINISHED';
         state.winnerId = bestP.id;
+        state.winReason = winReason;
         addLog(
           state,
           'win',
@@ -643,6 +660,7 @@
       checkedInCardId,
       newPublicCardId,
       won,
+      winReason,
       ts: Date.now()
     };
 
