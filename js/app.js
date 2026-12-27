@@ -86,6 +86,7 @@
     seenInitialSecretByPlayer: {}, // playerId -> boolean（记录每位玩家开局是否已弹窗看过秘密终点大卡）
     justGainedTickets: null, // { playerId, counts: { red: 1, ... } }
     latestNewPublicCardId: null, // 最新从牌堆翻出的那张公共目标卡 ID
+    goTrayMinimized: false, // GO! 选色托盘是否临时折叠看大图
     drawOverlayTimer: null,
     aiTimer: null,
     rollTimer: null,
@@ -324,7 +325,6 @@
   function isAnyModalOrDrawerOpen() {
     return [
       'secretDrawModal',
-      'goPickModal',
       'passPhoneModal',
       'checkinModal',
       'victoryModal',
@@ -1217,30 +1217,54 @@
   }
 
   function syncGoPickModal(g, curr) {
-    const modal = $('goPickModal');
+    const tray = $('goPickModal');
     if (!g || g.status !== 'PLAYING' || g.turnPhase !== 'PICK_GO' || !isLocalPlayerTurn()) {
-      modal.classList.add('hidden');
+      tray.classList.add('hidden');
       return;
     }
-    $('goPickModalTitle').textContent = `请点击领取 ${g.pendingGoPicks} 张你需要的旅行车票卡`;
+    tray.classList.toggle('minimized', Boolean(app.goTrayMinimized));
+    $('goPickModalTitle').textContent = `自选领取 ${g.pendingGoPicks} 张车票（可随时拖动查看上方地图与目标）`;
+
+    const currCity = curr ? GameData.CITY_MAP[curr.cityId] : null;
+    const adjColors = new Set();
+    if (curr && GameData.ADJACENCY[curr.cityId]) {
+      GameData.ADJACENCY[curr.cityId].forEach((e) => adjColors.add(e.color));
+    }
+    const adjDots = ['red', 'yellow', 'blue', 'green', 'purple']
+      .filter((c) => adjColors.has(c))
+      .map((c) => GameData.TICKET_TYPES[c].emoji)
+      .join('');
+    if ($('goPickLocHint')) {
+      $('goPickLocHint').textContent = currCity
+        ? `📍 当前在【${currCity.name}】· 出发线 ${adjDots}`
+        : '';
+    }
+    if ($('btnGoToggleTray')) {
+      $('btnGoToggleTray').textContent = app.goTrayMinimized ? '🔼 展开选票大卡' : '🔽 收起看大图';
+    }
+
     const busy = app.onlineActionPending;
     $('goPickCardsGrid').innerHTML = ['red', 'yellow', 'blue', 'green', 'purple']
       .map((c) => {
         const t = GameData.TICKET_TYPES[c];
         const have = (curr && curr.tickets[c]) || 0;
+        const hasDirectLine = adjColors.has(c);
         return `
           <button type="button" class="go-pick-big-card"
                   style="background:${t.lightBg};border-color:${t.color};color:${t.border}"
                   data-modal-pick-go="${c}" ${busy ? 'disabled' : ''}>
-            <span style="font-size:24px;font-weight:900;color:${t.color}">${t.symbol}</span>
-            <strong style="font-size:13.5px;">${t.shortName}</strong>
-            <span style="font-size:11px;color:#6e5a42;">手牌已有 ${have} 张</span>
-            <span class="pts-medal" style="background:${t.color};font-size:11px;margin-top:2px;">点击领取 +1</span>
+            <div class="go-card-top-line">
+              <span style="font-size:17px;font-weight:900;color:${t.color}">${t.symbol}</span>
+              <strong style="font-size:12.5px;">${t.shortName}</strong>
+            </div>
+            ${hasDirectLine ? `<span class="go-adj-tag">当前城相连</span>` : `<span style="font-size:9.5px;color:#9b8870;">已有 ${have} 张</span>`}
+            ${hasDirectLine ? `<span style="font-size:10px;color:#6e5a42;">手牌已有 ${have}</span>` : ''}
+            <span class="pts-medal" style="background:${t.color};font-size:10.5px;padding:1px 7px;margin-top:1px;">+1 领取</span>
           </button>
         `;
       })
       .join('');
-    modal.classList.remove('hidden');
+    tray.classList.remove('hidden');
   }
 
   // ==================== 同机多人“换人传手机”提醒 ====================
@@ -2057,7 +2081,7 @@
       app.justGainedTickets &&
       app.justGainedTickets.playerId === ticketOwner.id &&
       app.plannedSteps.length === 0 &&
-      g.turnPhase === 'MOVE';
+      (g.turnPhase === 'MOVE' || g.turnPhase === 'PICK_GO');
 
     $('dockTickets').innerHTML = ['red', 'yellow', 'blue', 'green', 'purple', 'wild']
       .map((k) => {
@@ -2109,16 +2133,23 @@
       `;
       $('btnRollDice').addEventListener('click', triggerRollDice);
     } else if (g.turnPhase === 'PICK_GO') {
-      const pickBtns = ['red', 'yellow', 'blue', 'green', 'purple']
-        .map((c) => {
-          const t = GameData.TICKET_TYPES[c];
-          return `<button type="button" class="btn-color-pick" style="background:${t.color}" data-pick-go="${c}" ${busy ? 'disabled' : ''}>+${t.shortName}</button>`;
-        })
-        .join('');
-      controls.innerHTML = `<div class="go-pick-bar"><span style="font-size:12px;font-weight:900;">🌈选票:</span>${pickBtns}</div>`;
-      controls.querySelectorAll('button[data-pick-go]').forEach((b) => {
-        b.addEventListener('click', () => triggerPickGo(b.dataset.pickGo));
-      });
+      if (app.goTrayMinimized) {
+        const pickBtns = ['red', 'yellow', 'blue', 'green', 'purple']
+          .map((c) => {
+            const t = GameData.TICKET_TYPES[c];
+            return `<button type="button" class="btn-color-pick" style="background:${t.color}" data-pick-go="${c}" ${busy ? 'disabled' : ''}>+${t.shortName}</button>`;
+          })
+          .join('');
+        controls.innerHTML = `<div class="go-pick-bar"><span style="font-size:12px;font-weight:900;">🌈选票:</span>${pickBtns}</div>`;
+        controls.querySelectorAll('button[data-pick-go]').forEach((b) => {
+          b.addEventListener('click', () => triggerPickGo(b.dataset.pickGo));
+        });
+      } else {
+        controls.innerHTML = `
+          ${diceHtml}
+          <span style="font-size:12px;font-weight:800;color:#6a359c;">👆 看地图选上方色卡</span>
+        `;
+      }
     } else if (g.turnPhase === 'MOVE') {
       controls.innerHTML = `
         ${diceHtml}
@@ -2311,6 +2342,7 @@
     app.lastHandledEventTs = ev.ts;
 
     if (ev.type === 'DICE_ROLLED') {
+      app.goTrayMinimized = false;
       const roller = GameEngine.getPlayerById(g, ev.playerId);
       const counts = { red: 0, yellow: 0, blue: 0, green: 0, purple: 0, wild: 0 };
       (ev.dice || []).forEach((f) => {
@@ -2877,6 +2909,19 @@
       const btn = e.target.closest('button[data-modal-pick-go]');
       if (btn) triggerPickGo(btn.dataset.modalPickGo);
     });
+    if ($('btnGoLocateMe')) {
+      $('btnGoLocateMe').addEventListener('click', () => {
+        if (!app.game) return;
+        const curr = GameEngine.getCurrentPlayer(app.game);
+        if (curr) panToCity(curr.cityId, isCompactMobileScreen() ? 1.85 : 1.4);
+      });
+    }
+    if ($('btnGoToggleTray')) {
+      $('btnGoToggleTray').addEventListener('click', () => {
+        app.goTrayMinimized = !app.goTrayMinimized;
+        if (app.game) renderAllGameUI();
+      });
+    }
 
     if ($('btnPhoneGuide')) {
       $('btnPhoneGuide').addEventListener('click', () => {
