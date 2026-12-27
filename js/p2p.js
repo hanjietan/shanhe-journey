@@ -1,7 +1,7 @@
 /**
  * 《山河之旅》双手机免电脑 WebRTC P2P 安全加固联机模块 (基于 PeerJS)
  * 安全机制：
- * 1. 10.7 亿组合 (32^6) 密码学高熵 6 位防扫描房间码（crypto.getRandomValues 生成，彻底免疫自动化扫号机）；
+ * 1. 密码学随机 4 位数字房间号（crypto.getRandomValues 无偏采样 1000~9999，配合独立安全命名空间与开局自动落锁门禁）；
  * 2. 128-bit 密码学随机身份凭证 Token，禁用无凭证同名接管，杜绝断线抢座；
  * 3. 连接门禁：开局后立即拒止外部陌生连接并秒断、限制最大并发连接数、未握手连接 5 秒自动超时掐断、单包大小与频率限流；
  * 4. 严格的字段白名单与类型清洗，杜绝恶意节点注入非法头像或样式属性。
@@ -9,10 +9,8 @@
 (function (global) {
   'use strict';
 
-  const PEER_PREFIX = 'shanhe26-sec-';
-  // 32 个无歧义大写字母与数字（剔除 0/O/1/I），32^6 = 1,073,741,824（超 10.7 亿种组合，免疫盲扫）
-  const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  const ROOM_CODE_REGEX = /^[A-HJ-NP-Z2-9]{6}$/;
+  const PEER_PREFIX = 'shanhe26-sec4-';
+  const ROOM_CODE_REGEX = /^\d{4}$/;
 
   const ALLOWED_AVATARS = new Set(['🎒', '🧭', '📷', '🐼', '🪁', '🚂', '🦊', '🐯', '🐉', '🌟', '🤖']);
   const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
@@ -44,20 +42,21 @@
   }
 
   function generateSecureRoomCode() {
-    const bytes = secureRandomBytes(6);
-    let out = '';
-    for (let i = 0; i < 6; i++) {
-      out += CODE_ALPHABET[bytes[i] & 31];
+    for (let i = 0; i < 16; i++) {
+      const bytes = secureRandomBytes(2);
+      const val = (bytes[0] << 8) | bytes[1];
+      if (val < 63000) {
+        return String(1000 + (val % 9000));
+      }
     }
-    return out;
+    const fb = secureRandomBytes(2);
+    return String(1000 + (((fb[0] << 8) | fb[1]) % 9000));
   }
 
   function normalizeRoomCode(raw) {
     return String(raw || '')
-      .trim()
-      .toUpperCase()
-      .replace(/[^A-HJ-NP-Z2-9]/g, '')
-      .slice(0, 6);
+      .replace(/\D/g, '')
+      .slice(0, 4);
   }
 
   function sanitizeAvatar(av, fallback) {
@@ -345,7 +344,7 @@
           attempts += 1;
           const candidateCode = generateSecureRoomCode();
           const peerId = PEER_PREFIX + candidateCode;
-          emitStatus('📡 正在建立加密双机直连房间…', false);
+          emitStatus('📡 正在建立加密多人直连房间…', false);
 
           const p = new global.Peer(peerId, {
             debug: 0,
@@ -361,7 +360,7 @@
               return;
             }
             if (p === peer) {
-              emitStatus(`🟢 双机房间 ${roomCode} 信令连接已恢复`, false);
+              emitStatus(`🟢 多人房间 ${roomCode} 信令连接已恢复`, false);
               return;
             }
             if (createSettled) {
@@ -646,7 +645,7 @@
         }
         const code = normalizeRoomCode(options && options.code);
         if (!ROOM_CODE_REGEX.test(code)) {
-          return reject(new Error('请输入正确的 6 位房间码（字母与数字组合，如 K8M3P9）'));
+          return reject(new Error('请输入正确的 4 位数字房间号（如 3826）'));
         }
         role = 'GUEST';
         roomCode = code;
@@ -725,7 +724,7 @@
             clearTimeout(timeout);
             const friendly =
               err && err.type === 'peer-unavailable'
-                ? `未找到房间 ${code}，请核对 6 位房间码并确保房主手机未锁屏`
+                ? `未找到房间 ${code}，请核对 4 位房间号并确保房主手机未锁屏`
                 : '网络连接异常：' + ((err && (err.message || err.type)) || '未知错误');
             try {
               p.destroy();

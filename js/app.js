@@ -9,7 +9,7 @@
   const VALID_AVATAR_SET = new Set(AVATAR_CHOICES.concat(['🤖']));
   const VALID_LOG_TYPES = new Set(['system', 'dice', 'ticket', 'move', 'stay', 'checkin', 'win']);
   const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
-  const ROOM_CODE_RE = /^[A-HJ-NP-Z2-9]{6}$/;
+  const ROOM_CODE_RE = /^\d{4}$/;
   const SESSION_KEY = 'shanhe_room_session_v2';
 
   // 不带人模式下同城多枚棋子的并排扇形散开偏移量（最多 8 人固定方位且避开下方城市名牌）
@@ -148,10 +148,8 @@
       return P2PRoom.normalizeRoomCode(raw);
     }
     return String(raw || '')
-      .trim()
-      .toUpperCase()
-      .replace(/[^A-HJ-NP-Z2-9]/g, '')
-      .slice(0, 6);
+      .replace(/\D/g, '')
+      .slice(0, 4);
   }
 
   /**
@@ -732,7 +730,7 @@
       $('joinRoomCode').value = code;
       const name = $('joinNickname').value.trim() || '小蓝航海家';
       if (!ROOM_CODE_RE.test(code)) {
-        showNotice('请输入正确的 6 位房间码（例如 K8M3P9）');
+        showNotice('请输入正确的 4 位数字房间号（例如 3826）');
         return;
       }
       const btn = $('btnJoinRoom');
