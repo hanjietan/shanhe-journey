@@ -83,7 +83,7 @@
           <span class="tab-icon">📲</span>
           <div>
             <strong>多手机 / 多设备联机（2~8人各自屏幕）</strong>
-            <small>多部手机或电脑扫码 / 输6位房号同房对战 · 户外 4G/5G 免电脑直连</small>
+            <small>多部手机或电脑扫码 / 输4位房号同房对战 · 户外 4G/5G 免电脑直连</small>
           </div>
         </button>
       </div>
@@ -246,22 +246,22 @@
               </div>
             </div>
 
-            <button id="btnCreateRoom" class="btn-primary btn-xl">✨ 创建 6 位安全房间号（含扫码二维码）</button>
+            <button id="btnCreateRoom" class="btn-primary btn-xl">✨ 创建 4 位房间号（含扫码二维码）</button>
           </div>
 
           <!-- 右侧：第 2~8 位好友加入房间 -->
           <div class="online-box">
             <h3>🔑 好友加入：第 2 ~ 8 位玩家进房</h3>
             <p class="hint-text" style="margin-top:0;margin-bottom:12px;">
-              支持多部 iPhone、安卓手机、iPad 或电脑同时加入同一个房间！可直接用<strong>手机相机扫房主屏幕上的二维码</strong>一键进房，或在下方输入 6 位房间码：
+              支持多部 iPhone、安卓手机、iPad 或电脑同时加入同一个房间！可直接用<strong>手机相机扫房主屏幕上的二维码</strong>一键进房，或在下方输入 4 位房间号：
             </p>
             <label class="form-row">
               <span>你的旅行家昵称</span>
               <input type="text" id="joinNickname" maxlength="12" value="小蓝航海家" placeholder="输入你的昵称" />
             </label>
             <label class="form-row">
-              <span>输入房主屏幕上的 6 位房间码</span>
-              <input type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" id="joinRoomCode" maxlength="10" placeholder="K8M3P9" class="room-code-input" />
+              <span>输入房主屏幕上的 4 位房间号</span>
+              <input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" spellcheck="false" id="joinRoomCode" maxlength="8" placeholder="3826" class="room-code-input" />
             </label>
             <button id="btnJoinRoom" class="btn-accent btn-xl">🚀 加入多人房间</button>
           </div>
@@ -271,8 +271,8 @@
         <div id="onlineWaitingRoom" class="waiting-room hidden">
           <div class="room-banner">
             <div class="room-code-wrap">
-              <span class="room-code-label">6 位防扫描多人房间码（最多 8 人）</span>
-              <strong id="displayRoomCode" class="room-code-big">------</strong>
+              <span class="room-code-label">4 位多人房间号（最多 8 人）</span>
+              <strong id="displayRoomCode" class="room-code-big">----</strong>
             </div>
 
             <div id="qrCodeBox" class="qr-invite-box hidden">
@@ -297,7 +297,7 @@
                 <button id="btnOnlineAddAI" class="btn-small">+ 添加电脑AI同玩</button>
               </div>
               <div id="onlineSeatsList" class="seats-list"></div>
-              <p class="hint-text">💡 所有朋友可同时扫码或输入上方 6 位房号加入（支持 2～8 人），房主也可添加电脑 AI 一起热闹对战！</p>
+              <p class="hint-text">💡 所有朋友可同时扫码或输入上方 4 位房号加入（支持 2～8 人），房主也可添加电脑 AI 一起热闹对战！</p>
             </div>
 
             <div class="settings-box">
@@ -592,8 +592,8 @@
         <div class="rule-block">
           <h4>方案 A：2 ~ 8 部手机各自拿着手机联机对战（推荐 🌟）</h4>
           <p>1️⃣ 所有手机用浏览器打开在线链接（iPhone Safari 点底部分享 → <strong>「添加到主屏幕」</strong> 还能变成全屏桌面 App 图标）。</p>
-          <p>2️⃣ 房主手机选 <strong>「📲 多手机 / 多设备联机」</strong>，在醒目开关处选好 <strong>「能不能带人」</strong> 与 <strong>「提示能走到哪 / 自己算步数」</strong>，点创建房间即可生成二维码与 6 位房号。</p>
-          <p>3️⃣ 其余第 2～8 部手机直接用相机扫房主屏幕二维码（或输 6 位房号）即可全部进房同玩！</p>
+          <p>2️⃣ 房主手机选 <strong>「📲 多手机 / 多设备联机」</strong>，在醒目开关处选好 <strong>「能不能带人」</strong> 与 <strong>「提示能走到哪 / 自己算步数」</strong>，点创建房间即可生成二维码与 4 位房号。</p>
+          <p>3️⃣ 其余第 2～8 部手机直接用相机扫房主屏幕二维码（或输 4 位房号）即可全部进房同玩！</p>
         </div>
         <div class="rule-block">
           <h4>方案 B：无网飞机/高铁 · 一部手机 2 ~ 8 人轮流同玩</h4>

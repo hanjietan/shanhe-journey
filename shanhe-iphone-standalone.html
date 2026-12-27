@@ -2472,7 +2472,7 @@ button:disabled {
           <span class="tab-icon">📲</span>
           <div>
             <strong>多手机 / 多设备联机（2~8人各自屏幕）</strong>
-            <small>多部手机或电脑扫码 / 输6位房号同房对战 · 户外 4G/5G 免电脑直连</small>
+            <small>多部手机或电脑扫码 / 输4位房号同房对战 · 户外 4G/5G 免电脑直连</small>
           </div>
         </button>
       </div>
@@ -2635,22 +2635,22 @@ button:disabled {
               </div>
             </div>
 
-            <button id="btnCreateRoom" class="btn-primary btn-xl">✨ 创建 6 位安全房间号（含扫码二维码）</button>
+            <button id="btnCreateRoom" class="btn-primary btn-xl">✨ 创建 4 位房间号（含扫码二维码）</button>
           </div>
 
           <!-- 右侧：第 2~8 位好友加入房间 -->
           <div class="online-box">
             <h3>🔑 好友加入：第 2 ~ 8 位玩家进房</h3>
             <p class="hint-text" style="margin-top:0;margin-bottom:12px;">
-              支持多部 iPhone、安卓手机、iPad 或电脑同时加入同一个房间！可直接用<strong>手机相机扫房主屏幕上的二维码</strong>一键进房，或在下方输入 6 位房间码：
+              支持多部 iPhone、安卓手机、iPad 或电脑同时加入同一个房间！可直接用<strong>手机相机扫房主屏幕上的二维码</strong>一键进房，或在下方输入 4 位房间号：
             </p>
             <label class="form-row">
               <span>你的旅行家昵称</span>
               <input type="text" id="joinNickname" maxlength="12" value="小蓝航海家" placeholder="输入你的昵称" />
             </label>
             <label class="form-row">
-              <span>输入房主屏幕上的 6 位房间码</span>
-              <input type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" id="joinRoomCode" maxlength="10" placeholder="K8M3P9" class="room-code-input" />
+              <span>输入房主屏幕上的 4 位房间号</span>
+              <input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" spellcheck="false" id="joinRoomCode" maxlength="8" placeholder="3826" class="room-code-input" />
             </label>
             <button id="btnJoinRoom" class="btn-accent btn-xl">🚀 加入多人房间</button>
           </div>
@@ -2660,8 +2660,8 @@ button:disabled {
         <div id="onlineWaitingRoom" class="waiting-room hidden">
           <div class="room-banner">
             <div class="room-code-wrap">
-              <span class="room-code-label">6 位防扫描多人房间码（最多 8 人）</span>
-              <strong id="displayRoomCode" class="room-code-big">------</strong>
+              <span class="room-code-label">4 位多人房间号（最多 8 人）</span>
+              <strong id="displayRoomCode" class="room-code-big">----</strong>
             </div>
 
             <div id="qrCodeBox" class="qr-invite-box hidden">
@@ -2686,7 +2686,7 @@ button:disabled {
                 <button id="btnOnlineAddAI" class="btn-small">+ 添加电脑AI同玩</button>
               </div>
               <div id="onlineSeatsList" class="seats-list"></div>
-              <p class="hint-text">💡 所有朋友可同时扫码或输入上方 6 位房号加入（支持 2～8 人），房主也可添加电脑 AI 一起热闹对战！</p>
+              <p class="hint-text">💡 所有朋友可同时扫码或输入上方 4 位房号加入（支持 2～8 人），房主也可添加电脑 AI 一起热闹对战！</p>
             </div>
 
             <div class="settings-box">
@@ -2981,8 +2981,8 @@ button:disabled {
         <div class="rule-block">
           <h4>方案 A：2 ~ 8 部手机各自拿着手机联机对战（推荐 🌟）</h4>
           <p>1️⃣ 所有手机用浏览器打开在线链接（iPhone Safari 点底部分享 → <strong>「添加到主屏幕」</strong> 还能变成全屏桌面 App 图标）。</p>
-          <p>2️⃣ 房主手机选 <strong>「📲 多手机 / 多设备联机」</strong>，在醒目开关处选好 <strong>「能不能带人」</strong> 与 <strong>「提示能走到哪 / 自己算步数」</strong>，点创建房间即可生成二维码与 6 位房号。</p>
-          <p>3️⃣ 其余第 2～8 部手机直接用相机扫房主屏幕二维码（或输 6 位房号）即可全部进房同玩！</p>
+          <p>2️⃣ 房主手机选 <strong>「📲 多手机 / 多设备联机」</strong>，在醒目开关处选好 <strong>「能不能带人」</strong> 与 <strong>「提示能走到哪 / 自己算步数」</strong>，点创建房间即可生成二维码与 4 位房号。</p>
+          <p>3️⃣ 其余第 2～8 部手机直接用相机扫房主屏幕二维码（或输 4 位房号）即可全部进房同玩！</p>
         </div>
         <div class="rule-block">
           <h4>方案 B：无网飞机/高铁 · 一部手机 2 ~ 8 人轮流同玩</h4>
@@ -7289,7 +7289,7 @@ var qrcode = function() {
 /**
  * 《山河之旅》双手机免电脑 WebRTC P2P 安全加固联机模块 (基于 PeerJS)
  * 安全机制：
- * 1. 10.7 亿组合 (32^6) 密码学高熵 6 位防扫描房间码（crypto.getRandomValues 生成，彻底免疫自动化扫号机）；
+ * 1. 密码学随机 4 位数字房间号（crypto.getRandomValues 无偏采样 1000~9999，配合独立安全命名空间与开局自动落锁门禁）；
  * 2. 128-bit 密码学随机身份凭证 Token，禁用无凭证同名接管，杜绝断线抢座；
  * 3. 连接门禁：开局后立即拒止外部陌生连接并秒断、限制最大并发连接数、未握手连接 5 秒自动超时掐断、单包大小与频率限流；
  * 4. 严格的字段白名单与类型清洗，杜绝恶意节点注入非法头像或样式属性。
@@ -7297,10 +7297,8 @@ var qrcode = function() {
 (function (global) {
   'use strict';
 
-  const PEER_PREFIX = 'shanhe26-sec-';
-  // 32 个无歧义大写字母与数字（剔除 0/O/1/I），32^6 = 1,073,741,824（超 10.7 亿种组合，免疫盲扫）
-  const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  const ROOM_CODE_REGEX = /^[A-HJ-NP-Z2-9]{6}$/;
+  const PEER_PREFIX = 'shanhe26-sec4-';
+  const ROOM_CODE_REGEX = /^\d{4}$/;
 
   const ALLOWED_AVATARS = new Set(['🎒', '🧭', '📷', '🐼', '🪁', '🚂', '🦊', '🐯', '🐉', '🌟', '🤖']);
   const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
@@ -7332,20 +7330,21 @@ var qrcode = function() {
   }
 
   function generateSecureRoomCode() {
-    const bytes = secureRandomBytes(6);
-    let out = '';
-    for (let i = 0; i < 6; i++) {
-      out += CODE_ALPHABET[bytes[i] & 31];
+    for (let i = 0; i < 16; i++) {
+      const bytes = secureRandomBytes(2);
+      const val = (bytes[0] << 8) | bytes[1];
+      if (val < 63000) {
+        return String(1000 + (val % 9000));
+      }
     }
-    return out;
+    const fb = secureRandomBytes(2);
+    return String(1000 + (((fb[0] << 8) | fb[1]) % 9000));
   }
 
   function normalizeRoomCode(raw) {
     return String(raw || '')
-      .trim()
-      .toUpperCase()
-      .replace(/[^A-HJ-NP-Z2-9]/g, '')
-      .slice(0, 6);
+      .replace(/\D/g, '')
+      .slice(0, 4);
   }
 
   function sanitizeAvatar(av, fallback) {
@@ -7633,7 +7632,7 @@ var qrcode = function() {
           attempts += 1;
           const candidateCode = generateSecureRoomCode();
           const peerId = PEER_PREFIX + candidateCode;
-          emitStatus('📡 正在建立加密双机直连房间…', false);
+          emitStatus('📡 正在建立加密多人直连房间…', false);
 
           const p = new global.Peer(peerId, {
             debug: 0,
@@ -7649,7 +7648,7 @@ var qrcode = function() {
               return;
             }
             if (p === peer) {
-              emitStatus(`🟢 双机房间 ${roomCode} 信令连接已恢复`, false);
+              emitStatus(`🟢 多人房间 ${roomCode} 信令连接已恢复`, false);
               return;
             }
             if (createSettled) {
@@ -7934,7 +7933,7 @@ var qrcode = function() {
         }
         const code = normalizeRoomCode(options && options.code);
         if (!ROOM_CODE_REGEX.test(code)) {
-          return reject(new Error('请输入正确的 6 位房间码（字母与数字组合，如 K8M3P9）'));
+          return reject(new Error('请输入正确的 4 位数字房间号（如 3826）'));
         }
         role = 'GUEST';
         roomCode = code;
@@ -8013,7 +8012,7 @@ var qrcode = function() {
             clearTimeout(timeout);
             const friendly =
               err && err.type === 'peer-unavailable'
-                ? `未找到房间 ${code}，请核对 6 位房间码并确保房主手机未锁屏`
+                ? `未找到房间 ${code}，请核对 4 位房间号并确保房主手机未锁屏`
                 : '网络连接异常：' + ((err && (err.message || err.type)) || '未知错误');
             try {
               p.destroy();
@@ -8266,7 +8265,7 @@ var qrcode = function() {
   const VALID_AVATAR_SET = new Set(AVATAR_CHOICES.concat(['🤖']));
   const VALID_LOG_TYPES = new Set(['system', 'dice', 'ticket', 'move', 'stay', 'checkin', 'win']);
   const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
-  const ROOM_CODE_RE = /^[A-HJ-NP-Z2-9]{6}$/;
+  const ROOM_CODE_RE = /^\d{4}$/;
   const SESSION_KEY = 'shanhe_room_session_v2';
 
   // 不带人模式下同城多枚棋子的并排扇形散开偏移量（最多 8 人固定方位且避开下方城市名牌）
@@ -8405,10 +8404,8 @@ var qrcode = function() {
       return P2PRoom.normalizeRoomCode(raw);
     }
     return String(raw || '')
-      .trim()
-      .toUpperCase()
-      .replace(/[^A-HJ-NP-Z2-9]/g, '')
-      .slice(0, 6);
+      .replace(/\D/g, '')
+      .slice(0, 4);
   }
 
   /**
@@ -8989,7 +8986,7 @@ var qrcode = function() {
       $('joinRoomCode').value = code;
       const name = $('joinNickname').value.trim() || '小蓝航海家';
       if (!ROOM_CODE_RE.test(code)) {
-        showNotice('请输入正确的 6 位房间码（例如 K8M3P9）');
+        showNotice('请输入正确的 4 位数字房间号（例如 3826）');
         return;
       }
       const btn = $('btnJoinRoom');

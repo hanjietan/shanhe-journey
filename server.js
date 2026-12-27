@@ -1,7 +1,7 @@
 /**
  * 《山河之旅》零依赖本地 & 家庭局域网联机服务器 (Node.js 原生标准库，安全加固版)
  * 安全特性：
- * - 6位高熵房间码 + 最大活跃房间容量上限 MAX_ROOMS = 100（淘汰最旧空闲房，彻底杜绝房号耗尽死循环）；
+ * - 密码学随机 4 位房间号 + 最大活跃房间容量上限 MAX_ROOMS = 100（淘汰最旧空闲房，彻底杜绝房号耗尽死循环）；
  * - 密码学安全随机 Token (crypto.randomBytes)，禁用无凭证同名接管，严防抢座；
  * - 严格校验 POST 请求 Content-Type: application/json 与同源 Origin，阻断跨站 CSRF / 本地端口刷房；
  * - 完整安全响应头 (X-Content-Type-Options, X-Frame-Options, Referrer-Policy) 与白名单静态文件后缀保护。
@@ -27,7 +27,6 @@ const { GameData, GameEngine, GameAI } = globalThis;
 const PORT = Number(process.env.PORT) || 3088;
 const BIND_HOST = process.env.HOST || '0.0.0.0';
 const MAX_ROOMS = 100;
-const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const ALLOWED_AVATARS = new Set(['🎒', '🧭', '📷', '🐼', '🪁', '🚂', '🦊', '🐯', '🐉', '🌟', '🤖']);
 
 const MIME_TYPES = {
@@ -70,12 +69,8 @@ function getLanAddresses() {
 }
 
 function generateRoomCode() {
-  for (let attempt = 0; attempt < 32; attempt++) {
-    const bytes = crypto.randomBytes(6);
-    let code = '';
-    for (let i = 0; i < 6; i++) {
-      code += CODE_ALPHABET[bytes[i] & 31];
-    }
+  for (let attempt = 0; attempt < 48; attempt++) {
+    const code = String(crypto.randomInt(1000, 10000));
     if (!rooms.has(code)) return code;
   }
   return null;
@@ -112,10 +107,8 @@ function sanitizeAvatar(av, fallback) {
 
 function normalizeRoomCode(raw) {
   return String(raw || '')
-    .trim()
-    .toUpperCase()
-    .replace(/[^A-HJ-NP-Z2-9]/g, '')
-    .slice(0, 6);
+    .replace(/\D/g, '')
+    .slice(0, 4);
 }
 
 function sanitizeName(name, fallback) {
@@ -325,7 +318,7 @@ const server = http.createServer(async (req, res) => {
       const body = await readJsonBody(req);
       const code = normalizeRoomCode(body.code);
       const room = rooms.get(code);
-      if (!room) return sendJson(res, 404, { ok: false, error: '未找到该房间号，请检查 6 位房间码' });
+      if (!room) return sendJson(res, 404, { ok: false, error: '未找到该房间号，请检查 4 位数字房间号' });
 
       if (body.token && room.kickedTokens.has(body.token)) {
         return sendJson(res, 403, { ok: false, error: '你已被房主移出该房间' });
