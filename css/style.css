@@ -1604,29 +1604,122 @@ button:disabled {
   text-align: left;
 }
 
-.go-pick-modal {
-  max-width: 500px;
-  text-align: center;
+/* 不遮挡、不模糊地图的底部船坞式 GO! 选色卡托盘 */
+.go-pick-tray {
+  background: linear-gradient(135deg, #fff9f2 0%, #f6eeff 100%);
+  border: 2px solid #b46be8;
+  border-radius: 13px;
+  padding: 8px 10px;
+  margin-bottom: 4px;
+  box-shadow: 0 6px 18px rgba(114, 56, 173, 0.16);
+  animation: popIn 0.18s ease-out;
+}
+
+.go-pick-tray-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 7px;
+}
+
+.go-pick-tray.minimized .go-pick-tray-head {
+  margin-bottom: 0;
+}
+
+.go-pick-tray.minimized .go-pick-cards-grid {
+  display: none;
+}
+
+.go-pick-tray-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: #3f2a12;
+}
+
+.go-pick-ribbon {
+  display: inline-block;
+  background: linear-gradient(135deg, #ff4d8d, #8446dc);
+  color: #fff;
+  font-weight: 900;
+  font-size: 11.5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.go-pick-loc-hint {
+  font-size: 12px;
+  font-weight: 700;
+  color: #5e4933;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid #e2d1b8;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.go-pick-tray-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.btn-go-mini {
+  background: #fff;
+  border: 1.5px solid #cbb3e6;
+  color: #532c7a;
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.btn-go-mini:hover {
+  background: #f3e8ff;
 }
 
 .go-pick-cards-grid {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 8px;
+  gap: 7px;
 }
 
 .go-pick-big-card {
-  padding: 12px 6px;
-  border-radius: 13px;
-  border: 2.5px solid #ccc;
+  padding: 7px 5px;
+  border-radius: 11px;
+  border: 2px solid #ccc;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
+  gap: 2px;
+  position: relative;
 }
 
 .go-pick-big-card:hover {
-  transform: translateY(-3px);
+  transform: translateY(-2px);
+}
+
+.go-card-top-line {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.go-adj-tag {
+  font-size: 9.5px;
+  font-weight: 900;
+  color: #136838;
+  background: #dcfce7;
+  border: 1px solid #86efac;
+  border-radius: 999px;
+  padding: 0 5px;
+  line-height: 1.4;
 }
 
 .new-card-badge {
@@ -2041,7 +2134,22 @@ button:disabled {
   }
 
   .go-pick-cards-grid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+  }
+
+  .go-pick-tray {
+    padding: 6px 7px;
+  }
+
+  .go-pick-big-card {
+    padding: 5px 2px;
+    border-radius: 9px;
+  }
+
+  .go-pick-loc-hint {
+    font-size: 11px;
+    padding: 1px 6px;
   }
 
   .drawn-ticket-big {
@@ -2329,6 +2437,16 @@ button:disabled {
   .ticket-draw-overlay {
     top: 30px;
     padding: 6px 12px;
+  }
+  .go-pick-tray {
+    padding: 4px 8px;
+    margin-bottom: 2px;
+  }
+  .go-pick-big-card {
+    flex-direction: row;
+    justify-content: center;
+    padding: 4px 6px;
+    gap: 4px;
   }
   .mobile-target-strip {
     display: none !important;
