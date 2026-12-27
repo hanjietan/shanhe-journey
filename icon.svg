@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4A3520"/>
+      <stop offset="100%" stop-color="#2D1E10"/>
+    </linearGradient>
+    <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFD166"/>
+      <stop offset="100%" stop-color="#F77F00"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="56" fill="url(#bg)"/>
+  <circle cx="176" cy="78" r="34" fill="url(#sun)"/>
+  <path d="M 26 196 L 88 96 L 138 164 L 174 118 L 232 196 Z" fill="#2EAD66"/>
+  <path d="M 88 96 L 106 122 L 88 116 L 72 122 Z" fill="#FFFDF7"/>
+  <path d="M 22 204 Q 128 174 234 204" fill="none" stroke="#E84A3C" stroke-width="12" stroke-linecap="round"/>
+  <path d="M 22 204 Q 128 174 234 204" fill="none" stroke="#FFF" stroke-width="6" stroke-dasharray="4,14" stroke-linecap="round"/>
+  <text x="128" y="238" text-anchor="middle" font-family="sans-serif" font-size="28" font-weight="900" fill="#FFEFC8">山河之旅</text>
+</svg>

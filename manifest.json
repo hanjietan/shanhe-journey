@@ -1,0 +1,19 @@
+{
+  "name": "山河之旅 · 中国地理桌游",
+  "short_name": "山河之旅",
+  "description": "足不出户游遍中国 · 支持单手机多人热座与双 iPhone 免电脑直连对战",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#43301f",
+  "theme_color": "#43301f",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
