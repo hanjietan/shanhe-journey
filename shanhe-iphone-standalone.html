@@ -1618,29 +1618,122 @@ button:disabled {
   text-align: left;
 }
 
-.go-pick-modal {
-  max-width: 500px;
-  text-align: center;
+/* 不遮挡、不模糊地图的底部船坞式 GO! 选色卡托盘 */
+.go-pick-tray {
+  background: linear-gradient(135deg, #fff9f2 0%, #f6eeff 100%);
+  border: 2px solid #b46be8;
+  border-radius: 13px;
+  padding: 8px 10px;
+  margin-bottom: 4px;
+  box-shadow: 0 6px 18px rgba(114, 56, 173, 0.16);
+  animation: popIn 0.18s ease-out;
+}
+
+.go-pick-tray-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 7px;
+}
+
+.go-pick-tray.minimized .go-pick-tray-head {
+  margin-bottom: 0;
+}
+
+.go-pick-tray.minimized .go-pick-cards-grid {
+  display: none;
+}
+
+.go-pick-tray-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: #3f2a12;
+}
+
+.go-pick-ribbon {
+  display: inline-block;
+  background: linear-gradient(135deg, #ff4d8d, #8446dc);
+  color: #fff;
+  font-weight: 900;
+  font-size: 11.5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.go-pick-loc-hint {
+  font-size: 12px;
+  font-weight: 700;
+  color: #5e4933;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid #e2d1b8;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.go-pick-tray-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.btn-go-mini {
+  background: #fff;
+  border: 1.5px solid #cbb3e6;
+  color: #532c7a;
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.btn-go-mini:hover {
+  background: #f3e8ff;
 }
 
 .go-pick-cards-grid {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 8px;
+  gap: 7px;
 }
 
 .go-pick-big-card {
-  padding: 12px 6px;
-  border-radius: 13px;
-  border: 2.5px solid #ccc;
+  padding: 7px 5px;
+  border-radius: 11px;
+  border: 2px solid #ccc;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
+  gap: 2px;
+  position: relative;
 }
 
 .go-pick-big-card:hover {
-  transform: translateY(-3px);
+  transform: translateY(-2px);
+}
+
+.go-card-top-line {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.go-adj-tag {
+  font-size: 9.5px;
+  font-weight: 900;
+  color: #136838;
+  background: #dcfce7;
+  border: 1px solid #86efac;
+  border-radius: 999px;
+  padding: 0 5px;
+  line-height: 1.4;
 }
 
 .new-card-badge {
@@ -2055,7 +2148,22 @@ button:disabled {
   }
 
   .go-pick-cards-grid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+  }
+
+  .go-pick-tray {
+    padding: 6px 7px;
+  }
+
+  .go-pick-big-card {
+    padding: 5px 2px;
+    border-radius: 9px;
+  }
+
+  .go-pick-loc-hint {
+    font-size: 11px;
+    padding: 1px 6px;
   }
 
   .drawn-ticket-big {
@@ -2344,6 +2452,16 @@ button:disabled {
     top: 30px;
     padding: 6px 12px;
   }
+  .go-pick-tray {
+    padding: 4px 8px;
+    margin-bottom: 2px;
+  }
+  .go-pick-big-card {
+    flex-direction: row;
+    justify-content: center;
+    padding: 4px 6px;
+    gap: 4px;
+  }
   .mobile-target-strip {
     display: none !important;
   }
@@ -2629,7 +2747,7 @@ button:disabled {
                   <span>🌈 GO! 骰面</span>
                   <select id="hostPreGoRule">
                     <option value="wild" selected>得万能票卡</option>
-                    <option value="pick">弹窗自选色票</option>
+                    <option value="pick">立即自选一色票</option>
                   </select>
                 </label>
               </div>
@@ -2822,8 +2940,22 @@ button:disabled {
         <div id="boardBanner" class="board-banner"></div>
       </div>
 
-      <!-- 底部操作船坞 -->
+      <!-- 底部操作船坞（含不挡地图的 GO! 选色卡托盘） -->
       <div id="actionDock" class="action-dock">
+        <div id="goPickModal" class="go-pick-tray hidden">
+          <div class="go-pick-tray-head">
+            <div class="go-pick-tray-title-wrap">
+              <span class="go-pick-ribbon">🌈 GO! 选色</span>
+              <strong id="goPickModalTitle">请点击领取 1 张车票</strong>
+              <span id="goPickLocHint" class="go-pick-loc-hint"></span>
+            </div>
+            <div class="go-pick-tray-actions">
+              <button type="button" id="btnGoLocateMe" class="btn-go-mini" title="在地图上居中显示我的当前位置">📍 定位我</button>
+              <button type="button" id="btnGoToggleTray" class="btn-go-mini">🔽 收起看大图</button>
+            </div>
+          </div>
+          <div id="goPickCardsGrid" class="go-pick-cards-grid"></div>
+        </div>
         <div class="dock-top-strip">
           <div class="dock-player-info" id="dockPlayerInfo"></div>
           <div class="dock-secret-inline mobile-only-flex" id="dockSecretInline"></div>
@@ -2880,16 +3012,6 @@ button:disabled {
   <div id="secretDrawModal" class="modal-backdrop hidden">
     <div class="modal-box secret-draw-modal">
       <div id="secretDrawBody"></div>
-    </div>
-  </div>
-
-  <!-- ==================== 🌈 GO! 万能骰自选颜色车票高清大卡弹窗 ==================== -->
-  <div id="goPickModal" class="modal-backdrop hidden">
-    <div class="modal-box go-pick-modal">
-      <div class="postcard-ribbon" style="background:linear-gradient(135deg,#ff4d8d,#8446dc)">🌈 抽到 GO! 万能骰！</div>
-      <h3 id="goPickModalTitle" style="font-size:18px;margin-bottom:6px;color:#3f2a12;">请点击领取 1 张你需要的旅行车票卡</h3>
-      <p style="font-size:12.5px;color:#7b6952;margin-bottom:12px;">下方显示了你当前手牌中各颜色车票的持有数量：</p>
-      <div id="goPickCardsGrid" class="go-pick-cards-grid"></div>
     </div>
   </div>
 
@@ -8342,6 +8464,7 @@ var qrcode = function() {
     seenInitialSecretByPlayer: {}, // playerId -> boolean（记录每位玩家开局是否已弹窗看过秘密终点大卡）
     justGainedTickets: null, // { playerId, counts: { red: 1, ... } }
     latestNewPublicCardId: null, // 最新从牌堆翻出的那张公共目标卡 ID
+    goTrayMinimized: false, // GO! 选色托盘是否临时折叠看大图
     drawOverlayTimer: null,
     aiTimer: null,
     rollTimer: null,
@@ -8580,7 +8703,6 @@ var qrcode = function() {
   function isAnyModalOrDrawerOpen() {
     return [
       'secretDrawModal',
-      'goPickModal',
       'passPhoneModal',
       'checkinModal',
       'victoryModal',
@@ -9473,30 +9595,54 @@ var qrcode = function() {
   }
 
   function syncGoPickModal(g, curr) {
-    const modal = $('goPickModal');
+    const tray = $('goPickModal');
     if (!g || g.status !== 'PLAYING' || g.turnPhase !== 'PICK_GO' || !isLocalPlayerTurn()) {
-      modal.classList.add('hidden');
+      tray.classList.add('hidden');
       return;
     }
-    $('goPickModalTitle').textContent = `请点击领取 ${g.pendingGoPicks} 张你需要的旅行车票卡`;
+    tray.classList.toggle('minimized', Boolean(app.goTrayMinimized));
+    $('goPickModalTitle').textContent = `自选领取 ${g.pendingGoPicks} 张车票（可随时拖动查看上方地图与目标）`;
+
+    const currCity = curr ? GameData.CITY_MAP[curr.cityId] : null;
+    const adjColors = new Set();
+    if (curr && GameData.ADJACENCY[curr.cityId]) {
+      GameData.ADJACENCY[curr.cityId].forEach((e) => adjColors.add(e.color));
+    }
+    const adjDots = ['red', 'yellow', 'blue', 'green', 'purple']
+      .filter((c) => adjColors.has(c))
+      .map((c) => GameData.TICKET_TYPES[c].emoji)
+      .join('');
+    if ($('goPickLocHint')) {
+      $('goPickLocHint').textContent = currCity
+        ? `📍 当前在【${currCity.name}】· 出发线 ${adjDots}`
+        : '';
+    }
+    if ($('btnGoToggleTray')) {
+      $('btnGoToggleTray').textContent = app.goTrayMinimized ? '🔼 展开选票大卡' : '🔽 收起看大图';
+    }
+
     const busy = app.onlineActionPending;
     $('goPickCardsGrid').innerHTML = ['red', 'yellow', 'blue', 'green', 'purple']
       .map((c) => {
         const t = GameData.TICKET_TYPES[c];
         const have = (curr && curr.tickets[c]) || 0;
+        const hasDirectLine = adjColors.has(c);
         return `
           <button type="button" class="go-pick-big-card"
                   style="background:${t.lightBg};border-color:${t.color};color:${t.border}"
                   data-modal-pick-go="${c}" ${busy ? 'disabled' : ''}>
-            <span style="font-size:24px;font-weight:900;color:${t.color}">${t.symbol}</span>
-            <strong style="font-size:13.5px;">${t.shortName}</strong>
-            <span style="font-size:11px;color:#6e5a42;">手牌已有 ${have} 张</span>
-            <span class="pts-medal" style="background:${t.color};font-size:11px;margin-top:2px;">点击领取 +1</span>
+            <div class="go-card-top-line">
+              <span style="font-size:17px;font-weight:900;color:${t.color}">${t.symbol}</span>
+              <strong style="font-size:12.5px;">${t.shortName}</strong>
+            </div>
+            ${hasDirectLine ? `<span class="go-adj-tag">当前城相连</span>` : `<span style="font-size:9.5px;color:#9b8870;">已有 ${have} 张</span>`}
+            ${hasDirectLine ? `<span style="font-size:10px;color:#6e5a42;">手牌已有 ${have}</span>` : ''}
+            <span class="pts-medal" style="background:${t.color};font-size:10.5px;padding:1px 7px;margin-top:1px;">+1 领取</span>
           </button>
         `;
       })
       .join('');
-    modal.classList.remove('hidden');
+    tray.classList.remove('hidden');
   }
 
   // ==================== 同机多人“换人传手机”提醒 ====================
@@ -10313,7 +10459,7 @@ var qrcode = function() {
       app.justGainedTickets &&
       app.justGainedTickets.playerId === ticketOwner.id &&
       app.plannedSteps.length === 0 &&
-      g.turnPhase === 'MOVE';
+      (g.turnPhase === 'MOVE' || g.turnPhase === 'PICK_GO');
 
     $('dockTickets').innerHTML = ['red', 'yellow', 'blue', 'green', 'purple', 'wild']
       .map((k) => {
@@ -10365,16 +10511,23 @@ var qrcode = function() {
       `;
       $('btnRollDice').addEventListener('click', triggerRollDice);
     } else if (g.turnPhase === 'PICK_GO') {
-      const pickBtns = ['red', 'yellow', 'blue', 'green', 'purple']
-        .map((c) => {
-          const t = GameData.TICKET_TYPES[c];
-          return `<button type="button" class="btn-color-pick" style="background:${t.color}" data-pick-go="${c}" ${busy ? 'disabled' : ''}>+${t.shortName}</button>`;
-        })
-        .join('');
-      controls.innerHTML = `<div class="go-pick-bar"><span style="font-size:12px;font-weight:900;">🌈选票:</span>${pickBtns}</div>`;
-      controls.querySelectorAll('button[data-pick-go]').forEach((b) => {
-        b.addEventListener('click', () => triggerPickGo(b.dataset.pickGo));
-      });
+      if (app.goTrayMinimized) {
+        const pickBtns = ['red', 'yellow', 'blue', 'green', 'purple']
+          .map((c) => {
+            const t = GameData.TICKET_TYPES[c];
+            return `<button type="button" class="btn-color-pick" style="background:${t.color}" data-pick-go="${c}" ${busy ? 'disabled' : ''}>+${t.shortName}</button>`;
+          })
+          .join('');
+        controls.innerHTML = `<div class="go-pick-bar"><span style="font-size:12px;font-weight:900;">🌈选票:</span>${pickBtns}</div>`;
+        controls.querySelectorAll('button[data-pick-go]').forEach((b) => {
+          b.addEventListener('click', () => triggerPickGo(b.dataset.pickGo));
+        });
+      } else {
+        controls.innerHTML = `
+          ${diceHtml}
+          <span style="font-size:12px;font-weight:800;color:#6a359c;">👆 看地图选上方色卡</span>
+        `;
+      }
     } else if (g.turnPhase === 'MOVE') {
       controls.innerHTML = `
         ${diceHtml}
@@ -10567,6 +10720,7 @@ var qrcode = function() {
     app.lastHandledEventTs = ev.ts;
 
     if (ev.type === 'DICE_ROLLED') {
+      app.goTrayMinimized = false;
       const roller = GameEngine.getPlayerById(g, ev.playerId);
       const counts = { red: 0, yellow: 0, blue: 0, green: 0, purple: 0, wild: 0 };
       (ev.dice || []).forEach((f) => {
@@ -11133,6 +11287,19 @@ var qrcode = function() {
       const btn = e.target.closest('button[data-modal-pick-go]');
       if (btn) triggerPickGo(btn.dataset.modalPickGo);
     });
+    if ($('btnGoLocateMe')) {
+      $('btnGoLocateMe').addEventListener('click', () => {
+        if (!app.game) return;
+        const curr = GameEngine.getCurrentPlayer(app.game);
+        if (curr) panToCity(curr.cityId, isCompactMobileScreen() ? 1.85 : 1.4);
+      });
+    }
+    if ($('btnGoToggleTray')) {
+      $('btnGoToggleTray').addEventListener('click', () => {
+        app.goTrayMinimized = !app.goTrayMinimized;
+        if (app.game) renderAllGameUI();
+      });
+    }
 
     if ($('btnPhoneGuide')) {
       $('btnPhoneGuide').addEventListener('click', () => {
