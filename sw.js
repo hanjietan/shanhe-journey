@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shanhe-journey-v4';
+const CACHE_NAME = 'shanhe-journey-v7';
 const ASSETS = [
   './',
   './index.html',

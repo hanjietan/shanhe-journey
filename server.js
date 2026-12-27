@@ -1,5 +1,10 @@
 /**
- * 《山河之旅》零依赖本地 & 局域网联机服务器 (Node.js 原生标准库)
+ * 《山河之旅》零依赖本地 & 家庭局域网联机服务器 (Node.js 原生标准库，安全加固版)
+ * 安全特性：
+ * - 6位高熵房间码 + 最大活跃房间容量上限 MAX_ROOMS = 100（淘汰最旧空闲房，彻底杜绝房号耗尽死循环）；
+ * - 密码学安全随机 Token (crypto.randomBytes)，禁用无凭证同名接管，严防抢座；
+ * - 严格校验 POST 请求 Content-Type: application/json 与同源 Origin，阻断跨站 CSRF / 本地端口刷房；
+ * - 完整安全响应头 (X-Content-Type-Options, X-Frame-Options, Referrer-Policy) 与白名单静态文件后缀保护。
  */
 'use strict';
 
@@ -7,6 +12,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
+const crypto = require('crypto');
 
 const HAS_PUBLIC_SUBDIR = fs.existsSync(path.join(__dirname, 'public', 'index.html'));
 const PUBLIC_DIR = HAS_PUBLIC_SUBDIR ? path.resolve(__dirname, 'public') : path.resolve(__dirname);
@@ -19,6 +25,10 @@ require(path.join(PUBLIC_DIR, 'js', 'ai.js'));
 const { GameData, GameEngine, GameAI } = globalThis;
 
 const PORT = Number(process.env.PORT) || 3088;
+const BIND_HOST = process.env.HOST || '0.0.0.0';
+const MAX_ROOMS = 100;
+const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const ALLOWED_AVATARS = new Set(['🎒', '🧭', '📷', '🐼', '🪁', '🚂', '🦊', '🐯', '🐉', '🌟', '🤖']);
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -28,6 +38,13 @@ const MIME_TYPES = {
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
   '.ico': 'image/x-icon'
+};
+
+const SECURITY_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Content-Security-Policy': "frame-ancestors 'none';",
+  'Referrer-Policy': 'no-referrer'
 };
 
 const rooms = new Map();
@@ -53,23 +70,84 @@ function getLanAddresses() {
 }
 
 function generateRoomCode() {
-  let code = '';
-  do {
-    code = String(Math.floor(1000 + Math.random() * 9000));
-  } while (rooms.has(code));
-  return code;
+  for (let attempt = 0; attempt < 32; attempt++) {
+    const bytes = crypto.randomBytes(6);
+    let code = '';
+    for (let i = 0; i < 6; i++) {
+      code += CODE_ALPHABET[bytes[i] & 31];
+    }
+    if (!rooms.has(code)) return code;
+  }
+  return null;
+}
+
+function ensureRoomCapacity() {
+  if (rooms.size < MAX_ROOMS) return true;
+  // 优先淘汰无活跃客户端且最久未更新的空房间
+  let oldestEmptyCode = null;
+  let oldestTime = Infinity;
+  for (const [code, r] of rooms.entries()) {
+    pruneDeadClients(r);
+    if (r.clients.length === 0 && r.updatedAt < oldestTime) {
+      oldestTime = r.updatedAt;
+      oldestEmptyCode = code;
+    }
+  }
+  if (oldestEmptyCode) {
+    const victim = rooms.get(oldestEmptyCode);
+    if (victim && victim.aiTimer) clearTimeout(victim.aiTimer);
+    rooms.delete(oldestEmptyCode);
+    return true;
+  }
+  return false;
 }
 
 function generateToken() {
-  return 'tk_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+  return 'tk_' + crypto.randomBytes(16).toString('hex');
+}
+
+function sanitizeAvatar(av, fallback) {
+  return ALLOWED_AVATARS.has(av) ? av : fallback || '🎒';
+}
+
+function normalizeRoomCode(raw) {
+  return String(raw || '')
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-HJ-NP-Z2-9]/g, '')
+    .slice(0, 6);
+}
+
+function sanitizeName(name, fallback) {
+  const clean = String(name || '')
+    .replace(/[\u0000-\u001F\u007F<>]/g, '')
+    .trim()
+    .slice(0, 12);
+  return clean || fallback;
+}
+
+function isSameHostOrigin(req) {
+  const origin = req.headers.origin;
+  if (!origin) return true;
+  try {
+    const oUrl = new URL(origin);
+    const reqHost = req.headers.host || `localhost:${PORT}`;
+    return oUrl.host === reqHost;
+  } catch (_) {
+    return false;
+  }
 }
 
 function readJsonBody(req) {
   return new Promise((resolve, reject) => {
+    const ct = String(req.headers['content-type'] || '').toLowerCase();
+    if (!ct.startsWith('application/json')) {
+      return reject(new Error('Content-Type must be application/json'));
+    }
     let raw = '';
     req.on('data', (chunk) => {
       raw += chunk;
-      if (raw.length > 1e6) {
+      if (raw.length > 32768) {
         req.destroy();
         reject(new Error('Payload too large'));
       }
@@ -87,10 +165,13 @@ function readJsonBody(req) {
 }
 
 function sendJson(res, status, payload) {
-  res.writeHead(status, {
-    'Content-Type': 'application/json; charset=utf-8',
-    'Cache-Control': 'no-store'
-  });
+  res.writeHead(
+    status,
+    Object.assign({}, SECURITY_HEADERS, {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store'
+    })
+  );
   res.end(JSON.stringify(payload));
 }
 
@@ -165,13 +246,20 @@ const server = http.createServer(async (req, res) => {
   try {
     parsedUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   } catch (_) {
-    res.writeHead(400);
+    res.writeHead(400, SECURITY_HEADERS);
     return res.end('Bad Request');
   }
   const pathname = parsedUrl.pathname;
 
+  // 跨站 CSRF 防护：所有 POST /api/* 必须来自同源页面
+  if (req.method === 'POST' && pathname.startsWith('/api/') && !isSameHostOrigin(req)) {
+    return sendJson(res, 403, { ok: false, error: '禁止跨站请求' });
+  }
+
   if (req.method === 'GET' && pathname === '/api/info') {
-    const ips = getLanAddresses();
+    const remoteAddr = String((req.socket && req.socket.remoteAddress) || '');
+    const isLoopback = remoteAddr === '127.0.0.1' || remoteAddr === '::1' || remoteAddr === '::ffff:127.0.0.1';
+    const ips = isLoopback ? getLanAddresses() : [];
     return sendJson(res, 200, {
       ok: true,
       port: PORT,
@@ -183,16 +271,22 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'POST' && pathname === '/api/room/create') {
     try {
       const body = await readJsonBody(req);
+      if (!ensureRoomCapacity()) {
+        return sendJson(res, 429, { ok: false, error: '当前活跃房间已达上限，请稍后再试' });
+      }
       const code = generateRoomCode();
+      if (!code) {
+        return sendJson(res, 503, { ok: false, error: '无法分配新房号' });
+      }
       const token = generateToken();
       const preset = GameData.PLAYER_PRESETS[0];
       const hostSeat = {
         id: 'p_1',
         token,
-        name: String(body.playerName || preset.name).trim().slice(0, 14) || preset.name,
+        name: sanitizeName(body.playerName, preset.name),
         color: preset.color,
         accent: preset.accent,
-        avatar: body.avatar || preset.avatar,
+        avatar: sanitizeAvatar(body.avatar, preset.avatar),
         isAI: false
       };
       const room = {
@@ -203,6 +297,7 @@ const server = http.createServer(async (req, res) => {
         config: {
           targetScore: GameEngine.clampTargetScore(body.targetScore),
           stackingEnabled: body.stackingEnabled !== false,
+          routeHintsEnabled: body.routeHintsEnabled !== false,
           goRule: body.goRule === 'pick' ? 'pick' : 'wild',
           bonusStartTicket: Boolean(body.bonusStartTicket)
         },
@@ -228,16 +323,17 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'POST' && pathname === '/api/room/join') {
     try {
       const body = await readJsonBody(req);
-      const code = String(body.code || '').trim();
+      const code = normalizeRoomCode(body.code);
       const room = rooms.get(code);
-      if (!room) return sendJson(res, 404, { ok: false, error: '未找到该房间号，请检查4位数字房间码' });
+      if (!room) return sendJson(res, 404, { ok: false, error: '未找到该房间号，请检查 6 位房间码' });
 
       if (body.token && room.kickedTokens.has(body.token)) {
         return sendJson(res, 403, { ok: false, error: '你已被房主移出该房间' });
       }
 
-      if (body.token) {
-        const existing = room.seats.find((s) => s.token === body.token);
+      // 严格仅凭密码学 token 恢复既有座位
+      if (typeof body.token === 'string' && body.token) {
+        const existing = room.seats.find((s) => s.token && s.token === body.token);
         if (existing) {
           return sendJson(res, 200, {
             ok: true,
@@ -249,29 +345,11 @@ const server = http.createServer(async (req, res) => {
         }
       }
 
-      // 对局进行中支持同名离线玩家断线重连恢复座位
-      if (room.game && body.playerName) {
-        pruneDeadClients(room);
-        const cleanName = String(body.playerName).trim();
-        const offlineSeat = room.seats.find(
-          (s) => !s.isAI && s.name === cleanName && !room.clients.some((c) => c.token === s.token)
-        );
-        if (offlineSeat) {
-          return sendJson(res, 200, {
-            ok: true,
-            code,
-            token: offlineSeat.token,
-            playerId: offlineSeat.id,
-            room: buildRoomSnapshotForToken(room, offlineSeat.token)
-          });
-        }
-      }
-
       if (room.game) {
-        return sendJson(res, 400, { ok: false, error: '该房间对局已经开始，无法中途新加入' });
+        return sendJson(res, 400, { ok: false, error: '该房间对局已经开始并已锁门，无法中途加入' });
       }
-      if (room.seats.length >= 5) {
-        return sendJson(res, 400, { ok: false, error: '房间人数已满（最多5人）' });
+      if (room.seats.length >= 8) {
+        return sendJson(res, 400, { ok: false, error: '房间人数已满（最多8人）' });
       }
 
       const usedColors = new Set(room.seats.map((s) => s.color));
@@ -284,10 +362,10 @@ const server = http.createServer(async (req, res) => {
       const seat = {
         id: nextId,
         token,
-        name: String(body.playerName || preset.name).trim().slice(0, 14) || preset.name,
+        name: sanitizeName(body.playerName, preset.name),
         color: preset.color,
         accent: preset.accent,
-        avatar: body.avatar || preset.avatar,
+        avatar: sanitizeAvatar(body.avatar, preset.avatar),
         isAI: false
       };
       room.seats.push(seat);
@@ -306,21 +384,23 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (req.method === 'GET' && pathname === '/api/room/stream') {
-    const code = String(parsedUrl.searchParams.get('code') || '').trim();
+    const code = normalizeRoomCode(parsedUrl.searchParams.get('code'));
     const token = String(parsedUrl.searchParams.get('token') || '').trim();
     const room = rooms.get(code);
-    if (!room || !room.seats.some((s) => s.token === token)) {
-      res.writeHead(404);
+    if (!room || !token || !room.seats.some((s) => s.token === token)) {
+      res.writeHead(404, SECURITY_HEADERS);
       return res.end('Room or seat not found');
     }
 
-    res.writeHead(200, {
-      'Content-Type': 'text/event-stream; charset=utf-8',
-      'Cache-Control': 'no-cache, no-transform',
-      Connection: 'keep-alive'
-    });
+    res.writeHead(
+      200,
+      Object.assign({}, SECURITY_HEADERS, {
+        'Content-Type': 'text/event-stream; charset=utf-8',
+        'Cache-Control': 'no-cache, no-transform',
+        Connection: 'keep-alive'
+      })
+    );
 
-    // 关闭该 token 旧残留连接
     room.clients = room.clients.filter((c) => {
       if (c.token === token) {
         try {
@@ -354,13 +434,13 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'POST' && pathname === '/api/room/action') {
     try {
       const body = await readJsonBody(req);
-      const code = String(body.code || '').trim();
+      const code = normalizeRoomCode(body.code);
       const token = String(body.token || '').trim();
       const action = body.action;
       const room = rooms.get(code);
       if (!room) return sendJson(res, 404, { ok: false, error: '房间不存在' });
 
-      const actorSeat = room.seats.find((s) => s.token === token);
+      const actorSeat = room.seats.find((s) => s.token && s.token === token);
       if (!actorSeat) return sendJson(res, 403, { ok: false, error: '无效的玩家身份凭证' });
       const isHost = token === room.hostToken;
 
@@ -388,7 +468,7 @@ const server = http.createServer(async (req, res) => {
       if (action === 'ADD_AI') {
         if (!isHost) return sendJson(res, 403, { ok: false, error: '仅房主可添加电脑旅伴' });
         if (room.game) return sendJson(res, 400, { ok: false, error: '对局已开始' });
-        if (room.seats.length >= 5) return sendJson(res, 400, { ok: false, error: '最多支持5名玩家' });
+        if (room.seats.length >= 8) return sendJson(res, 400, { ok: false, error: '最多支持8名玩家' });
         const usedColors = new Set(room.seats.map((s) => s.color));
         const preset =
           GameData.PLAYER_PRESETS.find((p) => !usedColors.has(p.color)) ||
@@ -435,6 +515,7 @@ const server = http.createServer(async (req, res) => {
         if (room.game) return sendJson(res, 400, { ok: false, error: '对局进行中不可改规则' });
         if (body.targetScore) room.config.targetScore = GameEngine.clampTargetScore(body.targetScore);
         if (typeof body.stackingEnabled === 'boolean') room.config.stackingEnabled = body.stackingEnabled;
+        if (typeof body.routeHintsEnabled === 'boolean') room.config.routeHintsEnabled = body.routeHintsEnabled;
         if (body.goRule) room.config.goRule = body.goRule === 'pick' ? 'pick' : 'wild';
         if (typeof body.bonusStartTicket === 'boolean') room.config.bonusStartTicket = body.bonusStartTicket;
         broadcastRoom(room);
@@ -492,36 +573,40 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
-  // 安全静态文件托管（防畸形编码 URIError 与同名前缀目录穿越）
   let relPath = pathname === '/' ? '/index.html' : pathname;
   try {
     relPath = decodeURIComponent(relPath);
   } catch (_) {
-    res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.writeHead(400, Object.assign({}, SECURITY_HEADERS, { 'Content-Type': 'text/plain; charset=utf-8' }));
     return res.end('400 Bad Request');
   }
   const safePath = path.resolve(PUBLIC_DIR, '.' + relPath);
   const relFromPublic = path.relative(PUBLIC_DIR, safePath);
+  const ext = path.extname(safePath).toLowerCase();
   if (
     relFromPublic.startsWith('..') ||
     path.isAbsolute(relFromPublic) ||
+    !Object.prototype.hasOwnProperty.call(MIME_TYPES, ext) ||
     path.basename(safePath) === 'server.js' ||
-    relFromPublic.startsWith('.git')
+    path.basename(safePath) === 'build-standalone.js' ||
+    relFromPublic.startsWith('.')
   ) {
-    res.writeHead(403);
+    res.writeHead(403, SECURITY_HEADERS);
     return res.end('Forbidden');
   }
 
   fs.stat(safePath, (err, stat) => {
     if (err || !stat.isFile()) {
-      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.writeHead(404, Object.assign({}, SECURITY_HEADERS, { 'Content-Type': 'text/plain; charset=utf-8' }));
       return res.end('404 Not Found');
     }
-    const ext = path.extname(safePath).toLowerCase();
-    res.writeHead(200, {
-      'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
-      'Cache-Control': 'no-cache'
-    });
+    res.writeHead(
+      200,
+      Object.assign({}, SECURITY_HEADERS, {
+        'Content-Type': MIME_TYPES[ext],
+        'Cache-Control': 'no-cache'
+      })
+    );
     fs.createReadStream(safePath).pipe(res);
   });
 });
@@ -530,20 +615,21 @@ setInterval(() => {
   const now = Date.now();
   for (const [code, room] of rooms.entries()) {
     pruneDeadClients(room);
-    if (room.clients.length === 0 && now - room.updatedAt > 12 * 3600 * 1000) {
+    if (room.clients.length === 0 && now - room.updatedAt > 2 * 3600 * 1000) {
       if (room.aiTimer) clearTimeout(room.aiTimer);
       rooms.delete(code);
     }
   }
-}, 30 * 60 * 1000).unref();
+}, 15 * 60 * 1000).unref();
 
-server.listen(PORT, '0.0.0.0', () => {
+server.listen(PORT, BIND_HOST, () => {
   const lanIps = getLanAddresses();
   console.log('====================================================');
   console.log('  🏔️  《山河之旅》多人桌面游戏服务已启动！');
   console.log(`  ▶ 本机游玩地址:   http://localhost:${PORT}`);
   lanIps.forEach((ip) => {
-    console.log(`  ▶ 局域网联机地址: http://${ip}:${PORT}`);
+    console.log(`  ▶ 家庭局域网地址: http://${ip}:${PORT}`);
   });
+  console.log('  ⚠️  安全提示：请仅在信任的家庭/私人网络开启局域网服务。');
   console.log('====================================================');
 });

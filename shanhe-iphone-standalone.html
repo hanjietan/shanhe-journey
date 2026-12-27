@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://*.peerjs.com wss://*.peerjs.com; media-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none';" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -9,7 +10,7 @@
   <meta name="theme-color" content="#43301f" />
   <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2Ij4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYmciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzRBMzUyMCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMyRDFFMTAiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InN1biIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjRkZEMTY2Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI0Y3N0YwMCIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjI1NiIgaGVpZ2h0PSIyNTYiIHJ4PSI1NiIgZmlsbD0idXJsKCNiZykiLz4KICA8Y2lyY2xlIGN4PSIxNzYiIGN5PSI3OCIgcj0iMzQiIGZpbGw9InVybCgjc3VuKSIvPgogIDxwYXRoIGQ9Ik0gMjYgMTk2IEwgODggOTYgTCAxMzggMTY0IEwgMTc0IDExOCBMIDIzMiAxOTYgWiIgZmlsbD0iIzJFQUQ2NiIvPgogIDxwYXRoIGQ9Ik0gODggOTYgTCAxMDYgMTIyIEwgODggMTE2IEwgNzIgMTIyIFoiIGZpbGw9IiNGRkZERjciLz4KICA8cGF0aCBkPSJNIDIyIDIwNCBRIDEyOCAxNzQgMjM0IDIwNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRTg0QTNDIiBzdHJva2Utd2lkdGg9IjEyIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8cGF0aCBkPSJNIDIyIDIwNCBRIDEyOCAxNzQgMjM0IDIwNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1kYXNoYXJyYXk9IjQsMTQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDx0ZXh0IHg9IjEyOCIgeT0iMjM4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIyOCIgZm9udC13ZWlnaHQ9IjkwMCIgZmlsbD0iI0ZGRUZDOCI+5bGx5rKz5LmL5peFPC90ZXh0Pgo8L3N2Zz4K" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2Ij4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYmciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzRBMzUyMCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMyRDFFMTAiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InN1biIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjRkZEMTY2Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI0Y3N0YwMCIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjI1NiIgaGVpZ2h0PSIyNTYiIHJ4PSI1NiIgZmlsbD0idXJsKCNiZykiLz4KICA8Y2lyY2xlIGN4PSIxNzYiIGN5PSI3OCIgcj0iMzQiIGZpbGw9InVybCgjc3VuKSIvPgogIDxwYXRoIGQ9Ik0gMjYgMTk2IEwgODggOTYgTCAxMzggMTY0IEwgMTc0IDExOCBMIDIzMiAxOTYgWiIgZmlsbD0iIzJFQUQ2NiIvPgogIDxwYXRoIGQ9Ik0gODggOTYgTCAxMDYgMTIyIEwgODggMTE2IEwgNzIgMTIyIFoiIGZpbGw9IiNGRkZERjciLz4KICA8cGF0aCBkPSJNIDIyIDIwNCBRIDEyOCAxNzQgMjM0IDIwNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRTg0QTNDIiBzdHJva2Utd2lkdGg9IjEyIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8cGF0aCBkPSJNIDIyIDIwNCBRIDEyOCAxNzQgMjM0IDIwNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1kYXNoYXJyYXk9IjQsMTQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDx0ZXh0IHg9IjEyOCIgeT0iMjM4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIyOCIgZm9udC13ZWlnaHQ9IjkwMCIgZmlsbD0iI0ZGRUZDOCI+5bGx5rKz5LmL5peFPC90ZXh0Pgo8L3N2Zz4K" />
-  <title>山河之旅 · 手机与电脑多人策略桌游</title>
+  <title>山河之旅 · 2~8人手机与电脑多人策略桌游</title>
   <style>
 /* =========================================================
    《山河之旅》全平台响应式主题样式表（电脑宽屏 + iPhone 竖屏/横屏触控）
@@ -117,6 +118,8 @@ input, select, textarea {
   align-items: center;
   gap: 7px;
   flex-wrap: nowrap;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .pill {
@@ -125,6 +128,8 @@ input, select, textarea {
   font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .pill-mode {
@@ -141,6 +146,12 @@ input, select, textarea {
   background: rgba(46, 173, 102, 0.25);
   border: 1px solid rgba(133, 238, 179, 0.45);
   color: #dcffe9;
+}
+
+.pill-rules {
+  background: rgba(255, 214, 102, 0.2);
+  border: 1px solid rgba(255, 224, 138, 0.45);
+  color: #fff3c4;
 }
 
 .top-actions {
@@ -510,6 +521,99 @@ button:disabled {
   line-height: 1.5;
 }
 
+/* 房主建房与规则区醒目双选大开关 */
+.host-preconfig-panel {
+  background: #fff4e0;
+  border: 2px solid #efc67c;
+  border-radius: 14px;
+  padding: 12px 13px;
+  margin: 10px 0 4px;
+}
+
+.preconfig-header {
+  font-size: 13px;
+  font-weight: 900;
+  color: #8a4b08;
+  margin-bottom: 9px;
+}
+
+.preconfig-inline-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.rule-switch-block {
+  margin-bottom: 11px;
+}
+
+.rule-switch-title {
+  font-size: 13px;
+  font-weight: 900;
+  color: #4a3319;
+  margin-bottom: 6px;
+}
+
+.seg-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.seg-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 11px;
+  background: #ffffff;
+  border: 2px solid #dfd0b8;
+  color: #5c4832;
+  position: relative;
+}
+
+.seg-btn strong {
+  font-size: 13px;
+  font-weight: 900;
+  display: block;
+  margin-bottom: 2px;
+}
+
+.seg-btn small {
+  font-size: 11px;
+  color: #857057;
+  line-height: 1.3;
+}
+
+.seg-btn.active {
+  background: linear-gradient(135deg, #fff6e8 0%, #ffe9c7 100%);
+  border-color: #e04f33;
+  color: #3a220d;
+  box-shadow: 0 3px 10px rgba(217, 78, 52, 0.16);
+}
+
+.seg-btn.active strong {
+  color: #c2361c;
+}
+
+.seg-btn.active::after {
+  content: "✓";
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: #e04f33;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .form-row {
   display: flex;
   flex-direction: column;
@@ -712,11 +816,18 @@ button:disabled {
   margin-bottom: 8px;
 }
 
-/* 玩家积分榜 */
+/* 玩家积分榜（兼容 2~8 人自动滚动） */
+.players-list-panel {
+  max-height: 44%;
+  min-height: 0;
+}
+
 .players-scoreboard {
   display: flex;
   flex-direction: column;
   gap: 7px;
+  overflow-y: auto;
+  padding-right: 2px;
 }
 
 .player-row-card {
@@ -1371,6 +1482,189 @@ button:disabled {
   z-index: 2;
 }
 
+.ticket-gained-badge {
+  position: absolute;
+  top: -7px;
+  left: -6px;
+  background: linear-gradient(135deg, #17b964, #0f8a48);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 900;
+  padding: 1px 6px;
+  border-radius: 999px;
+  box-shadow: 0 2px 6px rgba(15, 138, 72, 0.4);
+  z-index: 3;
+  animation: gainPulse 0.9s ease-in-out infinite;
+}
+
+.ticket-card.just-gained {
+  box-shadow: 0 0 0 2.5px #22c55e, 0 4px 10px rgba(34, 197, 94, 0.25);
+  transform: translateY(-2px);
+}
+
+@keyframes gainPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.14); }
+}
+
+/* 掷骰抽车票中央高清大卡揭晓浮层 */
+.ticket-draw-overlay {
+  position: absolute;
+  top: 42px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(45, 31, 16, 0.94);
+  border: 2px solid #f5c258;
+  border-radius: 18px;
+  padding: 10px 16px 12px;
+  color: #fff9ec;
+  z-index: 24;
+  box-shadow: 0 12px 32px rgba(20, 12, 4, 0.38);
+  text-align: center;
+  pointer-events: none;
+  animation: drawPopIn 0.26s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+
+@keyframes drawPopIn {
+  from { opacity: 0; transform: translateX(-50%) scale(0.82) translateY(-10px); }
+  to { opacity: 1; transform: translateX(-50%) scale(1) translateY(0); }
+}
+
+.draw-overlay-title {
+  font-size: 12.5px;
+  font-weight: 900;
+  color: #ffe299;
+  margin-bottom: 8px;
+  letter-spacing: 0.5px;
+}
+
+.draw-overlay-cards {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  align-items: center;
+}
+
+.drawn-ticket-big {
+  min-width: 106px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 2.5px solid #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.drawn-ticket-big .dt-sym {
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1.05;
+}
+
+.drawn-ticket-big .dt-name {
+  font-size: 13px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.drawn-ticket-big .dt-plus {
+  font-size: 11px;
+  font-weight: 900;
+  background: #16a34a;
+  color: #fff;
+  padding: 1px 8px;
+  border-radius: 999px;
+}
+
+/* 秘密终点抽卡揭晓大弹窗 & GO! 万能选票大卡弹窗 */
+.secret-draw-modal {
+  max-width: 440px;
+  text-align: center;
+  background: linear-gradient(160deg, #fffdf8 0%, #fff2d4 100%);
+  border: 3px solid #e6a82e;
+}
+
+.secret-card-back-box {
+  background: repeating-linear-gradient(-45deg, #4b356b, #4b356b 12px, #5c4382 12px, #5c4382 24px);
+  border: 3px solid #ffd166;
+  border-radius: 16px;
+  padding: 24px 18px;
+  color: #fff9ec;
+  margin: 10px 0 14px;
+  box-shadow: 0 8px 22px rgba(48, 28, 78, 0.3);
+}
+
+.big-city-card-showcase {
+  background: #fffdf9;
+  border: 2.5px solid #ebb238;
+  border-radius: 16px;
+  padding: 16px 16px 14px;
+  margin: 10px 0 14px;
+  box-shadow: 0 6px 18px rgba(180, 120, 20, 0.14);
+}
+
+.big-goal-formula {
+  background: #e7f9ee;
+  border: 1.5px solid #7fd9a4;
+  color: #136838;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.5;
+  padding: 9px 12px;
+  border-radius: 11px;
+  margin: 10px 0;
+  text-align: left;
+}
+
+.go-pick-modal {
+  max-width: 500px;
+  text-align: center;
+}
+
+.go-pick-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.go-pick-big-card {
+  padding: 12px 6px;
+  border-radius: 13px;
+  border: 2.5px solid #ccc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.go-pick-big-card:hover {
+  transform: translateY(-3px);
+}
+
+.new-card-badge {
+  background: linear-gradient(135deg, #ff3b30, #ff9500);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 900;
+  padding: 1px 6px;
+  border-radius: 999px;
+  margin-left: 4px;
+  animation: gainPulse 1.1s ease-in-out infinite;
+}
+
+.new-public-drawn-box {
+  background: #f2f8ff;
+  border: 1.5px dashed #69aee8;
+  border-radius: 12px;
+  padding: 9px 12px;
+  margin-bottom: 14px;
+  text-align: left;
+  font-size: 12.5px;
+  color: #1c4e80;
+}
+
 .dock-controls {
   display: flex;
   align-items: center;
@@ -1750,8 +2044,23 @@ button:disabled {
   }
 
   .pill-mode,
-  .pill-goal {
+  .pill-goal,
+  .pill-rules {
     display: none !important;
+  }
+
+  .preconfig-inline-row {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .go-pick-cards-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .drawn-ticket-big {
+    min-width: 92px;
+    padding: 6px 9px;
   }
 
   .top-actions {
@@ -2031,6 +2340,10 @@ button:disabled {
     padding-top: 2px;
     padding-bottom: 2px;
   }
+  .ticket-draw-overlay {
+    top: 30px;
+    padding: 6px 12px;
+  }
   .mobile-target-strip {
     display: none !important;
   }
@@ -2097,19 +2410,20 @@ button:disabled {
       <span class="brand-logo">🏔️</span>
       <div>
         <h1 class="brand-title">山河之旅</h1>
-        <span class="brand-sub">足不出户游遍中国 · 手机/电脑多人桌游</span>
+        <span class="brand-sub">足不出户游遍中国 · 支持 2~8 人手机/电脑同玩</span>
       </div>
     </div>
 
     <div id="topGameStatus" class="top-game-status hidden">
       <span id="badgeMode" class="pill pill-mode">同机多人</span>
       <span id="badgeRound" class="pill pill-round">第 1 回合</span>
+      <span id="badgeRules" class="pill pill-rules">🎒可带人 · ✨路线提示</span>
       <span id="badgeGoal" class="pill pill-goal">🏆 10分+终点</span>
     </div>
 
     <div class="top-actions">
       <button id="btnToggleTargetPin" class="btn-ghost" title="在地图上显示/隐藏公共目标标牌">
-        <span class="desktop-only">🎯 目标指引: 开</span>
+        <span class="desktop-only">🎯 目标标牌: 开</span>
         <span class="mobile-only">🎯</span>
       </button>
       <button id="btnAtlas" class="btn-ghost" title="50城地理图鉴">
@@ -2131,16 +2445,16 @@ button:disabled {
     </div>
   </header>
 
-  <!-- ==================== 开局与联机大厅视图 ==================== -->
+  <!-- ==================== 开局与多人联机大厅视图 ==================== -->
   <main id="lobbyScreen" class="lobby-screen">
     <div class="lobby-card">
       <div class="lobby-hero">
-        <div class="hero-badge">📱 完美适配 iPhone 触屏 · 支持单机双人 & 双手机免电脑联机</div>
+        <div class="hero-badge">📱 支持 2～8 人畅玩 · 单设备轮流玩 & 多部手机/电脑免服务器联机</div>
         <h2>开启你的中国山河探索之旅</h2>
-        <p>从首都 <strong>北京 ★</strong> 出发，掷五色骰子攒车票，规划铁路与跨海航线，打卡 <strong>49 座代表性城市</strong>、体验棋子叠放“搭便车”，集满积分并抵达秘密终点获胜！</p>
+        <p>从首都 <strong>北京 ★</strong> 出发，抽取秘密终点城市卡与五色旅行车票，规划全国铁路与跨海航线打卡 <strong>49 座代表性城市</strong>，率先集满积分并抵达秘密终点获胜！</p>
         <div style="margin-top:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
           <button type="button" id="btnPhoneGuide" class="btn-small" style="background:#fff3d6;border-color:#ebb852;color:#7d4e00;">
-            📲 装进 iPhone / 明天外出双机游玩指南
+            📲 装进 iPhone / 多手机外出联机指南
           </button>
         </div>
       </div>
@@ -2150,33 +2464,64 @@ button:disabled {
         <button id="tabLocal" class="mode-tab active">
           <span class="tab-icon">📱</span>
           <div>
-            <strong>一部手机 / 同机多人</strong>
-            <small>100% 离线免网可玩 · 轮流操作 + 防偷看遮罩 + AI陪玩</small>
+            <strong>同机多人（1部手机/电脑 · 2~8人）</strong>
+            <small>100% 离线免网 · 多人轮流操作 + 独立翻卡防偷看 + AI陪玩</small>
           </div>
         </button>
         <button id="tabOnline" class="mode-tab">
           <span class="tab-icon">📲</span>
           <div>
-            <strong>两部 iPhone / 多设备联机</strong>
-            <small>户外 4G/5G 免电脑直连 · 扫码或4位房号加入 · 独立屏幕</small>
+            <strong>多手机 / 多设备联机（2~8人各自屏幕）</strong>
+            <small>多部手机或电脑扫码 / 输6位房号同房对战 · 户外 4G/5G 免电脑直连</small>
           </div>
         </button>
       </div>
 
-      <!-- 模式一：同机多人配置 -->
+      <!-- ==================== 模式一：同机多人配置 (2~8人) ==================== -->
       <section id="panelLocal" class="lobby-panel">
         <div class="panel-columns">
           <div class="seats-box">
             <div class="section-head">
-              <h3>👥 参战旅行家（2 ~ 5 人）</h3>
+              <h3>👥 参战玩家（2 ~ 8 人）</h3>
               <button id="btnAddLocalPlayer" class="btn-small">+ 添加玩家 / AI</button>
             </div>
             <div id="localSeatsList" class="seats-list"></div>
-            <p class="hint-text">💡 一部 iPhone 两个人玩：将上方设为 2 位 <strong>👤 真人</strong>（也可加 1~2 个 <strong>🤖 电脑AI</strong> 更热闹）。底牌全程自动隐藏，按住按钮才可偷看！</p>
+            <p class="hint-text">💡 最多可添加 <strong>8 名旅行家</strong>（真人与电脑 AI 可任意混搭）。每位真人首回合可点击翻看自己抽到的高清秘密终点大卡！</p>
           </div>
 
           <div class="settings-box">
-            <h3>⚙️ 对局规则设置</h3>
+            <h3>⚙️ 核心玩法规则设置</h3>
+
+            <!-- 醒目大开关 1：同城带人开关 -->
+            <div class="rule-switch-block">
+              <div class="rule-switch-title">🤝 同城棋子“带人（搭便车）”规则</div>
+              <div class="seg-toggle" id="localStackingToggle">
+                <button type="button" class="seg-btn active" data-val="true">
+                  <strong>🎒 允许叠放带人</strong>
+                  <small>下方棋子移动带走上方</small>
+                </button>
+                <button type="button" class="seg-btn" data-val="false">
+                  <strong>🚫 不能带人</strong>
+                  <small>各自独立移动互不影响</small>
+                </button>
+              </div>
+            </div>
+
+            <!-- 醒目大开关 2：路线可达提示 vs 自己算步数 -->
+            <div class="rule-switch-block">
+              <div class="rule-switch-title">🧭 走步提示模式（是否提示能走到哪）</div>
+              <div class="seg-toggle" id="localHintsToggle">
+                <button type="button" class="seg-btn active" data-val="true">
+                  <strong>✨ 提示能走到哪</strong>
+                  <small>发光标出可达城市·自动连线</small>
+                </button>
+                <button type="button" class="seg-btn" data-val="false">
+                  <strong>🧠 自己算步数</strong>
+                  <small>无发光提示·看票逐站点击走</small>
+                </button>
+              </div>
+            </div>
+
             <label class="form-row">
               <span>🏆 胜利所需积分（含秘密终点卡分值）</span>
               <select id="localTargetScore">
@@ -2188,21 +2533,16 @@ button:disabled {
             </label>
 
             <label class="form-row">
-              <span>🌈 掷出“GO!”骰面时的规则</span>
+              <span>🌈 抽到“GO!”骰面时的规则</span>
               <select id="localGoRule">
-                <option value="wild" selected>获得 GO! 万能车票（走步时可抵任意颜色，更流畅）</option>
-                <option value="pick">立即从银行任选 1 张指定颜色车票（实体原版）</option>
+                <option value="wild" selected>直接获得 GO! 万能车票卡（走步可抵任意色）</option>
+                <option value="pick">立即弹窗自选 1 张指定颜色车票卡（实体原版）</option>
               </select>
             </label>
 
             <label class="form-check">
-              <input type="checkbox" id="localStacking" checked />
-              <span><strong>启用原版“棋子叠放与搭便车”规则</strong>（停留同城叠在上方，下方棋子移动时带走上方所有棋子）</span>
-            </label>
-
-            <label class="form-check">
               <input type="checkbox" id="localPassScreen" checked />
-              <span><strong>启用同机“换人传手机”提醒横幅</strong>（多位真人共用一部手机时防止误触）</span>
+              <span>启用同机“换人传手机”交接页（多位真人共用一部设备时防误触）</span>
             </label>
 
             <label class="form-check">
@@ -2217,66 +2557,123 @@ button:disabled {
         </div>
       </section>
 
-      <!-- 模式二：两部 iPhone / 多设备联机 -->
+      <!-- ==================== 模式二：多手机 / 多设备联机 (2~8人) ==================== -->
       <section id="panelOnline" class="lobby-panel hidden">
-        <!-- 联机通道选择：P2P 免电脑直连 vs 家庭局域网服务器 -->
         <div class="transport-bar">
-          <span class="transport-label">📡 联机方式：</span>
+          <span class="transport-label">📡 联机通道：</span>
           <label class="radio-pill">
             <input type="radio" name="onlineTransport" value="P2P" checked />
-            <span>🌐 双手机免电脑直连（4G/5G/Wi-Fi 随时玩，推荐）</span>
+            <span>🌐 多手机免电脑直连（2~8部手机/电脑 4G/5G/Wi-Fi 均可，推荐）</span>
           </label>
           <label id="lanTransportOption" class="radio-pill hidden">
             <input type="radio" name="onlineTransport" value="LAN" />
-            <span>🏠 本机局域网服务（仅限家庭同一路由器）</span>
+            <span>🏠 本机家庭局域网服务</span>
           </label>
         </div>
 
         <div id="p2pStatusBanner" class="notice-info hidden"></div>
 
         <div id="onlineEntryBox" class="panel-columns">
-          <div class="online-box">
-            <h3>🏠 第 1 部手机：创建房间</h3>
+          <!-- 左侧：房主创建多人房间（建房时直接醒目设置核心规则！） -->
+          <div class="online-box host-create-box">
+            <h3>🏠 房主：创建多人房间（支持 2~8 人）</h3>
             <label class="form-row">
-              <span>你的旅行家昵称</span>
-              <input type="text" id="hostNickname" maxlength="12" value="小红探险家" placeholder="输入昵称" />
+              <span>房主昵称与棋子头像</span>
+              <input type="text" id="hostNickname" maxlength="12" value="小红探险家" placeholder="输入你的昵称" />
             </label>
             <div class="avatar-picker" id="hostAvatarPicker"></div>
-            <button id="btnCreateRoom" class="btn-primary btn-lg">✨ 创建 4 位房间号</button>
+
+            <!-- 房主建房醒目核心规则设置区 -->
+            <div class="host-preconfig-panel">
+              <div class="preconfig-header">⚙️ 房间核心规则（建房前直接选定，进房后也可改）</div>
+
+              <div class="rule-switch-block">
+                <div class="rule-switch-title">1️⃣ 同城棋子能否“带人（搭便车）”？</div>
+                <div class="seg-toggle" id="hostPreStackingToggle">
+                  <button type="button" class="seg-btn active" data-val="true">
+                    <strong>🎒 允许叠放带人</strong>
+                    <small>原版顺风车玩法</small>
+                  </button>
+                  <button type="button" class="seg-btn" data-val="false">
+                    <strong>🚫 不能带人</strong>
+                    <small>各自独立走棋</small>
+                  </button>
+                </div>
+              </div>
+
+              <div class="rule-switch-block">
+                <div class="rule-switch-title">2️⃣ 是否提示能走到哪些城市？</div>
+                <div class="seg-toggle" id="hostPreHintsToggle">
+                  <button type="button" class="seg-btn active" data-val="true">
+                    <strong>✨ 提示能走到哪</strong>
+                    <small>地图高亮可达城市</small>
+                  </button>
+                  <button type="button" class="seg-btn" data-val="false">
+                    <strong>🧠 自己算步数</strong>
+                    <small>无提示·看票逐站走</small>
+                  </button>
+                </div>
+              </div>
+
+              <div class="preconfig-inline-row">
+                <label class="form-row" style="margin-bottom:0;flex:1;">
+                  <span>🏆 获胜积分</span>
+                  <select id="hostPreTargetScore">
+                    <option value="8">8 分（快玩）</option>
+                    <option value="10" selected>10 分（标准）</option>
+                    <option value="14">14 分（畅游）</option>
+                    <option value="18">18 分（环游）</option>
+                  </select>
+                </label>
+                <label class="form-row" style="margin-bottom:0;flex:1.2;">
+                  <span>🌈 GO! 骰面</span>
+                  <select id="hostPreGoRule">
+                    <option value="wild" selected>得万能票卡</option>
+                    <option value="pick">弹窗自选色票</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+
+            <button id="btnCreateRoom" class="btn-primary btn-xl">✨ 创建 6 位安全房间号（含扫码二维码）</button>
           </div>
 
+          <!-- 右侧：第 2~8 位好友加入房间 -->
           <div class="online-box">
-            <h3>🔑 第 2 部手机：加入房间</h3>
+            <h3>🔑 好友加入：第 2 ~ 8 位玩家进房</h3>
+            <p class="hint-text" style="margin-top:0;margin-bottom:12px;">
+              支持多部 iPhone、安卓手机、iPad 或电脑同时加入同一个房间！可直接用<strong>手机相机扫房主屏幕上的二维码</strong>一键进房，或在下方输入 6 位房间码：
+            </p>
             <label class="form-row">
               <span>你的旅行家昵称</span>
-              <input type="text" id="joinNickname" maxlength="12" value="小蓝航海家" placeholder="输入昵称" />
+              <input type="text" id="joinNickname" maxlength="12" value="小蓝航海家" placeholder="输入你的昵称" />
             </label>
             <label class="form-row">
-              <span>输入第 1 部手机上的 4 位房间号</span>
-              <input type="tel" inputmode="numeric" pattern="[0-9]*" id="joinRoomCode" maxlength="4" placeholder="8848" class="room-code-input" />
+              <span>输入房主屏幕上的 6 位房间码</span>
+              <input type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" id="joinRoomCode" maxlength="10" placeholder="K8M3P9" class="room-code-input" />
             </label>
-            <button id="btnJoinRoom" class="btn-accent btn-lg">🚀 立即加入对战</button>
+            <button id="btnJoinRoom" class="btn-accent btn-xl">🚀 加入多人房间</button>
           </div>
         </div>
 
-        <!-- 已进入联机房间等候室（带屏幕直扫二维码 + AirDrop/微信原生分享） -->
+        <!-- 已进入联机房间等候室 (支持 2~8 人) -->
         <div id="onlineWaitingRoom" class="waiting-room hidden">
           <div class="room-banner">
             <div class="room-code-wrap">
-              <span class="room-code-label">4 位房间号</span>
-              <strong id="displayRoomCode" class="room-code-big">----</strong>
+              <span class="room-code-label">6 位防扫描多人房间码（最多 8 人）</span>
+              <strong id="displayRoomCode" class="room-code-big">------</strong>
             </div>
 
             <div id="qrCodeBox" class="qr-invite-box hidden">
               <div id="qrCodeSvgWrap" class="qr-svg-wrap"></div>
               <div class="qr-tip">
-                <strong>📷 另一部 iPhone 相机直接扫码进房</strong>
+                <strong>📷 其他所有手机相机直接扫码即可进房</strong>
                 <small id="displayInviteUrlText"></small>
               </div>
             </div>
 
             <div class="room-invite-actions">
-              <button id="btnNativeShare" class="btn-accent btn-small">📤 分享给另一部 iPhone</button>
+              <button id="btnNativeShare" class="btn-accent btn-small">📤 分享邀请链接给好友们</button>
               <button id="btnCopyInvite" class="btn-small">📋 复制链接</button>
               <button id="btnLeaveRoom" class="btn-ghost-danger">退出房间</button>
             </div>
@@ -2285,14 +2682,44 @@ button:disabled {
           <div class="panel-columns">
             <div class="seats-box">
               <div class="section-head">
-                <h3>👥 房间内旅行家</h3>
+                <h3 id="onlineSeatsHeading">👥 已进房玩家 (1 / 8)</h3>
                 <button id="btnOnlineAddAI" class="btn-small">+ 添加电脑AI同玩</button>
               </div>
               <div id="onlineSeatsList" class="seats-list"></div>
+              <p class="hint-text">💡 所有朋友可同时扫码或输入上方 6 位房号加入（支持 2～8 人），房主也可添加电脑 AI 一起热闹对战！</p>
             </div>
 
             <div class="settings-box">
-              <h3>⚙️ 房间对局规则</h3>
+              <h3>⚙️ 本房间规则（房主可随时调整）</h3>
+
+              <div class="rule-switch-block">
+                <div class="rule-switch-title">🤝 同城棋子“带人（搭便车）”规则</div>
+                <div class="seg-toggle" id="onlineStackingToggle">
+                  <button type="button" class="seg-btn active" data-val="true">
+                    <strong>🎒 允许叠放带人</strong>
+                    <small>下方移动带走上方</small>
+                  </button>
+                  <button type="button" class="seg-btn" data-val="false">
+                    <strong>🚫 不能带人</strong>
+                    <small>各自独立走棋</small>
+                  </button>
+                </div>
+              </div>
+
+              <div class="rule-switch-block">
+                <div class="rule-switch-title">🧭 走步提示模式（是否提示能走到哪）</div>
+                <div class="seg-toggle" id="onlineHintsToggle">
+                  <button type="button" class="seg-btn active" data-val="true">
+                    <strong>✨ 提示能走到哪</strong>
+                    <small>高亮发光可达城市</small>
+                  </button>
+                  <button type="button" class="seg-btn" data-val="false">
+                    <strong>🧠 自己算步数</strong>
+                    <small>无提示·看票逐站走</small>
+                  </button>
+                </div>
+              </div>
+
               <label class="form-row">
                 <span>🏆 胜利目标分数</span>
                 <select id="onlineTargetScore">
@@ -2302,19 +2729,17 @@ button:disabled {
                   <option value="18">18 分 · 环游全国</option>
                 </select>
               </label>
+
               <label class="form-row">
                 <span>🌈 GO! 骰面规则</span>
                 <select id="onlineGoRule">
-                  <option value="wild" selected>获得 GO! 万能车票</option>
-                  <option value="pick">立即自选 1 张颜色车票</option>
+                  <option value="wild" selected>直接获得 GO! 万能车票卡</option>
+                  <option value="pick">弹窗自选 1 张颜色车票卡</option>
                 </select>
               </label>
-              <label class="form-check">
-                <input type="checkbox" id="onlineStacking" checked />
-                <span>启用原版棋子叠放与“搭便车”规则</span>
-              </label>
-              <button id="btnStartOnlineGame" class="btn-primary btn-xl">🚂 全员就绪 · 开始游戏</button>
-              <p id="onlineWaitHostHint" class="hint-text hidden">⏳ 等待房主开始对局…</p>
+
+              <button id="btnStartOnlineGame" class="btn-primary btn-xl">🚂 全员就绪 · 发车开始游戏</button>
+              <p id="onlineWaitHostHint" class="hint-text hidden">⏳ 等待房主确认规则并开始对局…</p>
             </div>
           </div>
         </div>
@@ -2326,7 +2751,7 @@ button:disabled {
   <main id="gameScreen" class="game-screen hidden">
     <!-- 左侧栏（电脑宽屏常驻；手机端整合进底部抽屉） -->
     <aside class="sidebar-left desktop-sidebar">
-      <div class="panel-card">
+      <div class="panel-card players-list-panel">
         <div class="card-title-row">
           <h3>🧭 旅行家状态</h3>
           <span id="deckRemainingBadge" class="mini-badge">牌堆余 42 张</span>
@@ -2336,7 +2761,7 @@ button:disabled {
 
       <div class="panel-card secret-card-panel">
         <div class="card-title-row">
-          <h3>🔒 秘密终点城市</h3>
+          <h3>🎴 我的秘密终点卡</h3>
           <span id="secretOwnerTag" class="mini-badge">仅本人可见</span>
         </div>
         <div id="secretCardContainer" class="secret-card-container"></div>
@@ -2352,7 +2777,7 @@ button:disabled {
 
     <!-- 中央：手机顶部快捷公共目标条 + 中国山河大版图 SVG + 底部拇指控制台 -->
     <section class="board-center">
-      <!-- 手机端专属：顶部 3 张公共目标快捷打卡芯片条（点一下直接飞到该城市！） -->
+      <!-- 手机端专属：顶部 3 张公共目标快捷打卡芯片条 -->
       <div id="mobileTargetStrip" class="mobile-target-strip mobile-only-flex"></div>
 
       <div id="mapViewport" class="map-viewport">
@@ -2387,7 +2812,10 @@ button:disabled {
         <!-- 悬浮城市地理科普小卡片 -->
         <div id="cityTooltip" class="city-tooltip hidden"></div>
 
-        <!-- 手机端按住偷看秘密终点时弹出的浮动私密卡 -->
+        <!-- 掷骰抽车票高清大卡揭晓浮层（清晰展示刚刚抽到了哪两张车票！） -->
+        <div id="ticketDrawOverlay" class="ticket-draw-overlay hidden"></div>
+
+        <!-- 手机端按住偷看秘密终点时弹出的浮动私密大卡 -->
         <div id="mobileSecretToast" class="mobile-secret-toast hidden"></div>
 
         <!-- 顶部浮动即时横幅提示 -->
@@ -2408,7 +2836,7 @@ button:disabled {
         </div>
       </div>
 
-      <!-- 手机端专属底部抽屉导航栏（安全区适配） -->
+      <!-- 手机端专属底部抽屉导航栏 -->
       <nav class="mobile-bottom-nav mobile-only-flex">
         <button type="button" data-drawer="players">👥 玩家榜</button>
         <button type="button" data-drawer="targets">🎯 目标卡(3)</button>
@@ -2448,21 +2876,38 @@ button:disabled {
     </div>
   </div>
 
+  <!-- ==================== 🎴 秘密终点城市抽卡高清大卡揭晓弹窗 ==================== -->
+  <div id="secretDrawModal" class="modal-backdrop hidden">
+    <div class="modal-box secret-draw-modal">
+      <div id="secretDrawBody"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 🌈 GO! 万能骰自选颜色车票高清大卡弹窗 ==================== -->
+  <div id="goPickModal" class="modal-backdrop hidden">
+    <div class="modal-box go-pick-modal">
+      <div class="postcard-ribbon" style="background:linear-gradient(135deg,#ff4d8d,#8446dc)">🌈 抽到 GO! 万能骰！</div>
+      <h3 id="goPickModalTitle" style="font-size:18px;margin-bottom:6px;color:#3f2a12;">请点击领取 1 张你需要的旅行车票卡</h3>
+      <p style="font-size:12.5px;color:#7b6952;margin-bottom:12px;">下方显示了你当前手牌中各颜色车票的持有数量：</p>
+      <div id="goPickCardsGrid" class="go-pick-cards-grid"></div>
+    </div>
+  </div>
+
   <!-- ==================== 同机传手机换人防误触轻提示遮罩 ==================== -->
   <div id="passPhoneModal" class="modal-backdrop hidden">
     <div class="modal-box postcard-modal">
-      <div class="postcard-ribbon">📱 请传递手机</div>
+      <div class="postcard-ribbon">📱 请传递设备</div>
       <div id="passPhoneBody"></div>
       <button id="btnConfirmPassPhone" class="btn-primary btn-lg">我是本人 · 开始我的回合 🎲</button>
     </div>
   </div>
 
-  <!-- ==================== 弹窗：城市打卡成功纪念明信片 ==================== -->
+  <!-- ==================== 弹窗：城市打卡成功 + 牌堆新抽公共卡双展示 ==================== -->
   <div id="checkinModal" class="modal-backdrop hidden">
     <div class="modal-box postcard-modal">
       <div class="postcard-ribbon">📸 城市打卡成功！</div>
       <div id="checkinModalBody"></div>
-      <button id="btnCloseCheckin" class="btn-primary">继续精彩旅程 ✨</button>
+      <button id="btnCloseCheckin" class="btn-primary btn-lg">继续精彩旅程 ✨</button>
     </div>
   </div>
 
@@ -2481,26 +2926,28 @@ button:disabled {
   <div id="rulesModal" class="modal-backdrop hidden">
     <div class="modal-box rules-modal">
       <div class="modal-header">
-        <h2>📖 《山河之旅》官方规则说明</h2>
+        <h2>📖 《山河之旅》官方规则与新模式说明</h2>
         <button id="btnCloseRules" class="btn-close">✕</button>
       </div>
       <div class="rules-content">
         <div class="rule-block">
-          <h4>1️⃣ 游戏准备与目标</h4>
-          <p>• 所有玩家的旅行棋子统一从首都 <strong>北京 ★</strong> 出发。</p>
-          <p>• 桌面翻开 <strong>3 张公共目标城市卡</strong>（供所有人争夺打卡）；每位玩家另外秘密抽取 <strong>1 张秘密终点城市卡</strong>（对他人保密）。</p>
-          <p>• <strong>双重胜利条件</strong>：当你在回合结束时<strong>停留在自己的秘密终点城市</strong>，且<strong>已打卡城市卡总分 + 秘密终点卡分值 ≥ 目标分数（默认10分）</strong>，立即亮出底牌获胜！</p>
+          <h4>1️⃣ 游戏准备与秘密抽卡（支持 2 ~ 8 人）</h4>
+          <p>• 所有旅行棋子统一从首都 <strong>北京 ★</strong> 出发；桌面翻开 <strong>3 张公共目标城市卡</strong>。</p>
+          <p>• 每位玩家开局秘密抽取 <strong>1 张秘密终点城市卡</strong>（会有高清大卡弹窗揭晓，且随时可点击「🎴 翻看终点卡」查看）。</p>
+          <p>• <strong>双重胜利条件</strong>：回合结束<strong>停留在自己的秘密终点城市</strong>，且<strong>已打卡公共卡总分 + 秘密终点卡分值 ≥ 目标分数（默认10分）</strong>，立即亮出底牌夺冠！</p>
         </div>
         <div class="rule-block">
-          <h4>2️⃣ 每回合三步流程</h4>
-          <p>• <strong>第一步：掷骰子拿车票</strong> — 投掷 2 颗六面骰（红、黄、蓝、绿、紫 + <code>GO!</code>），领取对应颜色车票；<code>GO!</code> 可抵任意颜色。车票可留在手中积攒！</p>
-          <p>• <strong>第二步：规划路线移动</strong> — 消耗与路线颜色一致的车票移动。车票充足时<strong>一回合可连续走多步</strong>！手机上可用双指缩放地图、单指拖动，点击发光城市即可自动规划路线。</p>
-          <p>• <strong>第三步：城市打卡得分</strong> — 移动结束<strong>最后停留</strong>在桌面 3 张公共目标城市之一，即可拿走该卡得分并翻开新卡补齐。</p>
+          <h4>2️⃣ 掷骰抽车票与两种走步模式</h4>
+          <p>• <strong>第一步：掷骰抽 2 张车票卡</strong> — 投掷 2 颗六面骰抽取对应颜色车票卡（画面中央会高清展示你抽到的两张车票，手牌区也会亮起 <code>+1</code> 绿标）。车票可留在手中积攒！</p>
+          <p>• <strong>第二步：规划路线移动</strong> — 房主可在建房时选择两种模式：<br/>
+            &nbsp;&nbsp;✨ <strong>提示能走到哪</strong>：地图自动发光标出所有可达城市，点击远端城市自动规划多步连线；<br/>
+            &nbsp;&nbsp;🧠 <strong>自己算步数</strong>：完全关闭可达发光提示，需玩家自己对照手牌颜色与地图铁路线，<strong>一站一站点击相邻城市</strong>走步！</p>
+          <p>• <strong>第三步：打卡得分与抽新公共卡</strong> — 停留在公共目标城市即可拿走该卡得分，并自动从牌堆翻开 1 张新公共目标卡（带 <code>🆕 新抽出</code> 醒目标记）。</p>
         </div>
         <div class="rule-block">
-          <h4>3️⃣ 灵魂趣味机制：棋子叠放与“搭便车”</h4>
-          <p>• 停留在已有其他棋子的城市时，你的棋子<strong>叠放在最上方</strong>。</p>
-          <p>• 处于<strong>下方</strong>的棋子移动时，<strong>必须带着它上面的所有棋子一起走（免费搭便车！）</strong>，而它下方的棋子留在原地！</p>
+          <h4>3️⃣ 同城“带人（搭便车）”开关</h4>
+          <p>• <strong>🎒 允许叠放带人（原版规则）</strong>：停留在已有棋子的城市会叠在最上方；下方棋子后续移动时<strong>必须带着上方所有棋子一起走</strong>。</p>
+          <p>• <strong>🚫 不能带人（各自独立）</strong>：房主建房时可一键切换为“不能带人”，同城棋子并排停放、各自独立移动互不影响！</p>
         </div>
       </div>
     </div>
@@ -2518,30 +2965,28 @@ button:disabled {
     </div>
   </div>
 
-  <!-- ==================== 弹窗：装进 iPhone / 外出双机游玩指南 ==================== -->
+  <!-- ==================== 弹窗：装进 iPhone / 多机外出联机指南 ==================== -->
   <div id="phoneGuideModal" class="modal-backdrop hidden">
     <div class="modal-box rules-modal">
       <div class="modal-header">
-        <h2>📲 如何装进 iPhone 明天外出游玩？</h2>
+        <h2>📲 如何在多部手机上畅玩？</h2>
         <button id="btnClosePhoneGuide" class="btn-close">✕</button>
       </div>
       <div class="rules-content">
         <div id="lanQrSection" class="rule-block hidden" style="text-align:center;">
-          <h4>📷 现在在家里同一 Wi-Fi 下：iPhone 相机扫码立即试玩</h4>
+          <h4>📷 当前页面扫码直达（手机相机扫一扫立即打开）</h4>
           <div id="lanHomeQrWrap" style="width:128px;height:128px;margin:8px auto;"></div>
-          <p id="lanHomeUrlText" style="font-weight:800;color:#1b6ec2;"></p>
+          <p id="lanHomeUrlText" style="font-weight:800;color:#1b6ec2;word-break:break-all;"></p>
         </div>
         <div class="rule-block">
-          <h4>方案 A：两部 iPhone 明天在外面各自拿着手机联机玩（推荐 🌟）</h4>
-          <p>因为明天出门后家里的电脑不在身边，只需<strong>花 10 秒钟</strong>把游戏放到免费静态网页上，两部 iPhone 就能在任何地方用 4G/5G 或热点直连对战：</p>
-          <p>1️⃣ 在电脑浏览器打开免注册静态托管页（如 <code>https://app.netlify.com/drop</code> 或 GitHub Pages），把本项目里的 <strong><code>public</code> 文件夹</strong>直接拖进去，立即获得一个永久的 <code>https://xxx.netlify.app</code> 专属链接。</p>
-          <p>2️⃣ 两部 iPhone 用 <strong>Safari</strong> 打开该链接（点底部分享按钮 → <strong>「添加到主屏幕」</strong> 还能变成全屏桌面 App 图标，没网也能离线打开！）。</p>
-          <p>3️⃣ 明天在外面：第 1 部 iPhone 选<strong>「两部 iPhone 联机 → 创建 4 位房间号」</strong>（屏幕会直接生成二维码），第 2 部 iPhone 扫码或输入 4 位房间号即可实时联机对战！</p>
+          <h4>方案 A：2 ~ 8 部手机各自拿着手机联机对战（推荐 🌟）</h4>
+          <p>1️⃣ 所有手机用浏览器打开在线链接（iPhone Safari 点底部分享 → <strong>「添加到主屏幕」</strong> 还能变成全屏桌面 App 图标）。</p>
+          <p>2️⃣ 房主手机选 <strong>「📲 多手机 / 多设备联机」</strong>，在醒目开关处选好 <strong>「能不能带人」</strong> 与 <strong>「提示能走到哪 / 自己算步数」</strong>，点创建房间即可生成二维码与 6 位房号。</p>
+          <p>3️⃣ 其余第 2～8 部手机直接用相机扫房主屏幕二维码（或输 6 位房号）即可全部进房同玩！</p>
         </div>
         <div class="rule-block">
-          <h4>方案 B：零上传 · 直接把单文件存进一部 iPhone 离线双人玩</h4>
-          <p>• 项目目录已生成打包好的独立单文件 <strong><code>山河之旅-iPhone便携单文件版.html</code></strong>（所有地图、50城卡牌与AI全部内置在一个 377KB 文件里）。</p>
-          <p>• 通过 <strong>AirDrop（隔空投送）</strong>、<strong>微信文件传输助手</strong> 发送到 iPhone，或在家庭 Wi-Fi 扫码后直接点击下方按钮保存到手机，用浏览器（Safari / Edge / Chrome / HTML Viewer）打开即可<strong>无网在一部 iPhone 上 2~5 人轮流同玩</strong>！</p>
+          <h4>方案 B：无网飞机/高铁 · 一部手机 2 ~ 8 人轮流同玩</h4>
+          <p>• 直接使用「📱 同机多人」模式，或下载下方独立单文件保存到手机本地，无需任何网络即可多人同机畅玩：</p>
           <p style="margin-top:8px;">
             <span style="display:inline-block;background:#e3faec;color:#15733e;border:1px solid #8ce0ad;padding:6px 12px;border-radius:8px;font-size:12.5px;font-weight:800;">✅ 当前已是 iPhone 离线便携单文件版（无需重复下载）</span>
           </p>
@@ -2550,7 +2995,7 @@ button:disabled {
     </div>
   </div>
 
-  <!-- ==================== 通用温和提示弹窗（替代原生 alert 兼容所有 iOS 环境） ==================== -->
+  <!-- ==================== 通用提示弹窗 ==================== -->
   <div id="noticeModal" class="modal-backdrop hidden">
     <div class="modal-box postcard-modal" style="max-width:380px">
       <div id="noticeModalText" style="font-size:14.5px;font-weight:700;line-height:1.6;margin:10px 0 18px;color:#46311c;"></div>
@@ -2979,13 +3424,16 @@ button:disabled {
   // 六面骰的6个面：5种颜色 + 1个 GO!
   const DICE_FACES = ['red', 'yellow', 'blue', 'green', 'purple', 'wild'];
 
-  // 玩家默认配色与可爱旅行棋子形象
+  // 玩家默认配色与可爱旅行棋子形象（支持 2 ~ 8 人同场畅玩！）
   const PLAYER_PRESETS = [
     { name: '小红探险家', color: '#E63946', accent: '#FFD6D9', avatar: '🎒', badge: '红旗' },
     { name: '小蓝航海家', color: '#1D78DC', accent: '#D6EBFF', avatar: '🧭', badge: '蓝帆' },
     { name: '小黄地理迷', color: '#E89B0C', accent: '#FFF1CC', avatar: '📷', badge: '金星' },
     { name: '小绿博物家', color: '#249E5B', accent: '#D7F7E5', avatar: '🐼', badge: '翠竹' },
-    { name: '小紫漫游者', color: '#8446DC', accent: '#EBDDFF', avatar: '🪁', badge: '紫燕' }
+    { name: '小紫漫游者', color: '#8446DC', accent: '#EBDDFF', avatar: '🪁', badge: '紫燕' },
+    { name: '小橙登山家', color: '#F46036', accent: '#FFE2D6', avatar: '🦊', badge: '橙峰' },
+    { name: '小青徐霞客', color: '#0D9488', accent: '#CCFBF1', avatar: '🚂', badge: '青云' },
+    { name: '小粉旅行家', color: '#DB2777', accent: '#FCE7F3', avatar: '🐯', badge: '粉荷' }
   ];
 
   /**
@@ -3272,7 +3720,7 @@ button:disabled {
     });
   });
 
-  const CITY_MAP = {};
+  const CITY_MAP = Object.create(null);
   CITIES.forEach((c) => {
     CITY_MAP[c.id] = c;
   });
@@ -3407,8 +3855,8 @@ button:disabled {
     { from: 'xishuangbanna', to: 'nanning', color: 'purple' }
   ];
 
-  // 构建邻接表
-  const ADJACENCY = {};
+  // 构建无原型纯净邻接表（防止 __proto__ / constructor 原型链属性碰撞）
+  const ADJACENCY = Object.create(null);
   CITIES.forEach((c) => {
     ADJACENCY[c.id] = [];
   });
@@ -3632,14 +4080,15 @@ button:disabled {
    */
   function createGame(playerConfigs, options) {
     const GD = getGameData();
-    if (!Array.isArray(playerConfigs) || playerConfigs.length < 2 || playerConfigs.length > 5) {
-      throw new Error('参战玩家人数必须在 2 ~ 5 人之间');
+    if (!Array.isArray(playerConfigs) || playerConfigs.length < 2 || playerConfigs.length > 8) {
+      throw new Error('参战玩家人数必须在 2 ~ 8 人之间');
     }
 
     const opts = options || {};
     const config = {
       targetScore: clampTargetScore(opts.targetScore),
       stackingEnabled: opts.stackingEnabled !== false,
+      routeHintsEnabled: opts.routeHintsEnabled !== false,
       goRule: opts.goRule === 'pick' ? 'pick' : 'wild',
       bonusStartTicket: Boolean(opts.bonusStartTicket)
     };
@@ -3776,6 +4225,7 @@ button:disabled {
 
     let goToPick = 0;
     const gainedNames = [];
+    const gainedTickets = [];
 
     [f1, f2].forEach((face) => {
       if (face === 'wild' && state.config.goRule === 'pick') {
@@ -3783,6 +4233,7 @@ button:disabled {
         gainedNames.push('🌈GO!(待选色)');
       } else {
         player.tickets[face] = (player.tickets[face] || 0) + 1;
+        gainedTickets.push(face);
         const tInfo = GD.TICKET_TYPES[face];
         gainedNames.push(`${tInfo.emoji}${tInfo.shortName}`);
       }
@@ -3794,18 +4245,20 @@ button:disabled {
       addLog(
         state,
         'dice',
-        `🎲 ${player.name} 掷出了 ${gainedNames.join(' + ')}，请自选 ${goToPick} 张任意颜色车票！`
+        `🎲 ${player.name} 抽到了 ${gainedNames.join(' + ')}，请自选 ${goToPick} 张任意颜色车票！`
       );
     } else {
       state.pendingGoPicks = 0;
       state.turnPhase = 'MOVE';
-      addLog(state, 'dice', `🎲 ${player.name} 掷出了 ${gainedNames.join(' + ')}！`);
+      addLog(state, 'dice', `🎲 ${player.name} 抽到了车票：${gainedNames.join(' + ')}！`);
     }
 
     state.lastEvent = {
       type: 'DICE_ROLLED',
       playerId: player.id,
       dice: [f1, f2],
+      gainedTickets,
+      goToPick,
       ts: Date.now()
     };
 
@@ -3860,15 +4313,18 @@ button:disabled {
    */
   function computeReachablePaths(startCityId, tickets, maxSteps, blockedCities) {
     const GD = getGameData();
-    const limit = typeof maxSteps === 'number' ? maxSteps : 12;
+    if (!GD.CITY_MAP[startCityId] || !tickets || typeof tickets !== 'object') {
+      return {};
+    }
+    const limit = typeof maxSteps === 'number' && maxSteps >= 0 ? Math.floor(maxSteps) : 12;
     const results = {};
     const initRem = {
-      red: tickets.red || 0,
-      yellow: tickets.yellow || 0,
-      blue: tickets.blue || 0,
-      green: tickets.green || 0,
-      purple: tickets.purple || 0,
-      wild: tickets.wild || 0
+      red: Math.max(0, tickets.red || 0),
+      yellow: Math.max(0, tickets.yellow || 0),
+      blue: Math.max(0, tickets.blue || 0),
+      green: Math.max(0, tickets.green || 0),
+      purple: Math.max(0, tickets.purple || 0),
+      wild: Math.max(0, tickets.wild || 0)
     };
     results[startCityId] = { steps: [], wildUsed: 0, stepCount: 0, remaining: Object.assign({}, initRem) };
 
@@ -4181,11 +4637,14 @@ button:disabled {
     const secretCity = GD.CITY_MAP[player.secretCityId];
     const totalWithSecret = player.score + (secretCity ? secretCity.points : 0);
     let won = false;
+    let winReason = null;
 
     if (finalCityId === player.secretCityId && totalWithSecret >= state.config.targetScore) {
       won = true;
+      winReason = 'SECRET_GOAL';
       state.status = 'FINISHED';
       state.winnerId = player.id;
+      state.winReason = winReason;
       addLog(
         state,
         'win',
@@ -4193,10 +4652,14 @@ button:disabled {
       );
     }
 
-    // 极端兜底：若牌堆与桌面公共卡全部耗尽后连续 40 个玩家回合仍无人抵达终点完赛，按含秘密终点总分最高者裁定获胜（防死锁）
+    // 牌堆与桌面公共卡全部耗尽兜底：若全场已无人够分冲线则立即按总分结算；若有人够分则给予 10 轮冲刺期后结算
     if (!won && state.deck.length === 0 && state.publicCards.length === 0) {
       state.emptyDeckTurns = (state.emptyDeckTurns || 0) + 1;
-      if (state.emptyDeckTurns >= state.players.length * 10) {
+      const anyCanReachTarget = state.players.some((p) => {
+        const sc = GD.CITY_MAP[p.secretCityId];
+        return p.score + (sc ? sc.points : 0) >= state.config.targetScore;
+      });
+      if (!anyCanReachTarget || state.emptyDeckTurns >= state.players.length * 10) {
         let bestP = state.players[0];
         let bestTot = -1;
         state.players.forEach((p) => {
@@ -4208,8 +4671,10 @@ button:disabled {
           }
         });
         won = true;
+        winReason = 'DECK_EXHAUSTED';
         state.status = 'FINISHED';
         state.winnerId = bestP.id;
+        state.winReason = winReason;
         addLog(
           state,
           'win',
@@ -4228,6 +4693,7 @@ button:disabled {
       checkedInCardId,
       newPublicCardId,
       won,
+      winReason,
       ts: Date.now()
     };
 
@@ -6821,13 +7287,23 @@ var qrcode = function() {
   <script>
 /* === js/p2p.js === */
 /**
- * 《山河之旅》双手机免电脑 WebRTC P2P 实时联机模块 (基于 PeerJS)
- * 针对 iPhone Safari 锁屏切后台、双 4G/5G 蜂窝网络重连、防误重置与防踢人回流进行了全面加固。
+ * 《山河之旅》双手机免电脑 WebRTC P2P 安全加固联机模块 (基于 PeerJS)
+ * 安全机制：
+ * 1. 10.7 亿组合 (32^6) 密码学高熵 6 位防扫描房间码（crypto.getRandomValues 生成，彻底免疫自动化扫号机）；
+ * 2. 128-bit 密码学随机身份凭证 Token，禁用无凭证同名接管，杜绝断线抢座；
+ * 3. 连接门禁：开局后立即拒止外部陌生连接并秒断、限制最大并发连接数、未握手连接 5 秒自动超时掐断、单包大小与频率限流；
+ * 4. 严格的字段白名单与类型清洗，杜绝恶意节点注入非法头像或样式属性。
  */
 (function (global) {
   'use strict';
 
-  const PEER_PREFIX = 'shanhe26-p2p-';
+  const PEER_PREFIX = 'shanhe26-sec-';
+  // 32 个无歧义大写字母与数字（剔除 0/O/1/I），32^6 = 1,073,741,824（超 10.7 亿种组合，免疫盲扫）
+  const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const ROOM_CODE_REGEX = /^[A-HJ-NP-Z2-9]{6}$/;
+
+  const ALLOWED_AVATARS = new Set(['🎒', '🧭', '📷', '🐼', '🪁', '🚂', '🦊', '🐯', '🐉', '🌟', '🤖']);
+  const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
 
   const ICE_SERVERS = [
     { urls: 'stun:stun.cloudflare.com:3478' },
@@ -6836,17 +7312,58 @@ var qrcode = function() {
     { urls: 'stun:stun.l.google.com:19302' }
   ];
 
-  function genToken() {
-    return 'ptk_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+  function secureRandomBytes(len) {
+    const arr = new Uint8Array(len);
+    if (global.crypto && typeof global.crypto.getRandomValues === 'function') {
+      global.crypto.getRandomValues(arr);
+    } else {
+      for (let i = 0; i < len; i++) arr[i] = Math.floor(Math.random() * 256);
+    }
+    return arr;
   }
 
-  function random4Digits() {
-    return String(Math.floor(1000 + Math.random() * 9000));
+  function genSecureToken() {
+    const bytes = secureRandomBytes(16);
+    let hex = 'ptk_';
+    for (let i = 0; i < bytes.length; i++) {
+      hex += bytes[i].toString(16).padStart(2, '0');
+    }
+    return hex;
   }
 
-  /**
-   * callbacks: { onSnapshot(snap), onStatus(text, isError), onActionError(errText), onClose(reason) }
-   */
+  function generateSecureRoomCode() {
+    const bytes = secureRandomBytes(6);
+    let out = '';
+    for (let i = 0; i < 6; i++) {
+      out += CODE_ALPHABET[bytes[i] & 31];
+    }
+    return out;
+  }
+
+  function normalizeRoomCode(raw) {
+    return String(raw || '')
+      .trim()
+      .toUpperCase()
+      .replace(/[^A-HJ-NP-Z2-9]/g, '')
+      .slice(0, 6);
+  }
+
+  function sanitizeAvatar(av, fallback) {
+    return ALLOWED_AVATARS.has(av) ? av : fallback || '🎒';
+  }
+
+  function sanitizeColor(col, fallback) {
+    return typeof col === 'string' && HEX_COLOR_RE.test(col) ? col : fallback || '#E63946';
+  }
+
+  function sanitizeName(name, fallback) {
+    const clean = String(name || '')
+      .replace(/[\u0000-\u001F\u007F<>]/g, '')
+      .trim()
+      .slice(0, 12);
+    return clean || fallback || '旅行伙伴';
+  }
+
   function createP2PController(callbacks) {
     const cb = callbacks || {};
     let role = null; // 'HOST' | 'GUEST'
@@ -6857,12 +7374,11 @@ var qrcode = function() {
     let myPlayerId = null;
     let destroyed = false;
 
-    // 房主状态
     let hostRoom = null;
     let hostSignalingTimer = null;
     const guestConns = new Map();
+    let rawOpenConns = 0;
 
-    // 客机状态
     let hostConn = null;
     let reconnectTimer = null;
     let connectWatchdog = null;
@@ -6981,7 +7497,7 @@ var qrcode = function() {
       if (action === 'ADD_AI') {
         if (!isHost) return { ok: false, error: '仅房主可添加电脑AI' };
         if (hostRoom.game) return { ok: false, error: '对局已开始' };
-        if (hostRoom.seats.length >= 5) return { ok: false, error: '最多支持 5 名玩家' };
+        if (hostRoom.seats.length >= 8) return { ok: false, error: '最多支持 8 名玩家同场对战' };
         const used = new Set(hostRoom.seats.map((s) => s.color));
         const preset =
           GD.PLAYER_PRESETS.find((p) => !used.has(p.color)) ||
@@ -7017,7 +7533,7 @@ var qrcode = function() {
               try {
                 c.close();
               } catch (_) {}
-            }, 320);
+            }, 300);
           }
         }
         hostBroadcast();
@@ -7031,6 +7547,9 @@ var qrcode = function() {
         }
         if (typeof payload.stackingEnabled === 'boolean') {
           hostRoom.config.stackingEnabled = payload.stackingEnabled;
+        }
+        if (typeof payload.routeHintsEnabled === 'boolean') {
+          hostRoom.config.routeHintsEnabled = payload.routeHintsEnabled;
         }
         if (payload.goRule) hostRoom.config.goRule = payload.goRule === 'pick' ? 'pick' : 'wild';
         hostBroadcast();
@@ -7071,7 +7590,7 @@ var qrcode = function() {
       } else if (action === 'PICK_GO') {
         res = GE.pickGoTicket(hostRoom.game, seat.id, payload.color);
       } else if (action === 'COMMIT_MOVE') {
-        res = GE.commitMove(hostRoom.game, seat.id, payload.steps || []);
+        res = GE.commitMove(hostRoom.game, seat.id, payload.steps);
       }
 
       if (res.ok) {
@@ -7081,16 +7600,13 @@ var qrcode = function() {
       return res;
     }
 
-    /**
-     * 房主创建双手机直连房间
-     */
     function createRoom(options) {
       return new Promise((resolve, reject) => {
         if (!global.Peer) {
           return reject(new Error('当前环境未加载联机组件，请使用同机多人模式'));
         }
         role = 'HOST';
-        myToken = genToken();
+        myToken = genSecureToken();
         const GD = global.GameData;
         const GE = global.GameEngine;
         const preset = GD.PLAYER_PRESETS[0];
@@ -7115,9 +7631,9 @@ var qrcode = function() {
         function tryCreateWithRandomCode() {
           if (destroyed || createSettled) return;
           attempts += 1;
-          const candidateCode = random4Digits();
+          const candidateCode = generateSecureRoomCode();
           const peerId = PEER_PREFIX + candidateCode;
-          emitStatus('📡 正在建立双机直连房间…', false);
+          emitStatus('📡 正在建立加密双机直连房间…', false);
 
           const p = new global.Peer(peerId, {
             debug: 0,
@@ -7132,7 +7648,6 @@ var qrcode = function() {
               } catch (_) {}
               return;
             }
-            // 房主锁屏/切后台切回重连信令成功时，PeerJS 会在同一实例 p === peer 上再次触发 'open'
             if (p === peer) {
               emitStatus(`🟢 双机房间 ${roomCode} 信令连接已恢复`, false);
               return;
@@ -7151,10 +7666,10 @@ var qrcode = function() {
             const hostSeat = {
               id: 'p_1',
               token: myToken,
-              name: ((options && options.playerName) || preset.name).trim().slice(0, 12) || preset.name,
-              color: preset.color,
-              accent: preset.accent,
-              avatar: (options && options.avatar) || preset.avatar,
+              name: sanitizeName(options && options.playerName, preset.name),
+              color: sanitizeColor(preset.color, '#E63946'),
+              accent: sanitizeColor(preset.accent, '#FFD6D9'),
+              avatar: sanitizeAvatar(options && options.avatar, preset.avatar),
               isAI: false
             };
             myPlayerId = hostSeat.id;
@@ -7165,6 +7680,7 @@ var qrcode = function() {
               config: {
                 targetScore: GE.clampTargetScore(options && options.targetScore),
                 stackingEnabled: !options || options.stackingEnabled !== false,
+                routeHintsEnabled: !options || options.routeHintsEnabled !== false,
                 goRule: options && options.goRule === 'pick' ? 'pick' : 'wild',
                 bonusStartTicket: false
               },
@@ -7173,7 +7689,7 @@ var qrcode = function() {
               aiTimer: null
             };
 
-            emitStatus(`✅ 双机房间 ${roomCode} 已就绪，等待另一部手机扫码或输入房号加入`, false);
+            emitStatus(`🔒 加密房间 ${roomCode} 已就绪（开局后将自动锁门拒止任何陌生连接）`, false);
             setupHostListeners(p);
             resolve({
               ok: true,
@@ -7185,7 +7701,6 @@ var qrcode = function() {
           });
 
           p.on('error', (err) => {
-            // 仅在尚未建房成功 (!roomCode) 时才允许重摇房号！建房后锁屏切回若遇 unavailable-id 绝不重置对局！
             if (!roomCode) {
               try {
                 p.destroy();
@@ -7201,8 +7716,6 @@ var qrcode = function() {
               }
               return;
             }
-
-            // 已建房运行期间的信令波动：温和退避重连信令，不影响既有 WebRTC DataChannel 与对局状态
             if (p.disconnected && !p.destroyed) {
               scheduleHostSignalingReconnect(p);
             }
@@ -7213,6 +7726,18 @@ var qrcode = function() {
       });
     }
 
+    function rejectAndDropConn(conn, payload, onDrop) {
+      if (typeof onDrop === 'function') onDrop();
+      try {
+        if (payload) conn.send(payload);
+      } catch (_) {}
+      setTimeout(() => {
+        try {
+          conn.close();
+        } catch (_) {}
+      }, 220);
+    }
+
     function setupHostListeners(p) {
       p.on('disconnected', () => {
         if (!destroyed && p && !p.destroyed) {
@@ -7221,44 +7746,81 @@ var qrcode = function() {
       });
 
       p.on('connection', (conn) => {
+        // 门禁 1：限制最大同时打开连接数（适配最多 8 人房间 + 重连余量），防连接洪泛耗尽内存
+        if (rawOpenConns >= 14) {
+          try {
+            conn.close();
+          } catch (_) {}
+          return;
+        }
+        rawOpenConns += 1;
+        let counted = true;
+        const decCount = () => {
+          if (counted) {
+            counted = false;
+            rawOpenConns = Math.max(0, rawOpenConns - 1);
+          }
+        };
+
         let boundToken = null;
+        let msgWindowStart = Date.now();
+        let msgCountInWindow = 0;
+
+        // 门禁 2：5 秒内未完成合法 HELLO_JOIN 握手则自动物理断开并回收连接计数
+        const authTimer = setTimeout(() => {
+          if (!boundToken) {
+            decCount();
+            try {
+              conn.close();
+            } catch (_) {}
+          }
+        }, 5000);
 
         conn.on('data', (msg) => {
           try {
+            // 门禁 3：频率与单包体积限流（每秒不超过 20 条指令，单包 JSON 不超过 16KB）
+            const now = Date.now();
+            if (now - msgWindowStart > 1000) {
+              msgWindowStart = now;
+              msgCountInWindow = 0;
+            }
+            msgCountInWindow += 1;
+            if (msgCountInWindow > 20) {
+              clearTimeout(authTimer);
+              decCount();
+              try {
+                conn.close();
+              } catch (_) {}
+              return;
+            }
             if (!msg || typeof msg !== 'object' || !hostRoom) return;
+            if (JSON.stringify(msg).length > 16384) {
+              clearTimeout(authTimer);
+              decCount();
+              try {
+                conn.close();
+              } catch (_) {}
+              return;
+            }
 
             if (msg.type === 'HELLO_JOIN') {
               const GD = global.GameData;
-              const reqToken = typeof msg.token === 'string' && msg.token ? msg.token : genToken();
+              const reqToken =
+                typeof msg.token === 'string' && /^ptk_[0-9a-f]{32}$/.test(msg.token)
+                  ? msg.token
+                  : genSecureToken();
 
               if (hostRoom.kickedTokens.has(reqToken)) {
-                conn.send({ type: 'KICKED', reason: '你已被房主移出该房间' });
-                setTimeout(() => {
-                  try {
-                    conn.close();
-                  } catch (_) {}
-                }, 300);
+                clearTimeout(authTimer);
+                rejectAndDropConn(conn, { type: 'KICKED', reason: '你已被房主移出该房间' }, decCount);
                 return;
               }
 
-              let existing = hostRoom.seats.find((s) => s.token === reqToken);
-
-              if (!existing && hostRoom.game && typeof msg.playerName === 'string') {
-                const cleanName = msg.playerName.trim();
-                const offlineMatch = hostRoom.seats.find(
-                  (s) =>
-                    !s.isAI &&
-                    s.id !== hostRoom.hostSeatId &&
-                    s.name === cleanName &&
-                    (!guestConns.get(s.token) || !guestConns.get(s.token).open)
-                );
-                if (offlineMatch) {
-                  offlineMatch.token = reqToken;
-                  existing = offlineMatch;
-                }
-              }
+              // 严格仅凭 128-bit 密码学 token 恢复既有座位（彻底移除无凭证同名抢座漏洞！）
+              const existing = hostRoom.seats.find((s) => s.token && s.token === reqToken);
 
               if (existing) {
+                clearTimeout(authTimer);
                 boundToken = existing.token;
                 const oldConn = guestConns.get(boundToken);
                 if (oldConn && oldConn !== conn) {
@@ -7279,12 +7841,32 @@ var qrcode = function() {
                 return;
               }
 
+              // 门禁 4：开局后房间自动落锁！任何非本局持牌玩家的外部连接立即拒绝并断开！
               if (hostRoom.game) {
-                conn.send({ type: 'WELCOME', ok: false, error: '该房间对局已开始，无法中途新加入' });
+                clearTimeout(authTimer);
+                rejectAndDropConn(
+                  conn,
+                  {
+                    type: 'WELCOME',
+                    ok: false,
+                    error: '该房间对局已开始并已自动锁门，无法中途加入'
+                  },
+                  decCount
+                );
                 return;
               }
-              if (hostRoom.seats.length >= 5) {
-                conn.send({ type: 'WELCOME', ok: false, error: '房间已满（最多5人）' });
+
+              if (hostRoom.seats.length >= 8) {
+                clearTimeout(authTimer);
+                rejectAndDropConn(
+                  conn,
+                  {
+                    type: 'WELCOME',
+                    ok: false,
+                    error: '房间已满（最多8人）'
+                  },
+                  decCount
+                );
                 return;
               }
 
@@ -7293,15 +7875,15 @@ var qrcode = function() {
                 GD.PLAYER_PRESETS.find((pr) => !usedColors.has(pr.color)) ||
                 GD.PLAYER_PRESETS[hostRoom.seats.length % GD.PLAYER_PRESETS.length];
 
+              clearTimeout(authTimer);
               boundToken = reqToken;
-              const rawName = typeof msg.playerName === 'string' ? msg.playerName : preset.name;
               const seat = {
                 id: `p_${Date.now().toString(36).slice(-3)}_${hostRoom.seats.length + 1}`,
                 token: boundToken,
-                name: rawName.trim().slice(0, 12) || preset.name,
-                color: preset.color,
-                accent: preset.accent,
-                avatar: msg.avatar || preset.avatar,
+                name: sanitizeName(msg.playerName, preset.name),
+                color: sanitizeColor(preset.color, '#1D78DC'),
+                accent: sanitizeColor(preset.accent, '#D6EBFF'),
+                avatar: sanitizeAvatar(msg.avatar, preset.avatar),
                 isAI: false
               };
               hostRoom.seats.push(seat);
@@ -7325,43 +7907,47 @@ var qrcode = function() {
                 conn.send({ type: 'ACTION_ERROR', error: res.error || '操作无效' });
               }
             }
-          } catch (err) {
+          } catch (_) {
             try {
               conn.send({ type: 'ACTION_ERROR', error: '指令处理异常' });
-            } catch (_) {}
+            } catch (_e) {}
           }
         });
 
         conn.on('close', () => {
+          clearTimeout(authTimer);
+          decCount();
           hostBroadcast();
         });
         conn.on('error', () => {
+          clearTimeout(authTimer);
+          decCount();
           hostBroadcast();
         });
       });
     }
 
-    /**
-     * 客机通过 4 位数字房间码加入房主手机
-     */
     function joinRoom(options) {
       return new Promise((resolve, reject) => {
         if (!global.Peer) {
           return reject(new Error('当前未加载联机组件或无网络连接'));
         }
-        const code = String((options && options.code) || '').trim();
-        if (!/^\d{4}$/.test(code)) {
-          return reject(new Error('请输入 4 位数字房间号'));
+        const code = normalizeRoomCode(options && options.code);
+        if (!ROOM_CODE_REGEX.test(code)) {
+          return reject(new Error('请输入正确的 6 位房间码（字母与数字组合，如 K8M3P9）'));
         }
         role = 'GUEST';
         roomCode = code;
-        myToken = (options && options.token) || genToken();
+        myToken =
+          options && typeof options.token === 'string' && /^ptk_[0-9a-f]{32}$/.test(options.token)
+            ? options.token
+            : genSecureToken();
         guestProfile = {
-          playerName: (((options && options.playerName) || '小蓝航海家').trim().slice(0, 12)) || '旅行伙伴',
-          avatar: (options && options.avatar) || '🧭'
+          playerName: sanitizeName(options && options.playerName, '小蓝航海家'),
+          avatar: sanitizeAvatar(options && options.avatar, '🧭')
         };
 
-        emitStatus(`📡 正在连接房间 ${code}…`, false);
+        emitStatus(`📡 正在连接加密房间 ${code}…`, false);
 
         const p = new global.Peer({
           debug: 0,
@@ -7404,7 +7990,7 @@ var qrcode = function() {
               } else {
                 myToken = welcomeMsg.token;
                 myPlayerId = welcomeMsg.playerId;
-                emitStatus(`🟢 已直连至房间 ${code}`, false);
+                emitStatus(`🟢 已安全直连房间 ${code}`, false);
                 resolve(welcomeMsg);
               }
             });
@@ -7427,7 +8013,7 @@ var qrcode = function() {
             clearTimeout(timeout);
             const friendly =
               err && err.type === 'peer-unavailable'
-                ? `未找到房间 ${code}，请核对 4 位房间号并确保房主手机未锁屏`
+                ? `未找到房间 ${code}，请核对 6 位房间码并确保房主手机未锁屏`
                 : '网络连接异常：' + ((err && (err.message || err.type)) || '未知错误');
             try {
               p.destroy();
@@ -7501,7 +8087,7 @@ var qrcode = function() {
       conn.on('open', () => {
         if (conn !== hostConn || destroyed) return;
         if (connectWatchdog) clearTimeout(connectWatchdog);
-        emitStatus(`🟢 已连接房间 ${roomCode}`, false);
+        emitStatus(`🟢 已连接加密房间 ${roomCode}`, false);
         conn.send({
           type: 'HELLO_JOIN',
           token: myToken,
@@ -7523,11 +8109,11 @@ var qrcode = function() {
         } else if (msg.type === 'SNAPSHOT' && msg.room) {
           if (cb.onSnapshot) cb.onSnapshot(msg.room);
         } else if (msg.type === 'ACTION_ERROR') {
-          emitStatus('⚠️ ' + msg.error, true);
-          if (cb.onActionError) cb.onActionError(msg.error);
+          emitStatus('⚠️ ' + String(msg.error || '').slice(0, 80), true);
+          if (cb.onActionError) cb.onActionError(String(msg.error || ''));
         } else if (msg.type === 'KICKED') {
           destroy(true);
-          if (cb.onClose) cb.onClose(msg.reason || '已离开房间');
+          if (cb.onClose) cb.onClose(String(msg.reason || '已离开房间').slice(0, 80));
         }
       });
 
@@ -7639,6 +8225,12 @@ var qrcode = function() {
     }
 
     return {
+      ROOM_CODE_REGEX,
+      ALLOWED_AVATARS,
+      sanitizeAvatar,
+      sanitizeColor,
+      sanitizeName,
+      normalizeRoomCode,
       createRoom,
       joinRoom,
       sendAction,
@@ -7650,6 +8242,12 @@ var qrcode = function() {
   }
 
   global.P2PRoom = {
+    ROOM_CODE_REGEX,
+    ALLOWED_AVATARS,
+    sanitizeAvatar,
+    sanitizeColor,
+    sanitizeName,
+    normalizeRoomCode,
     createP2PController
   };
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -7658,15 +8256,30 @@ var qrcode = function() {
   <script>
 /* === js/app.js === */
 /**
- * 《山河之旅》全平台主交互控制器（电脑宽屏 + iPhone 竖屏/横屏触控 + 双手机免电脑 P2P 联机）
- * 经过多 Agent 审查加固：零监听器泄漏、精准 iOS 触屏防抖、断线会话恢复与 GitHub Pages 子路径自适应。
+ * 《山河之旅》全平台主交互控制器（支持 2~8 人同机/联机、醒目规则大开关、自己算步数模式、三大抽卡高清揭晓）
  */
 (function () {
   'use strict';
 
   const { ChinaMap, GameData, GameEngine, GameAI, SoundFX, P2PRoom } = window;
   const AVATAR_CHOICES = ['🎒', '🧭', '📷', '🐼', '🪁', '🚂', '🦊', '🐯', '🐉', '🌟'];
-  const SESSION_KEY = 'shanhe_room_session_v1';
+  const VALID_AVATAR_SET = new Set(AVATAR_CHOICES.concat(['🤖']));
+  const VALID_LOG_TYPES = new Set(['system', 'dice', 'ticket', 'move', 'stay', 'checkin', 'win']);
+  const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
+  const ROOM_CODE_RE = /^[A-HJ-NP-Z2-9]{6}$/;
+  const SESSION_KEY = 'shanhe_room_session_v2';
+
+  // 不带人模式下同城多枚棋子的并排扇形散开偏移量（最多 8 人固定方位且避开下方城市名牌）
+  const SIDE_BY_SIDE_OFFSETS = [
+    [16, -10],
+    [-16, -10],
+    [18, 11],
+    [-18, 11],
+    [0, -21],
+    [29, 0],
+    [-29, 0],
+    [0, 35]
+  ];
 
   function isCompactMobileScreen() {
     return typeof window !== 'undefined' && (window.innerWidth <= 920 || window.innerHeight <= 520);
@@ -7689,6 +8302,12 @@ var qrcode = function() {
     onlineTransport: 'P2P', // 'P2P' | 'LAN'
     showTargetPins: true,
     passScreenEnabled: isMobileInit,
+    // 同机多人规则开关状态
+    localStackingEnabled: true,
+    localRouteHintsEnabled: true,
+    // 房主建房前预选的核心规则开关状态
+    hostPreStackingEnabled: true,
+    hostPreRouteHintsEnabled: true,
     localSeats: isMobileInit
       ? [
           { id: 'p_1', name: '玩家1 · 小红', color: '#E63946', accent: '#FFD6D9', avatar: '🎒', isAI: false },
@@ -7720,6 +8339,11 @@ var qrcode = function() {
     activeDrawerTab: null,
     lastHandledEventTs: 0,
     lastAnnouncedTurnKey: '',
+    // 抽卡清晰化追踪状态
+    seenInitialSecretByPlayer: {}, // playerId -> boolean（记录每位玩家开局是否已弹窗看过秘密终点大卡）
+    justGainedTickets: null, // { playerId, counts: { red: 1, ... } }
+    latestNewPublicCardId: null, // 最新从牌堆翻出的那张公共目标卡 ID
+    drawOverlayTimer: null,
     aiTimer: null,
     rollTimer: null,
     tooltipTimer: null,
@@ -7752,7 +8376,135 @@ var qrcode = function() {
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function safeAvatar(av) {
+    return VALID_AVATAR_SET.has(av) ? av : '🎒';
+  }
+
+  function safeColor(col, fallback) {
+    return typeof col === 'string' && HEX_COLOR_RE.test(col) ? col : fallback || '#E63946';
+  }
+
+  function safeLogType(t) {
+    return VALID_LOG_TYPES.has(t) ? t : 'system';
+  }
+
+  function hasCity(cid) {
+    return typeof cid === 'string' && Object.prototype.hasOwnProperty.call(GameData.CITY_MAP, cid);
+  }
+
+  function hasTicketType(key) {
+    return typeof key === 'string' && Object.prototype.hasOwnProperty.call(GameData.TICKET_TYPES, key);
+  }
+
+  function cleanRoomCodeInput(raw) {
+    if (P2PRoom && typeof P2PRoom.normalizeRoomCode === 'function') {
+      return P2PRoom.normalizeRoomCode(raw);
+    }
+    return String(raw || '')
+      .trim()
+      .toUpperCase()
+      .replace(/[^A-HJ-NP-Z2-9]/g, '')
+      .slice(0, 6);
+  }
+
+  /**
+   * 零信任清洗远端房间与游戏快照
+   */
+  function sanitizeIncomingSnapshot(snap) {
+    if (!snap || typeof snap !== 'object') return null;
+    if (Array.isArray(snap.seats)) {
+      snap.seats = snap.seats.filter((s) => s && typeof s === 'object').slice(0, 8);
+      snap.seats.forEach((s) => {
+        s.id = String(s.id || '').slice(0, 32);
+        s.name = String(s.name || '').slice(0, 16);
+        s.avatar = safeAvatar(s.avatar);
+        s.color = safeColor(s.color, '#E63946');
+        s.accent = safeColor(s.accent, '#FFD6D9');
+      });
+    }
+    if (snap.config && typeof snap.config === 'object') {
+      snap.config.targetScore = GameEngine.clampTargetScore(snap.config.targetScore);
+      snap.config.goRule = snap.config.goRule === 'pick' ? 'pick' : 'wild';
+      snap.config.stackingEnabled = snap.config.stackingEnabled !== false;
+      snap.config.routeHintsEnabled = snap.config.routeHintsEnabled !== false;
+    }
+    const g = snap.game;
+    if (g && typeof g === 'object') {
+      g.round = Math.max(1, Math.floor(Number(g.round) || 1));
+      g.currentPlayerIndex = Math.max(0, Math.floor(Number(g.currentPlayerIndex) || 0));
+      g.pendingGoPicks = Math.max(0, Math.floor(Number(g.pendingGoPicks) || 0));
+      if (g.config && typeof g.config === 'object') {
+        g.config.targetScore = GameEngine.clampTargetScore(g.config.targetScore);
+        g.config.stackingEnabled = g.config.stackingEnabled !== false;
+        g.config.routeHintsEnabled = g.config.routeHintsEnabled !== false;
+      }
+      if (Array.isArray(g.lastDice)) {
+        g.lastDice = g.lastDice.slice(0, 2).map((f) => (hasTicketType(f) ? f : null));
+      } else {
+        g.lastDice = null;
+      }
+      if (g.lastEvent && typeof g.lastEvent === 'object') {
+        if (Array.isArray(g.lastEvent.dice)) {
+          g.lastEvent.dice = g.lastEvent.dice.slice(0, 2).map((f) => (hasTicketType(f) ? f : null));
+        }
+        if (g.lastEvent.chosenColor && !hasTicketType(g.lastEvent.chosenColor)) {
+          g.lastEvent.chosenColor = null;
+        }
+      }
+      if (Array.isArray(g.publicCards)) {
+        g.publicCards = g.publicCards.filter((cid) => hasCity(cid)).slice(0, 3);
+      } else {
+        g.publicCards = [];
+      }
+      if (Array.isArray(g.players)) {
+        g.players = g.players.filter((p) => p && typeof p === 'object').slice(0, 8);
+        g.players.forEach((p, idx) => {
+          if (typeof p.index !== 'number') p.index = idx;
+          p.id = String(p.id || '').slice(0, 32);
+          p.name = String(p.name || '').slice(0, 16);
+          p.avatar = safeAvatar(p.avatar);
+          p.color = safeColor(p.color, '#E63946');
+          p.accent = safeColor(p.accent, '#FFD6D9');
+          p.score = Math.max(0, Math.floor(Number(p.score) || 0));
+          p.cityId = hasCity(p.cityId) ? p.cityId : 'beijing';
+          p.secretCityId = p.secretCityId && hasCity(p.secretCityId) ? p.secretCityId : null;
+          p.collectedCards = Array.isArray(p.collectedCards) ? p.collectedCards.filter(hasCity) : [];
+          p.visitedCities = Array.isArray(p.visitedCities) ? p.visitedCities.filter(hasCity) : ['beijing'];
+          const cleanTk = GameEngine.createEmptyTickets();
+          if (p.tickets && typeof p.tickets === 'object') {
+            GameEngine.TICKET_KEYS.forEach((k) => {
+              cleanTk[k] = Math.max(0, Math.floor(Number(p.tickets[k]) || 0));
+            });
+          }
+          p.tickets = cleanTk;
+        });
+      }
+      if (g.cityStacks && typeof g.cityStacks === 'object') {
+        const cleanStacks = Object.create(null);
+        GameData.CITIES.forEach((c) => {
+          const rawArr = g.cityStacks[c.id];
+          cleanStacks[c.id] = Array.isArray(rawArr)
+            ? rawArr.map((id) => String(id || '').slice(0, 32))
+            : [];
+        });
+        g.cityStacks = cleanStacks;
+      }
+      if (Array.isArray(g.logs)) {
+        g.logs = g.logs.slice(-80).map((it) => ({
+          id: Number(it && it.id) || 0,
+          round: Math.max(1, Math.floor(Number(it && it.round) || 1)),
+          type: safeLogType(it && it.type),
+          text: String((it && it.text) || '').slice(0, 300)
+        }));
+      } else {
+        g.logs = [];
+      }
+    }
+    return snap;
   }
 
   function showNotice(msg) {
@@ -7805,6 +8557,14 @@ var qrcode = function() {
     app.rollingAnim = false;
   }
 
+  function hideTicketDrawOverlay() {
+    if (app.drawOverlayTimer) {
+      clearTimeout(app.drawOverlayTimer);
+      app.drawOverlayTimer = null;
+    }
+    $('ticketDrawOverlay').classList.add('hidden');
+  }
+
   function stopSecretPeek(shouldRender) {
     if (activePeekCleanup) {
       activePeekCleanup();
@@ -7822,6 +8582,8 @@ var qrcode = function() {
 
   function isAnyModalOrDrawerOpen() {
     return [
+      'secretDrawModal',
+      'goPickModal',
       'passPhoneModal',
       'checkinModal',
       'victoryModal',
@@ -7833,6 +8595,36 @@ var qrcode = function() {
     ].some((id) => {
       const el = $(id);
       return el && !el.classList.contains('hidden');
+    });
+  }
+
+  function isBlockingTurnModalOpen() {
+    return ['secretDrawModal', 'checkinModal', 'passPhoneModal', 'victoryModal'].some((id) => {
+      const el = $(id);
+      return el && !el.classList.contains('hidden');
+    });
+  }
+
+  // ==================== 双选大开关辅助函数 ====================
+  function setSegToggleValue(containerId, boolVal, disabled) {
+    const box = $(containerId);
+    if (!box) return;
+    const targetStr = String(Boolean(boolVal));
+    box.querySelectorAll('.seg-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.val === targetStr);
+      btn.disabled = Boolean(disabled);
+    });
+  }
+
+  function bindSegToggle(containerId, onChange) {
+    const box = $(containerId);
+    if (!box) return;
+    box.addEventListener('click', (e) => {
+      const btn = e.target.closest('.seg-btn');
+      if (!btn || btn.disabled) return;
+      const val = btn.dataset.val === 'true';
+      setSegToggleValue(containerId, val, false);
+      onChange(val);
     });
   }
 
@@ -7857,9 +8649,6 @@ var qrcode = function() {
     registerServiceWorker();
   }
 
-  /**
-   * 动态将矢量图标渲染为 180x180 PNG DataURI，使 iPhone Safari「添加到主屏幕」显示高清图标
-   */
   function upgradeAppleTouchIconToPng() {
     try {
       const link = document.querySelector('link[rel="apple-touch-icon"]');
@@ -7892,7 +8681,6 @@ var qrcode = function() {
   }
 
   async function checkEnvironmentAndUrlParams() {
-    // 1. 第一时间同步解析扫码参数 (?p2p=8848 或 ?room=8848)，绝不被网络请求阻塞
     let params = new URLSearchParams('');
     try {
       params = new URLSearchParams(window.location.search);
@@ -7905,15 +8693,14 @@ var qrcode = function() {
     if (p2pCode) {
       switchLobbyTab('ONLINE');
       setTransportRadio('P2P');
-      $('joinRoomCode').value = p2pCode.slice(0, 4);
+      $('joinRoomCode').value = cleanRoomCodeInput(p2pCode);
       if (savedSess && savedSess.playerName) $('joinNickname').value = savedSess.playerName;
     } else if (lanCode) {
       switchLobbyTab('ONLINE');
-      $('joinRoomCode').value = lanCode.slice(0, 4);
+      $('joinRoomCode').value = cleanRoomCodeInput(lanCode);
       if (savedSess && savedSess.playerName) $('joinNickname').value = savedSess.playerName;
     }
 
-    // 2. 仅在非独立单文件且非静态托管域名时探测本地 Node 局域网服务（带 1500ms 超时）
     if (isHttpOrigin() && !window.__SHANHE_STANDALONE__ && !isStaticHostingDomain()) {
       const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
       const timer = ctrl ? setTimeout(() => ctrl.abort(), 1500) : null;
@@ -7957,7 +8744,7 @@ var qrcode = function() {
     }
   }
 
-  // ==================== 大厅交互 ====================
+  // ==================== 大厅交互（支持 2~8 人 + 醒目大开关） ====================
   function switchLobbyTab(mode) {
     app.mode = mode;
     $('tabLocal').classList.toggle('active', mode === 'LOCAL');
@@ -7970,9 +8757,9 @@ var qrcode = function() {
     $('localSeatsList').innerHTML = app.localSeats
       .map((seat, idx) => {
         return `
-        <div class="seat-row" style="border-left-color:${seat.color}">
+        <div class="seat-row" style="border-left-color:${safeColor(seat.color)}">
           <button type="button" class="seat-avatar-btn" data-act="cycle-avatar" data-idx="${idx}" title="点击更换头像">
-            ${seat.avatar}
+            ${safeAvatar(seat.avatar)}
           </button>
           <input class="seat-name-input" data-act="edit-name" data-idx="${idx}"
                  maxlength="12" value="${escapeHtml(seat.name)}" />
@@ -7988,6 +8775,9 @@ var qrcode = function() {
       `;
       })
       .join('');
+    $('btnAddLocalPlayer').disabled = app.localSeats.length >= 8;
+    $('btnAddLocalPlayer').textContent =
+      app.localSeats.length >= 8 ? '已满 8 人' : `+ 添加玩家 / AI (${app.localSeats.length}/8)`;
   }
 
   function renderHostAvatarPicker() {
@@ -7999,9 +8789,6 @@ var qrcode = function() {
       .join('');
   }
 
-  /**
-   * 使用标准 URL API 生成邀请链接（自动兼容目录结尾 /、index.html 及 GitHub Pages 子目录，杜绝 .html/?p2p= 404）
-   */
   function getInviteShareUrl(code, transport) {
     if (!isHttpOrigin()) {
       return `房间号：${code}`;
@@ -8034,9 +8821,41 @@ var qrcode = function() {
     }
   }
 
+  function sendOnlineConfigUpdate() {
+    const stBtn = $('onlineStackingToggle').querySelector('.seg-btn.active');
+    const htBtn = $('onlineHintsToggle').querySelector('.seg-btn.active');
+    sendOnlineAction({
+      action: 'UPDATE_CONFIG',
+      targetScore: Number($('onlineTargetScore').value) || 10,
+      goRule: $('onlineGoRule').value,
+      stackingEnabled: stBtn ? stBtn.dataset.val === 'true' : true,
+      routeHintsEnabled: htBtn ? htBtn.dataset.val === 'true' : true
+    });
+  }
+
   function bindLobbyEvents() {
     $('tabLocal').addEventListener('click', () => switchLobbyTab('LOCAL'));
     $('tabOnline').addEventListener('click', () => switchLobbyTab('ONLINE'));
+
+    // 绑定同机多人双选大开关
+    bindSegToggle('localStackingToggle', (val) => {
+      app.localStackingEnabled = val;
+    });
+    bindSegToggle('localHintsToggle', (val) => {
+      app.localRouteHintsEnabled = val;
+    });
+
+    // 绑定房主建房页预选双选大开关
+    bindSegToggle('hostPreStackingToggle', (val) => {
+      app.hostPreStackingEnabled = val;
+    });
+    bindSegToggle('hostPreHintsToggle', (val) => {
+      app.hostPreRouteHintsEnabled = val;
+    });
+
+    // 绑定房间等候室内双选大开关（实时同步全房）
+    bindSegToggle('onlineStackingToggle', () => sendOnlineConfigUpdate());
+    bindSegToggle('onlineHintsToggle', () => sendOnlineConfigUpdate());
 
     document.querySelectorAll('input[name="onlineTransport"]').forEach((radio) => {
       radio.addEventListener('change', () => {
@@ -8046,7 +8865,7 @@ var qrcode = function() {
     });
 
     $('btnAddLocalPlayer').addEventListener('click', () => {
-      if (app.localSeats.length >= 5) return;
+      if (app.localSeats.length >= 8) return;
       const usedColors = new Set(app.localSeats.map((s) => s.color));
       const preset =
         GameData.PLAYER_PRESETS.find((p) => !usedColors.has(p.color)) ||
@@ -8105,8 +8924,14 @@ var qrcode = function() {
       renderHostAvatarPicker();
     });
 
+    // 房主创建房间（直接带入建房面板上醒目选定的所有核心规则！）
     $('btnCreateRoom').addEventListener('click', async () => {
       const name = $('hostNickname').value.trim() || '小红探险家';
+      const preTarget = Number($('hostPreTargetScore').value) || 10;
+      const preGo = $('hostPreGoRule').value;
+      const preStack = app.hostPreStackingEnabled;
+      const preHints = app.hostPreRouteHintsEnabled;
+
       const btn = $('btnCreateRoom');
       btn.disabled = true;
 
@@ -8129,18 +8954,20 @@ var qrcode = function() {
           const res = await ctrl.createRoom({
             playerName: name,
             avatar: app.hostAvatar,
-            targetScore: Number($('onlineTargetScore').value) || 10,
-            goRule: $('onlineGoRule').value,
-            stackingEnabled: $('onlineStacking').checked
+            targetScore: preTarget,
+            goRule: preGo,
+            stackingEnabled: preStack,
+            routeHintsEnabled: preHints
           });
           enterOnlineWaitingUI('P2P', res.code, res.token, res.playerId, name, res.room);
         } else {
           const resp = await postJson('./api/room/create', {
             playerName: name,
             avatar: app.hostAvatar,
-            targetScore: Number($('onlineTargetScore').value) || 10,
-            goRule: $('onlineGoRule').value,
-            stackingEnabled: $('onlineStacking').checked
+            targetScore: preTarget,
+            goRule: preGo,
+            stackingEnabled: preStack,
+            routeHintsEnabled: preHints
           });
           if (!resp.ok) throw new Error(resp.error || '创建房间失败');
           enterOnlineWaitingUI('LAN', resp.code, resp.token, resp.playerId, name, resp.room);
@@ -8153,11 +8980,16 @@ var qrcode = function() {
       }
     });
 
+    $('joinRoomCode').addEventListener('input', () => {
+      $('joinRoomCode').value = cleanRoomCodeInput($('joinRoomCode').value);
+    });
+
     $('btnJoinRoom').addEventListener('click', async () => {
-      const code = $('joinRoomCode').value.trim();
+      const code = cleanRoomCodeInput($('joinRoomCode').value);
+      $('joinRoomCode').value = code;
       const name = $('joinNickname').value.trim() || '小蓝航海家';
-      if (!/^\d{4}$/.test(code)) {
-        showNotice('请输入 4 位数字房间号（例如 8848）');
+      if (!ROOM_CODE_RE.test(code)) {
+        showNotice('请输入正确的 6 位房间码（例如 K8M3P9）');
         return;
       }
       const btn = $('btnJoinRoom');
@@ -8209,8 +9041,8 @@ var qrcode = function() {
     $('btnNativeShare').addEventListener('click', async () => {
       const url = getInviteShareUrl(app.online.code, app.online.transport);
       const shareData = {
-        title: `山河之旅 · 房间号 ${app.online.code}`,
-        text: `快来加入我的《山河之旅》对战！房间号：${app.online.code}`,
+        title: `山河之旅 · 多人房间码 ${app.online.code}`,
+        text: `快来加入《山河之旅》多人对战（支持2~8人）！房间码：${app.online.code}`,
         url: isHttpOrigin() ? url : undefined
       };
       if (navigator.share) {
@@ -8234,15 +9066,8 @@ var qrcode = function() {
       if (btn) sendOnlineAction({ action: 'REMOVE_SEAT', seatId: btn.dataset.removeSeat });
     });
 
-    ['onlineTargetScore', 'onlineGoRule', 'onlineStacking'].forEach((id) => {
-      $(id).addEventListener('change', () => {
-        sendOnlineAction({
-          action: 'UPDATE_CONFIG',
-          targetScore: Number($('onlineTargetScore').value),
-          goRule: $('onlineGoRule').value,
-          stackingEnabled: $('onlineStacking').checked
-        });
-      });
+    ['onlineTargetScore', 'onlineGoRule'].forEach((id) => {
+      $(id).addEventListener('change', () => sendOnlineConfigUpdate());
     });
 
     $('btnStartOnlineGame').addEventListener('click', () => sendOnlineAction({ action: 'START_GAME' }));
@@ -8290,7 +9115,9 @@ var qrcode = function() {
 
     if (transport === 'LAN') {
       if (app.online.es) app.online.es.close();
-      const es = new EventSource(`./api/room/stream?code=${encodeURIComponent(code)}&token=${encodeURIComponent(token)}`);
+      const es = new EventSource(
+        `./api/room/stream?code=${encodeURIComponent(code)}&token=${encodeURIComponent(token)}`
+      );
       app.online.es = es;
       es.onmessage = (ev) => {
         try {
@@ -8309,6 +9136,7 @@ var qrcode = function() {
     clearRollTimer();
     unlockOnlineAction();
     stopSecretPeek(false);
+    hideTicketDrawOverlay();
     saveRoomSession(null);
 
     if (!skipRemoteNotify && app.online.transport === 'LAN' && app.online.code && app.online.token) {
@@ -8352,26 +9180,29 @@ var qrcode = function() {
     return res;
   }
 
-  function applyOnlineSnapshot(snap) {
-    if (!snap) return;
-    if (snap.kicked || !snap.myPlayerId) {
+  function applyOnlineSnapshot(rawSnap) {
+    if (!rawSnap) return;
+    if (rawSnap.kicked || !rawSnap.myPlayerId) {
       leaveOnlineRoom(true);
-      showNotice(snap.reason || '房间已关闭或你已离开房间');
+      showNotice(String(rawSnap.reason || '房间已关闭或你已离开房间').slice(0, 80));
       return;
     }
+    const snap = sanitizeIncomingSnapshot(rawSnap);
+    if (!snap) return;
 
     unlockOnlineAction();
     app.online.roomSnap = snap;
     app.online.myPlayerId = snap.myPlayerId;
     const isHost = snap.myPlayerId === snap.hostSeatId;
 
+    $('onlineSeatsHeading').textContent = `👥 已进房玩家 (${snap.seats.length} / 8)`;
     $('onlineSeatsList').innerHTML = snap.seats
       .map((s) => {
         const isMe = s.id === snap.myPlayerId;
         const isSeatHost = s.id === snap.hostSeatId;
         return `
-        <div class="seat-row" style="border-left-color:${s.color}">
-          <span class="seat-avatar-btn">${s.avatar}</span>
+        <div class="seat-row" style="border-left-color:${safeColor(s.color)}">
+          <span class="seat-avatar-btn">${safeAvatar(s.avatar)}</span>
           <div style="flex:1;font-weight:800;font-size:13.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
             ${escapeHtml(s.name)}
             ${isMe ? '<span class="mini-badge" style="background:#ffe8cc;color:#b85d00;">我</span>' : ''}
@@ -8380,7 +9211,7 @@ var qrcode = function() {
           <span class="mini-badge">${s.isAI ? '🤖 电脑AI' : s.online ? '🟢 在线' : '⚪ 离线'}</span>
           ${
             isHost && !isSeatHost && !snap.game
-              ? `<button type="button" class="seat-remove-btn" data-remove-seat="${s.id}">✕</button>`
+              ? `<button type="button" class="seat-remove-btn" data-remove-seat="${escapeHtml(s.id)}">✕</button>`
               : ''
           }
         </div>
@@ -8390,11 +9221,12 @@ var qrcode = function() {
 
     $('onlineTargetScore').value = String(snap.config.targetScore);
     $('onlineGoRule').value = snap.config.goRule;
-    $('onlineStacking').checked = Boolean(snap.config.stackingEnabled);
+    setSegToggleValue('onlineStackingToggle', snap.config.stackingEnabled !== false, !isHost);
+    setSegToggleValue('onlineHintsToggle', snap.config.routeHintsEnabled !== false, !isHost);
     $('onlineTargetScore').disabled = !isHost;
     $('onlineGoRule').disabled = !isHost;
-    $('onlineStacking').disabled = !isHost;
     $('btnOnlineAddAI').classList.toggle('hidden', !isHost);
+    $('btnOnlineAddAI').disabled = snap.seats.length >= 8;
     $('btnStartOnlineGame').classList.toggle('hidden', !isHost);
     $('onlineWaitHostHint').classList.toggle('hidden', isHost);
 
@@ -8411,8 +9243,14 @@ var qrcode = function() {
         $('victoryModal').classList.add('hidden');
         $('checkinModal').classList.add('hidden');
         $('passPhoneModal').classList.add('hidden');
+        $('goPickModal').classList.add('hidden');
+        $('secretDrawModal').classList.add('hidden');
         stopSecretPeek(false);
+        hideTicketDrawOverlay();
         app.plannedSteps = [];
+        app.justGainedTickets = null;
+        app.latestNewPublicCardId = null;
+        app.seenInitialSecretByPlayer = {};
         app.lastHandledEventTs = 0;
         resetMapCamera();
       }
@@ -8424,6 +9262,18 @@ var qrcode = function() {
       showGameScreen();
       renderAllGameUI();
       handleIncomingGameEvents(app.game);
+
+      // 联机新开局：自动在本机屏幕弹出高清「我的秘密终点抽卡大卡」揭晓！
+      const mySeat = GameEngine.getPlayerById(app.game, app.online.myPlayerId);
+      if (
+        mySeat &&
+        mySeat.secretCityId &&
+        !app.seenInitialSecretByPlayer[mySeat.id] &&
+        app.game.status === 'PLAYING'
+      ) {
+        app.seenInitialSecretByPlayer[mySeat.id] = true;
+        openSecretDrawModal(mySeat, false);
+      }
     } else if (!$('gameScreen').classList.contains('hidden') && app.mode === 'ONLINE') {
       showLobbyScreen();
     }
@@ -8437,19 +9287,26 @@ var qrcode = function() {
     }
     clearRollTimer();
     stopSecretPeek(false);
+    hideTicketDrawOverlay();
     closeMobileDrawer();
     $('cityTooltip').classList.add('hidden');
+    $('goPickModal').classList.add('hidden');
+    $('secretDrawModal').classList.add('hidden');
 
     app.mode = 'LOCAL';
     app.passScreenEnabled = $('localPassScreen').checked;
     const options = {
       targetScore: Number($('localTargetScore').value) || 10,
       goRule: $('localGoRule').value,
-      stackingEnabled: $('localStacking').checked,
+      stackingEnabled: app.localStackingEnabled,
+      routeHintsEnabled: app.localRouteHintsEnabled,
       bonusStartTicket: $('localBonusTicket').checked
     };
     app.game = GameEngine.createGame(app.localSeats, options);
     app.plannedSteps = [];
+    app.justGainedTickets = null;
+    app.latestNewPublicCardId = null;
+    app.seenInitialSecretByPlayer = {};
     app.lastHandledEventTs = 0;
     app.lastAnnouncedTurnKey = fromReplayButton ? '' : `${app.game.round}_0`;
     resetMapCamera();
@@ -8459,6 +9316,7 @@ var qrcode = function() {
     if (fromReplayButton) {
       maybePromptPassPhone();
     }
+    maybePromptInitialSecretCardLocal();
     scheduleLocalAIIfNeeded();
   }
 
@@ -8477,8 +9335,11 @@ var qrcode = function() {
     clearRollTimer();
     unlockOnlineAction();
     stopSecretPeek(false);
+    hideTicketDrawOverlay();
     closeMobileDrawer();
     $('cityTooltip').classList.add('hidden');
+    $('secretDrawModal').classList.add('hidden');
+    $('goPickModal').classList.add('hidden');
     $('passPhoneModal').classList.add('hidden');
     $('victoryModal').classList.add('hidden');
     $('checkinModal').classList.add('hidden');
@@ -8486,6 +9347,159 @@ var qrcode = function() {
     $('topGameStatus').classList.add('hidden');
     $('btnBackMenu').classList.add('hidden');
     $('lobbyScreen').classList.remove('hidden');
+  }
+
+  // ==================== 🎴 秘密终点抽卡高清大卡揭晓弹窗 ====================
+  function maybePromptInitialSecretCardLocal() {
+    if (app.mode !== 'LOCAL' || !app.game || app.game.status !== 'PLAYING') return;
+    if (!$('passPhoneModal').classList.contains('hidden') || !$('checkinModal').classList.contains('hidden')) {
+      return;
+    }
+    const curr = GameEngine.getCurrentPlayer(app.game);
+    if (!curr || curr.isAI || app.game.turnPhase !== 'ROLL') return;
+    if (app.seenInitialSecretByPlayer[curr.id]) return;
+
+    app.seenInitialSecretByPlayer[curr.id] = true;
+    const humanCount = app.game.players.filter((p) => !p.isAI).length;
+    // 若只有 1 位真人（其余全是电脑 AI），直接正面翻开大卡；若多位真人同机，先展示卡背防旁人误看，点一下翻开大卡！
+    openSecretDrawModal(curr, humanCount >= 2);
+  }
+
+  function openSecretDrawModal(player, startFaceDown) {
+    if (!player || !player.secretCityId || !app.game) return;
+    const g = app.game;
+    const city = GameData.CITY_MAP[player.secretCityId];
+    if (!city) return;
+
+    if (startFaceDown) {
+      $('secretDrawBody').innerHTML = `
+        <div class="postcard-ribbon">🎴 秘密终点城市抽卡</div>
+        <h3 style="font-size:19px;color:${safeColor(player.color)};margin-bottom:4px;">
+          ${safeAvatar(player.avatar)} ${escapeHtml(player.name)} 的专属底牌
+        </h3>
+        <div class="secret-card-back-box">
+          <div style="font-size:44px;margin-bottom:6px;">🂠</div>
+          <div style="font-size:15px;font-weight:900;margin-bottom:6px;">你已抽到 1 张秘密终点城市卡！</div>
+          <p style="font-size:12.5px;color:#e9dcfb;line-height:1.5;">
+            请确认身旁其他玩家没有看屏幕，然后点击下方按钮翻开查看你的秘密终点城市：
+          </p>
+        </div>
+        <button type="button" id="btnFlipSecretNow" class="btn-primary btn-lg">
+          ✨ 周围没人偷看 · 点击翻开终点大卡
+        </button>
+      `;
+      $('secretDrawModal').classList.remove('hidden');
+      $('btnFlipSecretNow').addEventListener('click', () => {
+        SoundFX.checkIn();
+        openSecretDrawModal(player, false);
+      });
+      return;
+    }
+
+    const totalIfArrive = player.score + city.points;
+    const needMore = Math.max(0, g.config.targetScore - totalIfArrive);
+
+    $('secretDrawBody').innerHTML = `
+      <div class="postcard-ribbon">🎴 你抽到的秘密终点城市卡</div>
+      <div style="font-size:12.5px;font-weight:800;color:${safeColor(player.color)};">
+        ${safeAvatar(player.avatar)} ${escapeHtml(player.name)} 专属秘密终点（请勿泄露给对手）
+      </div>
+      <div class="big-city-card-showcase">
+        <div style="font-size:54px;line-height:1.1;margin-bottom:6px;">${city.icon}</div>
+        <div style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;">
+          <span style="font-size:26px;font-weight:900;color:#3d260e;">${city.name}</span>
+          <span class="ct-prov" style="font-size:12.5px;padding:2px 8px;">${city.province} · ${city.region}地区</span>
+          <span class="pts-medal" style="font-size:14px;padding:3px 11px;">终点卡 +${city.points} 分</span>
+        </div>
+        <div style="font-size:13px;font-weight:800;color:#b56c09;margin:7px 0 8px;">📍 地标：${city.landmark}</div>
+        <div class="big-goal-formula">
+          ${
+            needMore > 0
+              ? `🏆 <strong>夺冠目标</strong>：你需要先在途中打卡公共城市拿满 <strong>${needMore} 分</strong>（加上这张终点卡的 <strong>${city.points} 分</strong> 凑够 <strong>${g.config.targetScore} 分</strong>），最后停留在<strong>【${city.name}】</strong>即可获胜！`
+              : `✅ <strong>积分已满 ${totalIfArrive}/${g.config.targetScore} 分</strong>！现在只要前往并停留在<strong>【${city.name}】</strong>即可直接夺冠！`
+          }
+        </div>
+        <div style="font-size:12.5px;line-height:1.55;color:#5a462e;text-align:left;background:#faf5ea;padding:9px 11px;border-radius:10px;">
+          ${escapeHtml(city.fact)}
+        </div>
+      </div>
+      <button type="button" id="btnCloseSecretDraw" class="btn-primary btn-lg">
+        ${
+          app.mode === 'ONLINE'
+            ? `🗺️ 我看清了 · 在地图上标出【${city.name}】`
+            : '🔒 我记住了 · 合上底牌继续游戏'
+        }
+      </button>
+    `;
+    $('secretDrawModal').classList.remove('hidden');
+
+    $('btnCloseSecretDraw').addEventListener('click', () => {
+      $('secretDrawModal').classList.add('hidden');
+      if (app.mode === 'ONLINE') {
+        panToCity(city.id, isCompactMobileScreen() ? 1.55 : 1.25);
+      } else {
+        stopSecretPeek(true);
+      }
+      scheduleLocalAIIfNeeded();
+    });
+  }
+
+  // ==================== 🎫 掷骰抽车票高清大卡浮层 & GO! 万能选票弹窗 ====================
+  function showTicketDrawOverlay(playerName, diceFaces, goRule) {
+    if (!Array.isArray(diceFaces) || diceFaces.length === 0) return;
+    const overlay = $('ticketDrawOverlay');
+    const cardsHtml = diceFaces
+      .map((face) => {
+        if (!face || !hasTicketType(face)) return '';
+        const t = GameData.TICKET_TYPES[face];
+        const isPickWild = face === 'wild' && goRule === 'pick';
+        return `
+          <div class="drawn-ticket-big" style="background:${t.lightBg};border-color:${t.color};color:${t.border}">
+            <span class="dt-sym" style="color:${t.color}">${t.symbol}</span>
+            <span class="dt-name">${isPickWild ? 'GO! 任选色票' : t.name}</span>
+            <span class="dt-plus">${isPickWild ? '待选色' : '+1 张'}</span>
+          </div>
+        `;
+      })
+      .join('');
+
+    overlay.innerHTML = `
+      <div class="draw-overlay-title">🎫 【${escapeHtml(playerName)}】抽到了 2 张旅行车票：</div>
+      <div class="draw-overlay-cards">${cardsHtml}</div>
+    `;
+    overlay.classList.remove('hidden');
+
+    if (app.drawOverlayTimer) clearTimeout(app.drawOverlayTimer);
+    app.drawOverlayTimer = setTimeout(() => {
+      overlay.classList.add('hidden');
+    }, 3100);
+  }
+
+  function syncGoPickModal(g, curr) {
+    const modal = $('goPickModal');
+    if (!g || g.status !== 'PLAYING' || g.turnPhase !== 'PICK_GO' || !isLocalPlayerTurn()) {
+      modal.classList.add('hidden');
+      return;
+    }
+    $('goPickModalTitle').textContent = `请点击领取 ${g.pendingGoPicks} 张你需要的旅行车票卡`;
+    const busy = app.onlineActionPending;
+    $('goPickCardsGrid').innerHTML = ['red', 'yellow', 'blue', 'green', 'purple']
+      .map((c) => {
+        const t = GameData.TICKET_TYPES[c];
+        const have = (curr && curr.tickets[c]) || 0;
+        return `
+          <button type="button" class="go-pick-big-card"
+                  style="background:${t.lightBg};border-color:${t.color};color:${t.border}"
+                  data-modal-pick-go="${c}" ${busy ? 'disabled' : ''}>
+            <span style="font-size:24px;font-weight:900;color:${t.color}">${t.symbol}</span>
+            <strong style="font-size:13.5px;">${t.shortName}</strong>
+            <span style="font-size:11px;color:#6e5a42;">手牌已有 ${have} 张</span>
+            <span class="pts-medal" style="background:${t.color};font-size:11px;margin-top:2px;">点击领取 +1</span>
+          </button>
+        `;
+      })
+      .join('');
+    modal.classList.remove('hidden');
   }
 
   // ==================== 同机多人“换人传手机”提醒 ====================
@@ -8507,10 +9521,10 @@ var qrcode = function() {
     closeMobileDrawer();
 
     $('passPhoneBody').innerHTML = `
-      <div class="postcard-icon">${curr.avatar}</div>
-      <div class="postcard-title" style="color:${curr.color}">${escapeHtml(curr.name)}</div>
+      <div class="postcard-icon">${safeAvatar(curr.avatar)}</div>
+      <div class="postcard-title" style="color:${safeColor(curr.color)}">${escapeHtml(curr.name)}</div>
       <p style="font-size:13.5px;color:#634f37;margin:10px 0 16px;line-height:1.55;">
-        轮到 <strong>${escapeHtml(curr.name)}</strong> 的回合啦！<br/>请将手机交给TA（秘密底牌已自动保护隐藏）。
+        轮到 <strong>${escapeHtml(curr.name)}</strong> 的回合啦！<br/>请将设备交给TA（秘密底牌已自动保护隐藏）。
       </p>
     `;
     $('passPhoneModal').classList.remove('hidden');
@@ -8556,7 +9570,7 @@ var qrcode = function() {
     }).join('');
   }
 
-  // ==================== 路线规划与点击选城 ====================
+  // ==================== 路线规划与点击选城（支持智能提示 & 自己算步数双模式！） ====================
   function isLocalPlayerTurn() {
     if (!app.game || app.game.status !== 'PLAYING') return false;
     const curr = GameEngine.getCurrentPlayer(app.game);
@@ -8586,12 +9600,14 @@ var qrcode = function() {
     app.reachableMap = {};
     app.fullTurnReachableMap = {};
     if (!app.game || app.game.status !== 'PLAYING' || app.game.turnPhase !== 'MOVE') return;
+    // 在「🧠 自己算步数」模式下，前端完全不预计算也不剧透可达城市集合！
+    if (app.game.config.routeHintsEnabled === false) return;
+
     const curr = GameEngine.getCurrentPlayer(app.game);
     if (!curr) return;
 
     app.fullTurnReachableMap = GameEngine.computeReachablePaths(curr.cityId, curr.tickets, 12);
 
-    // 传入本回合已途经的城市作为禁折返集合，防止分步点击拼出环路
     const blocked = {};
     if (app.plannedSteps.length > 0) {
       blocked[curr.cityId] = true;
@@ -8609,7 +9625,7 @@ var qrcode = function() {
   }
 
   function onCityClicked(cityId) {
-    const city = GameData.CITY_MAP[cityId];
+    const city = hasCity(cityId) ? GameData.CITY_MAP[cityId] : null;
     if (!city) return;
     showCityTooltip(city);
 
@@ -8617,14 +9633,22 @@ var qrcode = function() {
 
     const curr = GameEngine.getCurrentPlayer(app.game);
     const endpoint = getPlanEndpointCityId();
+    const hintsOn = app.game.config.routeHintsEnabled !== false;
 
+    if (cityId === endpoint) return;
+
+    // 点击起点城市清空当前规划，或点击任意已途经城市直接截断回该站（两种模式通用）
     if (app.plannedSteps.length > 0) {
-      const prevCity =
-        app.plannedSteps.length >= 2
-          ? app.plannedSteps[app.plannedSteps.length - 2].to
-          : curr.cityId;
-      if (cityId === prevCity) {
-        app.plannedSteps.pop();
+      if (cityId === curr.cityId) {
+        app.plannedSteps = [];
+        SoundFX.stepClick();
+        recomputeReachableForActive();
+        renderAllGameUI();
+        return;
+      }
+      const existIdx = app.plannedSteps.findIndex((s) => s.to === cityId);
+      if (existIdx !== -1 && existIdx < app.plannedSteps.length - 1) {
+        app.plannedSteps = app.plannedSteps.slice(0, existIdx + 1);
         SoundFX.stepClick();
         recomputeReachableForActive();
         renderAllGameUI();
@@ -8632,8 +9656,60 @@ var qrcode = function() {
       }
     }
 
-    if (cityId === endpoint) return;
+    // ===== 模式 A：「🧠 自己算步数」（无发光提示，玩家看铁路颜色与车票一站一站点击相邻城市走！） =====
+    if (!hintsOn) {
+      // 检查是否在本回合已走过的路径中重复折返
+      const visitedInPlan = new Set([curr.cityId]);
+      app.plannedSteps.forEach((s) => visitedInPlan.add(s.to));
+      if (visitedInPlan.has(cityId)) {
+        showBanner(`⚠️ 单次行程不能重复折返经过【${city.name}】（如需改道请点“退一步”或“重选”）`);
+        return;
+      }
 
+      const adjEdges = (GameData.ADJACENCY[endpoint] || []).filter((e) => e.to === cityId);
+      if (adjEdges.length === 0) {
+        const endName = GameData.CITY_MAP[endpoint].name;
+        showBanner(`🧠 当前为「自己算步数」模式：请从【${endName}】出发，沿着铁路线一站一站点击相邻城市！`);
+        return;
+      }
+
+      const rem = getRemainingTicketsAfterPlan();
+      let chosenEdge = null;
+      let ticketUsed = null;
+
+      for (let i = 0; i < adjEdges.length; i++) {
+        const e = adjEdges[i];
+        if ((rem[e.color] || 0) > 0) {
+          chosenEdge = e;
+          ticketUsed = e.color;
+          break;
+        }
+      }
+      if (!chosenEdge && (rem.wild || 0) > 0) {
+        chosenEdge = adjEdges[0];
+        ticketUsed = 'wild';
+      }
+
+      if (!chosenEdge || !ticketUsed) {
+        const reqInfo = GameData.TICKET_TYPES[adjEdges[0].color];
+        const endName = GameData.CITY_MAP[endpoint].name;
+        showBanner(`🎫 手牌缺少【${reqInfo.emoji}${reqInfo.name}】，无法通过 [${endName} → ${city.name}]！`);
+        return;
+      }
+
+      app.plannedSteps.push({
+        from: endpoint,
+        to: cityId,
+        edgeColor: chosenEdge.color,
+        ticketUsed,
+        edgeId: chosenEdge.edgeId
+      });
+      SoundFX.stepClick();
+      renderAllGameUI();
+      return;
+    }
+
+    // ===== 模式 B：「✨ 智能提示能走到哪」（支持一键点击远端可达城市自动连线） =====
     if (app.reachableMap[cityId] && app.reachableMap[cityId].steps.length > 0) {
       app.plannedSteps = app.plannedSteps.concat(app.reachableMap[cityId].steps);
       SoundFX.stepClick();
@@ -8659,25 +9735,30 @@ var qrcode = function() {
     const g = app.game;
     const curr = GameEngine.getCurrentPlayer(g);
 
+    const stackTag = g.config.stackingEnabled !== false ? '🎒可带人' : '🚫不带人';
+    const hintTag = g.config.routeHintsEnabled !== false ? '✨路线提示' : '🧠自己算步';
+
     $('badgeMode').textContent =
       app.mode === 'ONLINE'
-        ? `${app.online.transport === 'P2P' ? '📲 双机房' : '🏠 局域房'} ${app.online.code}`
+        ? `${app.online.transport === 'P2P' ? '📲 房间' : '🏠 局域'} ${app.online.code}`
         : '📱 同机多人';
     $('badgeRound').textContent = isCompactMobileScreen()
-      ? `R${g.round} · ${g.config.targetScore}分`
+      ? `R${g.round}·${g.config.targetScore}分·${g.config.stackingEnabled !== false ? '🎒' : '🚫'}${g.config.routeHintsEnabled !== false ? '✨' : '🧠'}`
       : `第 ${g.round} 回合`;
+    $('badgeRules').textContent = `${stackTag} · ${hintTag}`;
     $('badgeGoal').textContent = `🏆 ${g.config.targetScore}分+终点`;
     const deckCnt = typeof g.deckCount === 'number' ? g.deckCount : g.deck.length;
     $('deckRemainingBadge').textContent = `牌堆余 ${deckCnt} 张`;
 
     renderScoreboard(g, curr);
     renderSecretCardPanel(g, curr);
-    renderPublicCards(g, curr);
-    renderMobileTargetStrip(g, curr);
+    renderPublicCards(g);
+    renderMobileTargetStrip(g);
     renderCollectedAlbum(g, curr);
     renderLogs(g);
     renderBoardDynamicLayers(g, curr);
     renderActionDock(g, curr);
+    syncGoPickModal(g, curr);
     if (app.activeDrawerTab) renderMobileDrawerContent();
   }
 
@@ -8699,10 +9780,10 @@ var qrcode = function() {
           .join('');
 
         return `
-        <div class="player-row-card ${isTurn ? 'active-turn' : ''}" style="border-left-color:${p.color}">
+        <div class="player-row-card ${isTurn ? 'active-turn' : ''}" style="border-left-color:${safeColor(p.color)}">
           <div class="p-row-top">
             <div class="p-ident">
-              <span>${p.avatar}</span>
+              <span>${safeAvatar(p.avatar)}</span>
               <span style="overflow:hidden;text-overflow:ellipsis;">${escapeHtml(p.name)}</span>
               ${isTurn ? '<span class="p-turn-dot">行动中</span>' : ''}
               ${isOffline ? '<span class="mini-badge">⚪离线</span>' : ''}
@@ -8730,7 +9811,7 @@ var qrcode = function() {
     return curr;
   }
 
-  function buildRevealedSecretHtml(viewer, g) {
+  function buildRevealedSecretHtml(viewer, g, showExpandBtn) {
     const secretCity = GameData.CITY_MAP[viewer.secretCityId];
     if (!secretCity) return '';
     const totalIfArrive = viewer.score + secretCity.points;
@@ -8742,21 +9823,23 @@ var qrcode = function() {
           <span class="secret-city-title">${secretCity.icon} ${secretCity.name} <small style="font-size:12px;color:#876b46;">(${secretCity.province})</small></span>
           <span class="pts-medal">+${secretCity.points} 分</span>
         </div>
-        <div style="font-size:11.8px;color:#7a5b2b;font-weight:700;">地标：${secretCity.landmark}</div>
+        <div style="font-size:11.8px;color:#7a5b2b;font-weight:700;">📍 ${secretCity.landmark}</div>
         <div class="secret-progress-tip ${ready ? 'ready-win' : ''}">
           ${
             ready
-              ? `✅ 积分已达标（公开 ${viewer.score} + 终点 ${secretCity.points} = ${totalIfArrive} 分）！抵达【${secretCity.name}】立即获胜！`
-              : `📊 公开 ${viewer.score} 分 + 终点 ${secretCity.points} 分 = ${totalIfArrive}/${g.config.targetScore} 分（还差 ${gap} 分）`
+              ? `✅ 积分已满（公开 ${viewer.score} + 终点 ${secretCity.points} = ${totalIfArrive} 分）！前往【${secretCity.name}】即获胜！`
+              : `📊 公开 ${viewer.score} 分 + 终点 ${secretCity.points} 分 = ${totalIfArrive}/${g.config.targetScore} 分（还需打卡 ${gap} 分）`
           }
         </div>
+        ${
+          showExpandBtn
+            ? `<button type="button" id="btnOpenFullSecretCard" class="btn-small" style="width:100%;margin-top:6px;">🔍 放大查看终点大卡 & 地图定位</button>`
+            : ''
+        }
       </div>
     `;
   }
 
-  /**
-   * 仅在 pointerdown 按下瞬间注册全局释放监听，任一释放事件触发时幂等清理全部监听，彻底杜绝卡死与泄漏
-   */
   function bindHoldToPeekEvents(btnElement) {
     if (!btnElement) return;
     btnElement.addEventListener('pointerdown', (ev) => {
@@ -8786,7 +9869,7 @@ var qrcode = function() {
       const viewer = getSecretViewerPlayer(g, curr);
       if (viewer && viewer.secretCityId) {
         const toast = $('mobileSecretToast');
-        toast.innerHTML = buildRevealedSecretHtml(viewer, g);
+        toast.innerHTML = buildRevealedSecretHtml(viewer, g, false);
         toast.classList.remove('hidden');
       }
       renderSecretCardPanel(g, curr);
@@ -8819,20 +9902,35 @@ var qrcode = function() {
     if (app.mode === 'LOCAL' && !app.peekingSecret && g.status !== 'FINISHED') {
       container.innerHTML = `
         <div class="secret-masked-box">
-          <p>同机对战防偷看已隐藏，请其他玩家移开视线：</p>
-          <button type="button" id="btnHoldPeek" class="btn-peek-secret">👁️ 按住查看我的秘密终点</button>
+          <p>同机对战防偷看已隐藏，确认旁人未看屏幕后可翻看：</p>
+          <div style="display:flex;gap:6px;flex-direction:column;">
+            <button type="button" id="btnOpenSecretModalLocal" class="btn-peek-secret">🎴 点击翻开终点高清大卡</button>
+            <button type="button" id="btnHoldPeek" class="btn-small" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.3);">👁️ 或按住快速偷看一眼</button>
+          </div>
         </div>
       `;
+      $('btnOpenSecretModalLocal').addEventListener('click', () => {
+        const humanCount = g.players.filter((p) => !p.isAI).length;
+        openSecretDrawModal(viewer, humanCount >= 2);
+      });
       bindHoldToPeekEvents($('btnHoldPeek'));
       return;
     }
 
     container.innerHTML =
-      buildRevealedSecretHtml(viewer, g) || `<div class="secret-masked-box"><p>保密中</p></div>`;
+      buildRevealedSecretHtml(viewer, g, app.mode === 'ONLINE') ||
+      `<div class="secret-masked-box"><p>保密中</p></div>`;
+
+    if ($('btnOpenFullSecretCard')) {
+      $('btnOpenFullSecretCard').addEventListener('click', () => {
+        openSecretDrawModal(viewer, false);
+      });
+    }
   }
 
   function buildPublicCardsHtml(g) {
-    const canAct = isLocalPlayerTurn() && g.turnPhase === 'MOVE';
+    const hintsOn = g.config.routeHintsEnabled !== false;
+    const canAct = hintsOn && isLocalPlayerTurn() && g.turnPhase === 'MOVE';
     const fullReach = canAct ? app.fullTurnReachableMap : {};
 
     return g.publicCards
@@ -8840,13 +9938,15 @@ var qrcode = function() {
         const c = GameData.CITY_MAP[cid];
         if (!c) return '';
         const reachNow = Boolean(fullReach[cid]);
+        const isNew = app.latestNewPublicCardId === cid;
         return `
-        <div class="city-target-card ${reachNow ? 'reachable-now' : ''}" data-focus-city="${c.id}">
+        <div class="city-target-card ${reachNow ? 'reachable-now' : ''}" data-focus-city="${escapeHtml(c.id)}">
           <div class="ct-top">
             <div class="ct-name">
               <span>${c.icon}</span>
               <span>${c.name}</span>
               <span class="ct-prov">${c.province}</span>
+              ${isNew ? '<span class="new-card-badge">🆕新抽卡</span>' : ''}
             </div>
             <span class="pts-medal">${c.points} 分</span>
           </div>
@@ -8864,7 +9964,8 @@ var qrcode = function() {
   }
 
   function renderMobileTargetStrip(g) {
-    const canAct = isLocalPlayerTurn() && g.turnPhase === 'MOVE';
+    const hintsOn = g.config.routeHintsEnabled !== false;
+    const canAct = hintsOn && isLocalPlayerTurn() && g.turnPhase === 'MOVE';
     const fullReach = canAct ? app.fullTurnReachableMap : {};
 
     $('mobileTargetStrip').innerHTML = g.publicCards
@@ -8872,9 +9973,10 @@ var qrcode = function() {
         const c = GameData.CITY_MAP[cid];
         if (!c) return '';
         const reachNow = Boolean(fullReach[cid]);
+        const isNew = app.latestNewPublicCardId === cid;
         return `
-        <button type="button" class="m-target-chip ${reachNow ? 'reachable-now' : ''}" data-mobile-target="${c.id}">
-          <span class="m-chip-name">🎯${c.icon}${c.name}</span>
+        <button type="button" class="m-target-chip ${reachNow ? 'reachable-now' : ''}" data-mobile-target="${escapeHtml(c.id)}">
+          <span class="m-chip-name">${isNew ? '🆕' : '🎯'}${c.icon}${c.name}</span>
           <span class="m-chip-pts">+${c.points}</span>
         </button>
       `;
@@ -8889,9 +9991,10 @@ var qrcode = function() {
     }
     return viewer.collectedCards
       .map((cid) => {
-        const c = GameData.CITY_MAP[cid];
+        const c = hasCity(cid) ? GameData.CITY_MAP[cid] : null;
+        if (!c) return '';
         return `
-        <div class="collected-mini-card" data-focus-city="${cid}">
+        <div class="collected-mini-card" data-focus-city="${escapeHtml(cid)}">
           <span><strong>${c.icon} ${c.name}</strong> <small style="color:#857055">(${c.province})</small></span>
           <span class="pts-medal">+${c.points}分</span>
         </div>
@@ -8912,7 +10015,7 @@ var qrcode = function() {
       .slice()
       .reverse()
       .map((item) => {
-        return `<div class="log-item log-${item.type}"><small style="color:#9a8467">[R${item.round}]</small> ${escapeHtml(item.text)}</div>`;
+        return `<div class="log-item log-${safeLogType(item.type)}"><small style="color:#9a8467">[R${item.round}]</small> ${escapeHtml(item.text)}</div>`;
       })
       .join('');
   }
@@ -8923,6 +10026,8 @@ var qrcode = function() {
 
   // ==================== 棋盘动态层渲染 ====================
   function renderBoardDynamicLayers(g, curr) {
+    const hintsOn = g.config.routeHintsEnabled !== false;
+    const stackingOn = g.config.stackingEnabled !== false;
     const canMove = isLocalPlayerTurn() && g.turnPhase === 'MOVE';
     const endpoint = getPlanEndpointCityId();
     const remTickets = canMove ? getRemainingTicketsAfterPlan() : null;
@@ -8947,16 +10052,16 @@ var qrcode = function() {
       $('previewRouteLayer').innerHTML = '';
     }
 
-    const blockedInPlan = {};
-    if (canMove && curr && app.plannedSteps.length > 0) {
-      blockedInPlan[curr.cityId] = true;
-      for (let i = 0; i < app.plannedSteps.length - 1; i++) {
-        blockedInPlan[app.plannedSteps[i].to] = true;
-      }
-    }
-
     const oneStepNeighbors = new Set();
-    if (canMove && remTickets && app.plannedSteps.length < 12) {
+    // 仅在开启「提示能走到哪 (hintsOn === true)」时才计算并显示可达城市发光圈！
+    if (hintsOn && canMove && remTickets && app.plannedSteps.length < 12) {
+      const blockedInPlan = {};
+      if (curr && app.plannedSteps.length > 0) {
+        blockedInPlan[curr.cityId] = true;
+        for (let i = 0; i < app.plannedSteps.length - 1; i++) {
+          blockedInPlan[app.plannedSteps[i].to] = true;
+        }
+      }
       (GameData.ADJACENCY[endpoint] || []).forEach((e) => {
         if (blockedInPlan[e.to]) return;
         if ((remTickets[e.color] || 0) > 0 || (remTickets.wild || 0) > 0) {
@@ -8978,8 +10083,9 @@ var qrcode = function() {
     $('citiesLayer').innerHTML = GameData.CITIES.map((c) => {
       const isStart = Boolean(c.isStart);
       const isPublic = publicSet.has(c.id);
-      const isAdj = oneStepNeighbors.has(c.id);
-      const isMultiReach = canMove && !isAdj && c.id !== endpoint && Boolean(app.reachableMap[c.id]);
+      const isAdj = hintsOn && oneStepNeighbors.has(c.id);
+      const isMultiReach =
+        hintsOn && canMove && !isAdj && c.id !== endpoint && Boolean(app.reachableMap[c.id]);
       const isFocused = app.focusedCityId === c.id;
 
       const r = isStart ? 11.5 : isPublic ? 9.5 : 7.2;
@@ -9010,13 +10116,15 @@ var qrcode = function() {
       g.publicCards.forEach((cid) => {
         const c = GameData.CITY_MAP[cid];
         if (!c) return;
-        const boxW = Math.max(66, c.name.length * 12 + 36);
+        const isNew = app.latestNewPublicCardId === cid;
+        const prefix = isNew ? '🆕' : '🎯';
+        const boxW = Math.max(68, c.name.length * 12 + 38);
         pinsHtml.push(`
           <g transform="translate(${c.x}, ${c.y - 22})" pointer-events="none">
             <g class="target-pin-bob">
-              <rect x="${-boxW / 2}" y="-17" width="${boxW}" height="21" rx="10.5" fill="#FF9800" stroke="#FFFFFF" stroke-width="2" />
-              <polygon points="-5,4 5,4 0,11" fill="#FF9800" />
-              <text x="0" y="-2.5" text-anchor="middle" font-size="11" font-weight="900" fill="#FFFFFF">🎯${c.name}+${c.points}</text>
+              <rect x="${-boxW / 2}" y="-17" width="${boxW}" height="21" rx="10.5" fill="${isNew ? '#FF5722' : '#FF9800'}" stroke="#FFFFFF" stroke-width="2" />
+              <polygon points="-5,4 5,4 0,11" fill="${isNew ? '#FF5722' : '#FF9800'}" />
+              <text x="0" y="-2.5" text-anchor="middle" font-size="11" font-weight="900" fill="#FFFFFF">${prefix}${c.name}+${c.points}</text>
             </g>
           </g>
         `);
@@ -9026,13 +10134,13 @@ var qrcode = function() {
     if (showSecretCityId) {
       const sc = GameData.CITY_MAP[showSecretCityId];
       if (sc) {
-        const boxW = Math.max(82, sc.name.length * 12 + 48);
+        const boxW = Math.max(84, sc.name.length * 12 + 50);
         pinsHtml.push(`
           <g transform="translate(${sc.x}, ${sc.y - 26})" pointer-events="none">
             <g class="target-pin-bob">
               <rect x="${-boxW / 2}" y="-18" width="${boxW}" height="22" rx="11" fill="#7B2CBF" stroke="#FFD166" stroke-width="2.2" />
               <polygon points="-5,4 5,4 0,11" fill="#7B2CBF" />
-              <text x="0" y="-3" text-anchor="middle" font-size="11" font-weight="900" fill="#FFFFFF">🔒${sc.name}+${sc.points}分</text>
+              <text x="0" y="-3" text-anchor="middle" font-size="11" font-weight="900" fill="#FFFFFF">🔒终点:${sc.name}+${sc.points}</text>
             </g>
           </g>
         `);
@@ -9040,6 +10148,7 @@ var qrcode = function() {
     }
     $('targetPinsLayer').innerHTML = pinsHtml.join('');
 
+    // 棋子渲染：允许带人时渲染垂直叠放层塔 (1..N)；不能带人时并排扇形散开不叠放！
     const meepleGroups = [];
     Object.keys(g.cityStacks).forEach((cid) => {
       const stack = g.cityStacks[cid];
@@ -9047,21 +10156,32 @@ var qrcode = function() {
       const city = GameData.CITY_MAP[cid];
       if (!city) return;
 
-      const tokensSvg = stack
-        .map((pid, layerIdx) => {
+      const orderedEntries = stack.map((pid, layerIdx) => ({ pid, layerIdx }));
+      if (!stackingOn && curr && g.status === 'PLAYING') {
+        orderedEntries.sort((a, b) => (a.pid === curr.id ? 1 : 0) - (b.pid === curr.id ? 1 : 0));
+      }
+
+      const tokensSvg = orderedEntries
+        .map(({ pid, layerIdx }) => {
           const p = GameEngine.getPlayerById(g, pid);
           if (!p) return '';
           const isCurr = curr && curr.id === p.id && g.status === 'PLAYING';
-          const ox = 16;
-          const oy = -6 - layerIdx * 12;
+          let ox = 16;
+          let oy = -6 - layerIdx * 12;
+          if (!stackingOn) {
+            const slotIdx = (typeof p.index === 'number' ? p.index : layerIdx) % SIDE_BY_SIDE_OFFSETS.length;
+            const pair = SIDE_BY_SIDE_OFFSETS[slotIdx];
+            ox = pair[0];
+            oy = pair[1];
+          }
           return `
             <g transform="translate(${ox}, ${oy})">
               ${isCurr ? `<circle cx="0" cy="0" r="14.5" fill="none" stroke="#FFD166" stroke-width="3" />` : ''}
               <circle cx="0" cy="2" r="11.5" fill="rgba(0,0,0,0.22)" />
-              <circle cx="0" cy="0" r="11.5" fill="${p.color}" stroke="#FFFFFF" stroke-width="2.4" />
-              <text x="0" y="4" text-anchor="middle" font-size="12.5">${p.avatar}</text>
+              <circle cx="0" cy="0" r="11.5" fill="${safeColor(p.color)}" stroke="#FFFFFF" stroke-width="2.4" />
+              <text x="0" y="4" text-anchor="middle" font-size="12.5">${safeAvatar(p.avatar)}</text>
               ${
-                stack.length > 1
+                stackingOn && stack.length > 1
                   ? `<circle cx="10" cy="-7" r="6" fill="#2F2418" />
                      <text x="10" y="-4" text-anchor="middle" font-size="8.5" font-weight="900" fill="#FFF">${layerIdx + 1}</text>`
                   : ''
@@ -9087,8 +10207,11 @@ var qrcode = function() {
     if (g.status === 'FINISHED') {
       const w = GameEngine.getPlayerById(g, g.winnerId);
       const sc = w ? GameData.CITY_MAP[w.secretCityId] : null;
+      const byExhausted = g.winReason === 'DECK_EXHAUSTED' || (g.lastEvent && g.lastEvent.winReason === 'DECK_EXHAUSTED');
       banner.textContent = w
-        ? `🏆 恭喜 ${w.name} 抵达秘密终点【${sc ? sc.name : ''}】夺得总冠军！`
+        ? byExhausted
+          ? `🏆 公共城市卡已全部打卡完毕！恭喜 ${w.name} 以最高总分夺得总冠军！`
+          : `🏆 恭喜 ${w.name} 抵达秘密终点【${sc ? sc.name : ''}】夺得总冠军！`
         : '🏆 游戏圆满结束！';
       return;
     }
@@ -9102,15 +10225,18 @@ var qrcode = function() {
       return;
     }
     if (g.turnPhase === 'ROLL') {
-      banner.textContent = `🎲 轮到【${curr.name}】：请点下方「投掷旅行骰子」领车票！`;
+      banner.textContent = `🎲 轮到【${curr.name}】：请点下方「投掷骰子抽车票」！`;
     } else if (g.turnPhase === 'PICK_GO') {
-      banner.textContent = `🌈 掷出 GO! 万能面，请在下方挑选 ${g.pendingGoPicks} 张颜色车票！`;
+      banner.textContent = `🌈 抽到 GO! 万能骰，请挑选 ${g.pendingGoPicks} 张需要的车票卡！`;
     } else if (g.turnPhase === 'MOVE') {
+      const hintsOn = g.config.routeHintsEnabled !== false;
       if (app.plannedSteps.length === 0) {
-        banner.textContent = `🚂 点击地图发光城市规划路线（可双指缩放、连走多步），或原地攒票`;
+        banner.textContent = hintsOn
+          ? `🚂 点击地图发光可达城市规划路线（可连走多步），或原地攒票`
+          : `🧠 自己算步数模式：请看手牌颜色，从【${GameData.CITY_MAP[curr.cityId].name}】一站一站点击相邻城市走！`;
       } else {
         const dest = GameData.CITY_MAP[getPlanEndpointCityId()];
-        banner.textContent = `✨ 已选前往【${dest.name}】(${app.plannedSteps.length}步)，点「确认」出发！`;
+        banner.textContent = `✨ 已选前往【${dest.name}】(${app.plannedSteps.length}步)，可继续点下一站，或点「确认」出发！`;
       }
     }
   }
@@ -9128,10 +10254,10 @@ var qrcode = function() {
       carriedIds.length > 0 ? `<span class="piggyback-hint">🎒 带走${carriedIds.length}人</span>` : '';
 
     $('dockPlayerInfo').innerHTML = `
-      <div class="dock-avatar" style="border-color:${curr.color};background:${curr.accent}">
-        ${curr.avatar}
+      <div class="dock-avatar" style="border-color:${safeColor(curr.color)};background:${safeColor(curr.accent, '#FFF')}">
+        ${safeAvatar(curr.avatar)}
       </div>
-      <span class="dock-p-name" style="color:${curr.color}">${escapeHtml(curr.name)}</span>
+      <span class="dock-p-name" style="color:${safeColor(curr.color)}">${escapeHtml(curr.name)}</span>
       <span class="dock-p-loc">📍<strong>${city ? city.name : ''}</strong>·🏅${curr.score}</span>
       ${carriedText}
     `;
@@ -9140,13 +10266,18 @@ var qrcode = function() {
     const viewer = getSecretViewerPlayer(g, curr);
     if (app.mode === 'ONLINE' && viewer && viewer.secretCityId) {
       const sc = GameData.CITY_MAP[viewer.secretCityId];
-      secretInline.innerHTML = `<button type="button" id="btnMobileLocateSecret" class="btn-inline-secret-own">🔒终点:${sc.name}(+${sc.points})</button>`;
-      $('btnMobileLocateSecret').addEventListener('click', () => panToCity(sc.id, 1.55));
+      secretInline.innerHTML = `<button type="button" id="btnMobileLocateSecret" class="btn-inline-secret-own">🎴终点:${sc.name}(+${sc.points})</button>`;
+      $('btnMobileLocateSecret').addEventListener('click', () => openSecretDrawModal(viewer, false));
     } else if (app.mode === 'LOCAL' && curr && !curr.isAI && g.status === 'PLAYING') {
-      // 若正在按住 #btnMobileInlinePeek，避免重建该按钮打断触摸焦点
-      if (!$('btnMobileInlinePeek') || !app.peekingSecret) {
-        secretInline.innerHTML = `<button type="button" id="btnMobileInlinePeek" class="btn-inline-peek">👁️ 按住看终点</button>`;
-        bindHoldToPeekEvents($('btnMobileInlinePeek'));
+      if (!$('btnMobileOpenSecretModal')) {
+        secretInline.innerHTML = `<button type="button" id="btnMobileOpenSecretModal" class="btn-inline-peek">🎴 翻看终点卡</button>`;
+        $('btnMobileOpenSecretModal').addEventListener('click', () => {
+          if (!app.game) return;
+          const nowCurr = GameEngine.getCurrentPlayer(app.game);
+          if (!nowCurr || nowCurr.isAI) return;
+          const humanCount = app.game.players.filter((p) => !p.isAI).length;
+          openSecretDrawModal(nowCurr, humanCount >= 2);
+        });
       }
     } else {
       secretInline.innerHTML = '';
@@ -9155,12 +10286,15 @@ var qrcode = function() {
     const routeChain = [GameData.CITY_MAP[curr.cityId].name]
       .concat(app.plannedSteps.map((s) => GameData.CITY_MAP[s.to].name))
       .join(' → ');
+    const hintsOn = g.config.routeHintsEnabled !== false;
 
     $('dockRoutePreview').textContent =
       g.turnPhase === 'MOVE'
         ? app.plannedSteps.length > 0
           ? `🚂 拟行进路线：${routeChain}`
-          : '💡 点击地图发光城市可连续走多步，也可原地攒票'
+          : hintsOn
+          ? '💡 点击地图发光城市可连续走多步，也可原地攒票'
+          : '🧠 自己算步数：请对照手牌颜色一站一站点击相邻城市'
         : '';
 
     const mobRoute = $('mobileRoutePreview');
@@ -9178,6 +10312,11 @@ var qrcode = function() {
 
     const mySeat = app.mode === 'ONLINE' ? GameEngine.getPlayerById(g, app.online.myPlayerId) : null;
     const ticketOwner = mySeat || curr;
+    const showGainHighlight =
+      app.justGainedTickets &&
+      app.justGainedTickets.playerId === ticketOwner.id &&
+      app.plannedSteps.length === 0 &&
+      g.turnPhase === 'MOVE';
 
     $('dockTickets').innerHTML = ['red', 'yellow', 'blue', 'green', 'purple', 'wild']
       .map((k) => {
@@ -9185,10 +10324,12 @@ var qrcode = function() {
         const total = ticketOwner.tickets[k] || 0;
         const spent = ticketOwner.id === curr.id ? spentCounts[k] || 0 : 0;
         const left = total - spent;
+        const gained = showGainHighlight ? app.justGainedTickets.counts[k] || 0 : 0;
         return `
-        <div class="ticket-card ${total > 0 ? 'has-ticket' : 'zero'}"
+        <div class="ticket-card ${total > 0 ? 'has-ticket' : 'zero'} ${gained > 0 ? 'just-gained' : ''}"
              style="background:${t.lightBg};border-color:${t.color};color:${t.border}"
              title="${t.name}">
+          ${gained > 0 ? `<span class="ticket-gained-badge">+${gained}</span>` : ''}
           ${spent > 0 ? `<span class="ticket-spent-badge">-${spent}</span>` : ''}
           <span class="ticket-symbol" style="color:${t.color}">${t.symbol}</span>
           <span class="ticket-label">${k === 'wild' ? 'GO万能' : t.shortName}</span>
@@ -9222,7 +10363,7 @@ var qrcode = function() {
       controls.innerHTML = `
         ${diceHtml}
         <button type="button" id="btnRollDice" class="btn-primary" ${busy ? 'disabled' : ''}>
-          🎲 投掷旅行骰子
+          🎲 掷骰抽 2 张车票
         </button>
       `;
       $('btnRollDice').addEventListener('click', triggerRollDice);
@@ -9277,7 +10418,9 @@ var qrcode = function() {
       <div class="dice-pair">
         ${faces
           .map((f) => {
-            if (!f) return `<div class="die-box ${app.rollingAnim ? 'rolling' : ''}" style="color:#9e8b70">🎲</div>`;
+            if (!f || !hasTicketType(f)) {
+              return `<div class="die-box ${app.rollingAnim ? 'rolling' : ''}" style="color:#9e8b70">🎲</div>`;
+            }
             const t = GameData.TICKET_TYPES[f];
             return `
               <div class="die-box ${app.rollingAnim ? 'rolling' : ''}"
@@ -9292,7 +10435,7 @@ var qrcode = function() {
     `;
   }
 
-  // ==================== 玩家动作提交（带防连点互斥锁与失败回退恢复） ====================
+  // ==================== 玩家动作提交 ====================
   function triggerRollDice() {
     if (!isLocalPlayerTurn() || app.rollingAnim || app.onlineActionPending) return;
     if (!app.game || app.game.turnPhase !== 'ROLL') return;
@@ -9322,8 +10465,8 @@ var qrcode = function() {
         GameEngine.rollDice(app.game, curr.id);
         app.plannedSteps = [];
         recomputeReachableForActive();
-        renderAllGameUI();
         handleIncomingGameEvents(app.game);
+        renderAllGameUI();
       }
     }, 340);
   }
@@ -9333,16 +10476,17 @@ var qrcode = function() {
     SoundFX.stepClick();
     if (app.mode === 'ONLINE') {
       lockOnlineAction();
-      renderActionDock(app.game, GameEngine.getCurrentPlayer(app.game));
+      renderAllGameUI();
       const res = await sendOnlineAction({ action: 'PICK_GO', color });
       if (!res || !res.ok) {
         unlockOnlineAction();
-        if (app.game) renderActionDock(app.game, GameEngine.getCurrentPlayer(app.game));
+        if (app.game) renderAllGameUI();
       }
     } else {
       const curr = GameEngine.getCurrentPlayer(app.game);
       GameEngine.pickGoTicket(app.game, curr.id, color);
       recomputeReachableForActive();
+      handleIncomingGameEvents(app.game);
       renderAllGameUI();
     }
   }
@@ -9350,10 +10494,10 @@ var qrcode = function() {
   async function triggerCommitMove(steps) {
     if (!isLocalPlayerTurn() || app.onlineActionPending) return;
     stopSecretPeek(false);
+    hideTicketDrawOverlay();
     $('cityTooltip').classList.add('hidden');
 
     if (app.mode === 'ONLINE') {
-      // 发送前保留 app.plannedSteps，待成功后或收到新回合快照再清空，防止弱网重试变成 0 步原地跳过！
       lockOnlineAction();
       renderActionDock(app.game, GameEngine.getCurrentPlayer(app.game));
       const res = await sendOnlineAction({ action: 'COMMIT_MOVE', steps });
@@ -9364,13 +10508,15 @@ var qrcode = function() {
       }
     } else {
       app.plannedSteps = [];
+      app.justGainedTickets = null;
       const curr = GameEngine.getCurrentPlayer(app.game);
       GameEngine.commitMove(app.game, curr.id, steps);
       recomputeReachableForActive();
-      renderAllGameUI();
       handleIncomingGameEvents(app.game);
-      if ($('checkinModal').classList.contains('hidden') && $('victoryModal').classList.contains('hidden')) {
+      renderAllGameUI();
+      if (!isBlockingTurnModalOpen()) {
         maybePromptPassPhone();
+        maybePromptInitialSecretCardLocal();
         scheduleLocalAIIfNeeded();
       }
     }
@@ -9378,10 +10524,7 @@ var qrcode = function() {
 
   function scheduleLocalAIIfNeeded() {
     if (app.mode !== 'LOCAL' || !app.game || app.game.status !== 'PLAYING') return;
-    // 若玩家正在看打卡明信片或传手机交接页，暂停 AI 抢跑，等弹窗关闭后再执行
-    if (!$('checkinModal').classList.contains('hidden') || !$('passPhoneModal').classList.contains('hidden')) {
-      return;
-    }
+    if (isBlockingTurnModalOpen()) return;
     if (app.aiTimer) clearTimeout(app.aiTimer);
 
     const curr = GameEngine.getCurrentPlayer(app.game);
@@ -9389,44 +10532,78 @@ var qrcode = function() {
 
     app.aiTimer = setTimeout(() => {
       app.aiTimer = null;
-      if (!app.game || app.game.status !== 'PLAYING') return;
-      if (!$('checkinModal').classList.contains('hidden') || !$('passPhoneModal').classList.contains('hidden')) {
-        return;
-      }
+      if (!app.game || app.game.status !== 'PLAYING' || isBlockingTurnModalOpen()) return;
       const p = GameEngine.getCurrentPlayer(app.game);
       if (!p || !p.isAI) return;
 
       if (app.game.turnPhase === 'ROLL') {
         SoundFX.diceRoll();
         GameEngine.rollDice(app.game, p.id);
+        handleIncomingGameEvents(app.game);
         renderAllGameUI();
         scheduleLocalAIIfNeeded();
       } else if (app.game.turnPhase === 'PICK_GO') {
         const col = GameAI.decideGoColor(app.game, p);
         GameEngine.pickGoTicket(app.game, p.id, col);
+        handleIncomingGameEvents(app.game);
         renderAllGameUI();
         scheduleLocalAIIfNeeded();
       } else if (app.game.turnPhase === 'MOVE') {
         const steps = GameAI.decideMoveSteps(app.game, p);
         GameEngine.commitMove(app.game, p.id, steps);
         recomputeReachableForActive();
-        renderAllGameUI();
         handleIncomingGameEvents(app.game);
-        if ($('checkinModal').classList.contains('hidden') && $('victoryModal').classList.contains('hidden')) {
+        renderAllGameUI();
+        if (!isBlockingTurnModalOpen()) {
           maybePromptPassPhone();
+          maybePromptInitialSecretCardLocal();
           scheduleLocalAIIfNeeded();
         }
       }
-    }, 880);
+    }, 900);
   }
 
-  // ==================== 事件反馈弹窗 ====================
+  // ==================== 事件反馈（抽车票揭晓浮层、打卡+新抽公共卡双展示、夺冠弹窗） ====================
   function handleIncomingGameEvents(g) {
     const ev = g.lastEvent;
     if (!ev || !ev.ts || ev.ts === app.lastHandledEventTs) return;
     app.lastHandledEventTs = ev.ts;
 
+    if (ev.type === 'DICE_ROLLED') {
+      const roller = GameEngine.getPlayerById(g, ev.playerId);
+      const counts = { red: 0, yellow: 0, blue: 0, green: 0, purple: 0, wild: 0 };
+      (ev.dice || []).forEach((f) => {
+        if (f && !(f === 'wild' && g.config.goRule === 'pick')) {
+          counts[f] = (counts[f] || 0) + 1;
+        }
+      });
+      app.justGainedTickets = { playerId: ev.playerId, counts };
+      if (roller) {
+        showTicketDrawOverlay(roller.name, ev.dice, g.config.goRule);
+      }
+      return;
+    }
+
+    if (ev.type === 'GO_PICKED') {
+      if (!app.justGainedTickets || app.justGainedTickets.playerId !== ev.playerId) {
+        app.justGainedTickets = {
+          playerId: ev.playerId,
+          counts: { red: 0, yellow: 0, blue: 0, green: 0, purple: 0, wild: 0 }
+        };
+      }
+      if (ev.chosenColor) {
+        app.justGainedTickets.counts[ev.chosenColor] =
+          (app.justGainedTickets.counts[ev.chosenColor] || 0) + 1;
+      }
+      return;
+    }
+
     if (ev.type === 'MOVE_COMPLETED' || ev.type === 'GAME_WON') {
+      app.justGainedTickets = null;
+      if (ev.newPublicCardId) {
+        app.latestNewPublicCardId = ev.newPublicCardId;
+      }
+
       if (ev.carriedIds && ev.carriedIds.length > 0) {
         SoundFX.piggyback();
       } else if (ev.steps && ev.steps.length > 0) {
@@ -9435,7 +10612,7 @@ var qrcode = function() {
 
       if (ev.checkedInCardId && !ev.won) {
         SoundFX.checkIn();
-        openCheckinPostcard(ev.playerId, ev.checkedInCardId);
+        openCheckinPostcard(ev.playerId, ev.checkedInCardId, ev.newPublicCardId);
       }
 
       if (ev.won || g.status === 'FINISHED') {
@@ -9445,19 +10622,33 @@ var qrcode = function() {
     }
   }
 
-  function openCheckinPostcard(playerId, cityId) {
+  function openCheckinPostcard(playerId, cityId, newPublicCardId) {
     const player = GameEngine.getPlayerById(app.game, playerId);
     const city = GameData.CITY_MAP[cityId];
     if (!city || !player) return;
+
+    const newCity = newPublicCardId && hasCity(newPublicCardId) ? GameData.CITY_MAP[newPublicCardId] : null;
+    const newCardHtml = newCity
+      ? `
+        <div class="new-public-drawn-box">
+          <div style="font-weight:900;margin-bottom:3px;">🃏 牌堆新翻出的公共目标城市卡：</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <span style="font-size:14.5px;font-weight:900;">${newCity.icon} ${newCity.name} <small style="color:#5c7c9c;">(${newCity.province} · ${newCity.landmark})</small></span>
+            <span class="pts-medal">+${newCity.points} 分</span>
+          </div>
+        </div>
+      `
+      : '';
 
     $('checkinModalBody').innerHTML = `
       <div class="postcard-icon">${city.icon}</div>
       <div class="postcard-title">${city.name} <span class="pts-medal">+${city.points} 分</span></div>
       <div class="postcard-landmark">${city.province} · ${city.landmark}</div>
-      <p style="font-size:13px;font-weight:800;color:${player.color};margin-bottom:8px;">
-        🎉 ${escapeHtml(player.name)} 成功打卡，已累计公开积分 ${player.score} 分！
+      <p style="font-size:13px;font-weight:800;color:${safeColor(player.color)};margin-bottom:8px;">
+        🎉 ${escapeHtml(player.name)} 成功拿下该城市卡，累计公开积分 ${player.score} 分！
       </p>
       <div class="postcard-fact">${escapeHtml(city.fact)}</div>
+      ${newCardHtml}
     `;
     $('checkinModal').classList.remove('hidden');
   }
@@ -9484,7 +10675,7 @@ var qrcode = function() {
         return `
         <div class="standing-row ${isWin ? 'winner-row' : ''}">
           <div>
-            <strong>${isWin ? '👑 冠军' : `#${idx + 1}`} ${p.avatar} ${escapeHtml(p.name)}</strong>
+            <strong>${isWin ? '👑 冠军' : `#${idx + 1}`} ${safeAvatar(p.avatar)} ${escapeHtml(p.name)}</strong>
             <div style="font-size:11.8px;color:#786348;margin-top:2px;">
               终点：${sc ? `${sc.icon}${sc.name}(+${sc.points})` : '保密'} ｜ 打卡 ${p.collectedCards.length} 城 ｜ 足迹 ${p.visitedCities.length} 站
             </div>
@@ -9500,13 +10691,20 @@ var qrcode = function() {
       app.online.roomSnap &&
       app.online.myPlayerId !== app.online.roomSnap.hostSeatId;
 
+    const isDeckExhaustedWin =
+      g.winReason === 'DECK_EXHAUSTED' || (g.lastEvent && g.lastEvent.winReason === 'DECK_EXHAUSTED');
+
     $('victoryModalBody').innerHTML = `
       <div style="font-size:44px;">🏆🎉</div>
       <h2 style="font-size:21px;color:#b8321a;margin:4px 0;">
         恭喜 ${escapeHtml(winner.name)} 荣膺“山河大旅行家”！
       </h2>
       <p style="font-size:13px;color:#665138;">
-        抵达秘密终点 <strong>${secretCity ? `${secretCity.icon} ${secretCity.name}` : ''}</strong>，总分 <strong>${winnerTotal} 分</strong>！
+        ${
+          isDeckExhaustedWin
+            ? `全国公共城市卡已全部游历完毕，含秘密终点卡 <strong>${secretCity ? `${secretCity.icon} ${secretCity.name}` : ''}</strong> 总积分 <strong>${winnerTotal} 分</strong> 全场最高！`
+            : `抵达秘密终点 <strong>${secretCity ? `${secretCity.icon} ${secretCity.name}` : ''}</strong>，总分 <strong>${winnerTotal} 分</strong>！`
+        }
       </p>
       <div class="victory-standings">${rowsHtml}</div>
       ${isOnlineGuest ? '<p class="hint-text" style="margin-bottom:8px;">⏳ 等待房主开启下一局，或点击下方退出房间</p>' : ''}
@@ -9515,12 +10713,14 @@ var qrcode = function() {
     $('btnPlayAgain').classList.toggle('hidden', Boolean(isOnlineGuest));
     $('btnVictoryLobby').textContent = isOnlineGuest ? '🚪 退出房间' : '🏠 返回大厅';
 
+    $('secretDrawModal').classList.add('hidden');
+    $('goPickModal').classList.add('hidden');
     $('passPhoneModal').classList.add('hidden');
     $('checkinModal').classList.add('hidden');
     $('victoryModal').classList.remove('hidden');
   }
 
-  // ==================== 地图缩放、iPhone 精准防抖触控与世界锚点双指捏合 ====================
+  // ==================== 地图缩放、iPhone 防抖触控与双指世界锚点捏合 ====================
   function clampCamera() {
     const s = Math.max(0.85, Math.min(4.0, app.camera.scale));
     app.camera.scale = s;
@@ -9563,7 +10763,7 @@ var qrcode = function() {
   }
 
   function panToCity(cityId, targetScale) {
-    const city = GameData.CITY_MAP[cityId];
+    const city = hasCity(cityId) ? GameData.CITY_MAP[cityId] : null;
     if (!city) return;
     const s = targetScale || Math.max(app.camera.scale, isCompactMobileScreen() ? 1.85 : 1.35);
     app.camera.scale = s;
@@ -9611,7 +10811,7 @@ var qrcode = function() {
   }
 
   function focusCityOnMap(cityId) {
-    const city = GameData.CITY_MAP[cityId];
+    const city = hasCity(cityId) ? GameData.CITY_MAP[cityId] : null;
     if (!city) return;
     app.focusedCityId = cityId;
     showCityTooltip(city);
@@ -9640,7 +10840,7 @@ var qrcode = function() {
     $('boardSvg').addEventListener('mouseover', (e) => {
       if (isCompactMobileScreen()) return;
       const node = e.target.closest('.city-node[data-city]');
-      if (node && GameData.CITY_MAP[node.dataset.city]) {
+      if (node && hasCity(node.dataset.city)) {
         showCityTooltip(GameData.CITY_MAP[node.dataset.city]);
       }
     });
@@ -9687,7 +10887,6 @@ var qrcode = function() {
       }
     });
 
-    // ===== iPhone 多点触控：9px 死区内不调用 preventDefault 保留原生轻点 click，双指世界坐标锚点跟手捏合 =====
     let touchOriginX = 0;
     let touchOriginY = 0;
 
@@ -9727,7 +10926,6 @@ var qrcode = function() {
           const cy = e.touches[0].clientY;
           if (!app.camera.moved) {
             if (Math.hypot(cx - touchOriginX, cy - touchOriginY) <= 9) {
-              // 9px 死区内不调用 preventDefault，确保 iOS Safari 轻点城市 100% 触发 click！
               return;
             }
             app.camera.moved = true;
@@ -9789,12 +10987,18 @@ var qrcode = function() {
     $('btnZoomOut').addEventListener('click', () => zoomMapAroundSvgPoint(0.8, 640, 450));
     $('btnZoomReset').addEventListener('click', resetMapCamera);
 
+    // 点击公共目标卡：在智能提示模式下直接帮玩家连线规划；在自己算步数模式下仅定位展示城市位置，不自动算路！
     $('mobileTargetStrip').addEventListener('click', (e) => {
       const chip = e.target.closest('[data-mobile-target]');
       if (!chip) return;
       const cid = chip.dataset.mobileTarget;
       panToCity(cid, 1.75);
-      if (isLocalPlayerTurn() && app.game.turnPhase === 'MOVE') {
+      if (
+        app.game &&
+        app.game.config.routeHintsEnabled !== false &&
+        isLocalPlayerTurn() &&
+        app.game.turnPhase === 'MOVE'
+      ) {
         onCityClicked(cid);
       }
     });
@@ -9804,7 +11008,14 @@ var qrcode = function() {
       if (!card) return;
       const cid = card.dataset.focusCity;
       focusCityOnMap(cid);
-      if (isLocalPlayerTurn() && app.game.turnPhase === 'MOVE') onCityClicked(cid);
+      if (
+        app.game &&
+        app.game.config.routeHintsEnabled !== false &&
+        isLocalPlayerTurn() &&
+        app.game.turnPhase === 'MOVE'
+      ) {
+        onCityClicked(cid);
+      }
     });
 
     $('collectedCardsList').addEventListener('click', (e) => {
@@ -9812,7 +11023,6 @@ var qrcode = function() {
       if (card) focusCityOnMap(card.dataset.focusCity);
     });
 
-    // 空格键快捷掷骰：严格拦截所有弹窗/抽屉打开态，杜绝穿透弹窗误掷骰子
     window.addEventListener('keydown', (e) => {
       if (e.code === 'Space' && !$('gameScreen').classList.contains('hidden')) {
         if (isAnyModalOrDrawerOpen()) return;
@@ -9851,7 +11061,12 @@ var qrcode = function() {
       const cid = card.dataset.focusCity;
       closeMobileDrawer();
       panToCity(cid, 1.75);
-      if (isLocalPlayerTurn() && app.game && app.game.turnPhase === 'MOVE') {
+      if (
+        app.game &&
+        app.game.config.routeHintsEnabled !== false &&
+        isLocalPlayerTurn() &&
+        app.game.turnPhase === 'MOVE'
+      ) {
         onCityClicked(cid);
       }
     });
@@ -9873,7 +11088,7 @@ var qrcode = function() {
       $('mobileDrawerTitle').textContent = `👥 旅行家积分榜（牌堆余 ${deckCnt} 张）`;
       $('mobileDrawerBody').innerHTML = buildScoreboardHtml(g, curr);
     } else if (tab === 'targets') {
-      $('mobileDrawerTitle').textContent = '🎯 当前 3 张公共目标卡（点卡片飞往该城）';
+      $('mobileDrawerTitle').textContent = '🎯 当前 3 张公共目标卡（点卡片查看城市位置）';
       $('mobileDrawerBody').innerHTML = buildPublicCardsHtml(g);
     } else if (tab === 'album') {
       const viewer = app.mode === 'ONLINE' ? GameEngine.getPlayerById(g, app.online.myPlayerId) || curr : curr;
@@ -9889,6 +11104,7 @@ var qrcode = function() {
   function onCheckinModalDismissed() {
     $('checkinModal').classList.add('hidden');
     maybePromptPassPhone();
+    maybePromptInitialSecretCardLocal();
     scheduleLocalAIIfNeeded();
   }
 
@@ -9896,7 +11112,7 @@ var qrcode = function() {
     $('btnToggleTargetPin').addEventListener('click', () => {
       app.showTargetPins = !app.showTargetPins;
       $('btnToggleTargetPin').innerHTML = `
-        <span class="desktop-only">🎯 目标指引: ${app.showTargetPins ? '开' : '关'}</span>
+        <span class="desktop-only">🎯 目标标牌: ${app.showTargetPins ? '开' : '关'}</span>
         <span class="mobile-only">${app.showTargetPins ? '🎯' : '⭕'}</span>
       `;
       if (app.game) renderBoardDynamicLayers(app.game, GameEngine.getCurrentPlayer(app.game));
@@ -9915,6 +11131,11 @@ var qrcode = function() {
 
     $('btnAtlas').addEventListener('click', () => $('atlasModal').classList.remove('hidden'));
     $('btnCloseAtlas').addEventListener('click', () => $('atlasModal').classList.add('hidden'));
+
+    $('goPickCardsGrid').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-modal-pick-go]');
+      if (btn) triggerPickGo(btn.dataset.modalPickGo);
+    });
 
     if ($('btnPhoneGuide')) {
       $('btnPhoneGuide').addEventListener('click', () => {
@@ -9942,6 +11163,7 @@ var qrcode = function() {
     $('btnCloseNotice').addEventListener('click', () => $('noticeModal').classList.add('hidden'));
     $('btnConfirmPassPhone').addEventListener('click', () => {
       $('passPhoneModal').classList.add('hidden');
+      maybePromptInitialSecretCardLocal();
       scheduleLocalAIIfNeeded();
     });
 
