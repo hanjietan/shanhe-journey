@@ -507,6 +507,99 @@ button:disabled {
   line-height: 1.5;
 }
 
+/* 单设备多人同屏联机（如电脑A 1人 + 电脑B 3人）选择器与座位样式 */
+.coplay-setup-box {
+  background: #f4f8ff;
+  border: 1.5px solid #c5dafc;
+  border-radius: 12px;
+  padding: 9px 11px;
+  margin-bottom: 10px;
+}
+
+.coplay-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  font-weight: 800;
+  color: #1f3f7a;
+}
+
+.coplay-count-pills {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.coplay-pill {
+  background: #fff;
+  border: 1.5px solid #b8cef2;
+  color: #2b4c85;
+  border-radius: 8px;
+  padding: 3px 9px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.coplay-pill.active {
+  background: #1d78dc;
+  border-color: #155eb0;
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(29, 120, 220, 0.25);
+}
+
+.coplay-sub-tip {
+  display: block;
+  margin-top: 5px;
+  font-size: 11.5px;
+  color: #546e9a;
+  line-height: 1.4;
+}
+
+.extra-coplayers-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 11px;
+  padding: 8px 10px;
+  background: #faf6ee;
+  border: 1px dashed #d8c6a8;
+  border-radius: 10px;
+}
+
+.extra-coplayer-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.extra-coplayer-tag {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #6f593d;
+  white-space: nowrap;
+}
+
+.btn-add-coplay {
+  background: #e7f2ff;
+  border-color: #8abaf2;
+  color: #1357a6;
+  font-weight: 800;
+}
+
+.btn-add-coplay:hover {
+  background: #d5e8ff;
+}
+
+.online-own-name-input {
+  max-width: 150px;
+  padding: 4px 7px;
+  font-size: 16px;
+}
+
 /* 房主建房与规则区醒目双选大开关 */
 .host-preconfig-panel {
   background: #fff4e0;
