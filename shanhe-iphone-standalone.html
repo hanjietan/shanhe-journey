@@ -2736,10 +2736,9 @@ button:disabled {
             <label class="form-row">
               <span>🏆 胜利所需积分（含秘密终点卡分值）</span>
               <select id="localTargetScore">
-                <option value="8">8 分 · 轻松快玩局（约 10 分钟）</option>
-                <option value="10" selected>10 分 · 经典原版规则（约 18 分钟）</option>
-                <option value="14">14 分 · 深度畅游局（约 25 分钟）</option>
-                <option value="18">18 分 · 环游全中国（约 35 分钟）</option>
+                <option value="10" selected>10 分 · 经典标准局</option>
+                <option value="18">18 分 · 环游畅玩局</option>
+                <option value="30">30 分 · 史诗大满贯</option>
               </select>
             </label>
 
@@ -2747,7 +2746,7 @@ button:disabled {
               <span>🌈 抽到“GO!”骰面时的规则</span>
               <select id="localGoRule">
                 <option value="wild" selected>直接获得 GO! 万能车票卡（走步可抵任意色）</option>
-                <option value="pick">立即弹窗自选 1 张指定颜色车票卡（实体原版）</option>
+                <option value="pick">立即自选 1 张指定颜色车票卡（不挡地图）</option>
               </select>
             </label>
 
@@ -2844,10 +2843,9 @@ button:disabled {
                 <label class="form-row" style="margin-bottom:0;flex:1;">
                   <span>🏆 获胜积分</span>
                   <select id="hostPreTargetScore">
-                    <option value="8">8 分（快玩）</option>
                     <option value="10" selected>10 分（标准）</option>
-                    <option value="14">14 分（畅游）</option>
                     <option value="18">18 分（环游）</option>
+                    <option value="30">30 分（大满贯）</option>
                   </select>
                 </label>
                 <label class="form-row" style="margin-bottom:0;flex:1.2;">
@@ -2965,10 +2963,9 @@ button:disabled {
               <label class="form-row">
                 <span>🏆 胜利目标分数</span>
                 <select id="onlineTargetScore">
-                  <option value="8">8 分 · 快速局</option>
-                  <option value="10" selected>10 分 · 标准原版</option>
-                  <option value="14">14 分 · 深度畅游</option>
-                  <option value="18">18 分 · 环游全国</option>
+                  <option value="10" selected>10 分 · 经典标准局</option>
+                  <option value="18">18 分 · 环游畅玩局</option>
+                  <option value="30">30 分 · 史诗大满贯</option>
                 </select>
               </label>
 
@@ -2976,7 +2973,7 @@ button:disabled {
                 <span>🌈 GO! 骰面规则</span>
                 <select id="onlineGoRule">
                   <option value="wild" selected>直接获得 GO! 万能车票卡</option>
-                  <option value="pick">弹窗自选 1 张颜色车票卡</option>
+                  <option value="pick">立即自选 1 张颜色车票卡</option>
                 </select>
               </label>
 
@@ -3180,7 +3177,7 @@ button:disabled {
           <h4>1️⃣ 游戏准备与秘密抽卡（支持 2 ~ 8 人）</h4>
           <p>• 所有旅行棋子统一从首都 <strong>北京 ★</strong> 出发；桌面翻开 <strong>3 张公共目标城市卡</strong>。</p>
           <p>• 每位玩家开局秘密抽取 <strong>1 张秘密终点城市卡</strong>（会有高清大卡弹窗揭晓，且随时可点击「🎴 翻看终点卡」查看）。</p>
-          <p>• <strong>双重胜利条件</strong>：回合结束<strong>停留在自己的秘密终点城市</strong>，且<strong>已打卡公共卡总分 + 秘密终点卡分值 ≥ 目标分数（默认10分）</strong>，立即亮出底牌夺冠！</p>
+          <p>• <strong>双重胜利条件</strong>：回合结束<strong>停留在自己的秘密终点城市</strong>，且<strong>已打卡公共卡总分 + 秘密终点卡分值 ≥ 目标分数（可选 10分 / 18分 / 30分）</strong>，立即亮出底牌夺冠！</p>
         </div>
         <div class="rule-block">
           <h4>2️⃣ 掷骰抽车票与两种走步模式</h4>
@@ -4318,7 +4315,8 @@ button:disabled {
 
   function clampTargetScore(val) {
     const n = Math.floor(Number(val) || 10);
-    return Math.min(20, Math.max(4, n));
+    if (n === 10 || n === 18 || n === 30) return n;
+    return Math.min(40, Math.max(4, n));
   }
 
   /**
@@ -4911,7 +4909,7 @@ button:disabled {
         state.players.forEach((p) => {
           const sc = GD.CITY_MAP[p.secretCityId];
           const tot = p.score + (sc ? sc.points : 0);
-          if (tot > bestTot) {
+          if (tot > bestTot || (tot === bestTot && p.collectedCards.length > bestP.collectedCards.length)) {
             bestTot = tot;
             bestP = p;
           }
