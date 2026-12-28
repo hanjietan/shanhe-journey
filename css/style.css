@@ -1606,6 +1606,46 @@ button:disabled {
   50% { transform: scale(1.14); }
 }
 
+/* 机器人到达目标城市顶部轻量自动消失提醒条（不弹窗、免手动点击） */
+.ai-checkin-toast {
+  position: absolute;
+  top: 42px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  z-index: 25;
+  pointer-events: none;
+  max-width: 94%;
+}
+
+.ai-checkin-pill {
+  background: rgba(27, 74, 49, 0.94);
+  border: 1.8px solid #7be4a3;
+  color: #f7fff9;
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 800;
+  box-shadow: 0 5px 16px rgba(12, 34, 21, 0.28);
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  animation: aiToastSlideIn 0.22s ease-out;
+}
+
+@keyframes aiToastSlideIn {
+  from { opacity: 0; transform: translateY(-8px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.ai-checkin-toast:not(.hidden) ~ .ticket-draw-overlay {
+  top: 78px;
+}
+
 /* 掷骰抽车票中央高清大卡揭晓浮层 */
 .ticket-draw-overlay {
   position: absolute;
@@ -2412,6 +2452,25 @@ button:disabled {
     font-size: 11px;
     padding: 4px 10px;
     max-width: 96%;
+  }
+
+  .ai-checkin-toast {
+    top: 33px;
+    width: 95%;
+    max-width: 96%;
+  }
+
+  .ai-checkin-pill {
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 12px;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.35;
+  }
+
+  .ai-checkin-toast:not(.hidden) ~ .ticket-draw-overlay {
+    top: 76px;
   }
 
   .city-tooltip {
