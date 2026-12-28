@@ -39,7 +39,8 @@
 
   function clampTargetScore(val) {
     const n = Math.floor(Number(val) || 10);
-    return Math.min(20, Math.max(4, n));
+    if (n === 10 || n === 18 || n === 30) return n;
+    return Math.min(40, Math.max(4, n));
   }
 
   /**
@@ -632,7 +633,7 @@
         state.players.forEach((p) => {
           const sc = GD.CITY_MAP[p.secretCityId];
           const tot = p.score + (sc ? sc.points : 0);
-          if (tot > bestTot) {
+          if (tot > bestTot || (tot === bestTot && p.collectedCards.length > bestP.collectedCards.length)) {
             bestTot = tot;
             bestP = p;
           }
