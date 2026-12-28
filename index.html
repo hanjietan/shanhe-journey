@@ -82,8 +82,8 @@
         <button id="tabOnline" class="mode-tab">
           <span class="tab-icon">📲</span>
           <div>
-            <strong>多手机 / 多设备联机（2~8人各自屏幕）</strong>
-            <small>多部手机或电脑扫码 / 输4位房号同房对战 · 户外 4G/5G 免电脑直连</small>
+            <strong>多电脑 / 多手机联机（支持一台设备坐多人！）</strong>
+            <small>如：电脑A 1人 + 电脑B 3人同玩（共2~8人）· 扫码或输4位房号直连</small>
           </div>
         </button>
       </div>
@@ -187,12 +187,26 @@
         <div id="onlineEntryBox" class="panel-columns">
           <!-- 左侧：房主创建多人房间（建房时直接醒目设置核心规则！） -->
           <div class="online-box host-create-box">
-            <h3>🏠 房主：创建多人房间（支持 2~8 人）</h3>
+            <h3>🏠 房主：创建多人房间（总计支持 2~8 人）</h3>
+            <div class="coplay-setup-box">
+              <div class="coplay-head-row">
+                <span>🖥️ 我这台电脑/手机有几个人玩？</span>
+                <div class="coplay-count-pills" id="hostLocalCountBar">
+                  <button type="button" class="coplay-pill active" data-cnt="1">1人</button>
+                  <button type="button" class="coplay-pill" data-cnt="2">2人</button>
+                  <button type="button" class="coplay-pill" data-cnt="3">3人</button>
+                  <button type="button" class="coplay-pill" data-cnt="4">4人</button>
+                  <button type="button" class="coplay-pill" data-cnt="more" title="再增加1位本机同屏玩家">+更多</button>
+                </div>
+              </div>
+              <small class="coplay-sub-tip">若你这边有家人朋友共用这台屏幕，可直接选 2~4 人（进房后也能随时增减）</small>
+            </div>
             <label class="form-row">
-              <span>房主昵称与棋子头像</span>
+              <span id="hostNicknameLabel">房主昵称与棋子头像</span>
               <input type="text" id="hostNickname" maxlength="12" value="小红探险家" placeholder="输入你的昵称" />
             </label>
             <div class="avatar-picker" id="hostAvatarPicker"></div>
+            <div id="hostExtraPlayersList" class="extra-coplayers-list hidden"></div>
 
             <!-- 房主建房醒目核心规则设置区 -->
             <div class="host-preconfig-panel">
@@ -249,20 +263,34 @@
             <button id="btnCreateRoom" class="btn-primary btn-xl">✨ 创建 4 位房间号（含扫码二维码）</button>
           </div>
 
-          <!-- 右侧：第 2~8 位好友加入房间 -->
+          <!-- 右侧：第 2~8 位好友加入房间（支持一台电脑/手机坐多人） -->
           <div class="online-box">
-            <h3>🔑 好友加入：第 2 ~ 8 位玩家进房</h3>
-            <p class="hint-text" style="margin-top:0;margin-bottom:12px;">
-              支持多部 iPhone、安卓手机、iPad 或电脑同时加入同一个房间！可直接用<strong>手机相机扫房主屏幕上的二维码</strong>一键进房，或在下方输入 4 位房间号：
+            <h3>🔑 好友加入（支持本机 1 人或多人同屏进房！）</h3>
+            <p class="hint-text" style="margin-top:0;margin-bottom:10px;">
+              比如<strong>房主电脑 1 人、你这台电脑 3 人</strong>，直接选下方本机人数并输入 4 位房间号（或手机扫码）即可全员同局对战：
             </p>
-            <label class="form-row">
-              <span>你的旅行家昵称</span>
-              <input type="text" id="joinNickname" maxlength="12" value="小蓝航海家" placeholder="输入你的昵称" />
-            </label>
             <label class="form-row">
               <span>输入房主屏幕上的 4 位房间号</span>
               <input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" spellcheck="false" id="joinRoomCode" maxlength="8" placeholder="3826" class="room-code-input" />
             </label>
+            <div class="coplay-setup-box">
+              <div class="coplay-head-row">
+                <span>🖥️ 我这台电脑/手机有几个人一起玩？</span>
+                <div class="coplay-count-pills" id="joinLocalCountBar">
+                  <button type="button" class="coplay-pill active" data-cnt="1">1人</button>
+                  <button type="button" class="coplay-pill" data-cnt="2">2人</button>
+                  <button type="button" class="coplay-pill" data-cnt="3">3人</button>
+                  <button type="button" class="coplay-pill" data-cnt="4">4人</button>
+                  <button type="button" class="coplay-pill" data-cnt="more" title="再增加1位本机同屏玩家">+更多</button>
+                </div>
+              </div>
+              <small class="coplay-sub-tip">多人在同一台电脑/iPad上轮流操作时，系统会自动开启同屏底牌防偷看保护！</small>
+            </div>
+            <label class="form-row">
+              <span id="joinNicknameLabel">你的旅行家昵称</span>
+              <input type="text" id="joinNickname" maxlength="12" value="小蓝航海家" placeholder="输入你的昵称" />
+            </label>
+            <div id="joinExtraPlayersList" class="extra-coplayers-list hidden"></div>
             <button id="btnJoinRoom" class="btn-accent btn-xl">🚀 加入多人房间</button>
           </div>
         </div>
@@ -292,12 +320,15 @@
 
           <div class="panel-columns">
             <div class="seats-box">
-              <div class="section-head">
+              <div class="section-head" style="flex-wrap:wrap;gap:6px;">
                 <h3 id="onlineSeatsHeading">👥 已进房玩家 (1 / 8)</h3>
-                <button id="btnOnlineAddAI" class="btn-small">+ 添加电脑AI同玩</button>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button id="btnOnlineAddLocal" class="btn-small btn-add-coplay">+ 本机加同屏玩家</button>
+                  <button id="btnOnlineAddAI" class="btn-small">+ 添加电脑AI</button>
+                </div>
               </div>
               <div id="onlineSeatsList" class="seats-list"></div>
-              <p class="hint-text">💡 所有朋友可同时扫码或输入上方 4 位房号加入（支持 2～8 人），房主也可添加电脑 AI 一起热闹对战！</p>
+              <p class="hint-text">💡 任何一台电脑或手机如果有多人同屏一起玩，点击上方 <strong>「+ 本机加同屏玩家」</strong> 即可随时增加本设备座位（全场最多 8 人），点击自己的名字可直接改名！</p>
             </div>
 
             <div class="settings-box">

@@ -172,15 +172,50 @@ function pruneDeadClients(room) {
   room.clients = room.clients.filter((c) => c.res && !c.res.destroyed && !c.res.writableEnded);
 }
 
+function normalizeLocalPlayersInput(rawList, fallbackName, fallbackAvatar) {
+  const valid = Array.isArray(rawList)
+    ? rawList.filter((it) => it && typeof it === 'object').slice(0, 8)
+    : [];
+  if (valid.length > 0) {
+    return valid.map((it, idx) => ({
+      name: sanitizeName(it.name, idx === 0 ? fallbackName : `${fallbackName || '旅行家'}同伴${idx + 1}`),
+      avatar: it.avatar ? sanitizeAvatar(it.avatar) : null
+    }));
+  }
+  return [
+    {
+      name: sanitizeName(fallbackName, '旅行伙伴'),
+      avatar: fallbackAvatar ? sanitizeAvatar(fallbackAvatar) : null
+    }
+  ];
+}
+
 function buildRoomSnapshotForToken(room, token) {
   pruneDeadClients(room);
-  const seat = room.seats.find((s) => s.token === token);
-  const viewerPlayerId = seat ? seat.id : null;
+  const ownedSeats = room.seats.filter((s) => !s.isAI && s.token && s.token === token);
+  const myPlayerIds = ownedSeats.map((s) => s.id);
+  const viewerPlayerId = myPlayerIds[0] || null;
+
+  const tokenToDeviceNum = new Map();
+  const tokenSeatCounts = new Map();
+  let devSeq = 0;
+  room.seats.forEach((s) => {
+    if (!s.isAI && s.token) {
+      if (!tokenToDeviceNum.has(s.token)) {
+        devSeq += 1;
+        tokenToDeviceNum.set(s.token, devSeq);
+      }
+      tokenSeatCounts.set(s.token, (tokenSeatCounts.get(s.token) || 0) + 1);
+    }
+  });
+
   return {
     transport: 'LAN',
     code: room.code,
     hostSeatId: room.hostSeatId,
+    isHost: Boolean(token && token === room.hostToken),
     myPlayerId: viewerPlayerId,
+    myPlayerIds,
     status: room.game ? room.game.status : 'LOBBY',
     config: room.config,
     seats: room.seats.map((s) => ({
@@ -190,9 +225,12 @@ function buildRoomSnapshotForToken(room, token) {
       accent: s.accent,
       avatar: s.avatar,
       isAI: s.isAI,
+      controlledByMe: Boolean(!s.isAI && s.token && s.token === token),
+      deviceNum: !s.isAI && s.token ? tokenToDeviceNum.get(s.token) || 1 : 0,
+      deviceSeatCount: !s.isAI && s.token ? tokenSeatCounts.get(s.token) || 1 : 0,
       online: s.isAI ? true : room.clients.some((c) => c.token === s.token)
     })),
-    game: room.game ? GameEngine.sanitizeStateForViewer(room.game, viewerPlayerId) : null
+    game: room.game ? GameEngine.sanitizeStateForViewer(room.game, myPlayerIds) : null
   };
 }
 
@@ -273,15 +311,24 @@ const server = http.createServer(async (req, res) => {
       }
       const token = generateToken();
       const preset = GameData.PLAYER_PRESETS[0];
-      const hostSeat = {
-        id: 'p_1',
-        token,
-        name: sanitizeName(body.playerName, preset.name),
-        color: preset.color,
-        accent: preset.accent,
-        avatar: sanitizeAvatar(body.avatar, preset.avatar),
-        isAI: false
-      };
+      const hostPlayers = normalizeLocalPlayersInput(
+        body.localPlayers,
+        body.playerName || preset.name,
+        body.avatar || preset.avatar
+      );
+      const initialSeats = hostPlayers.slice(0, 8).map((hp, idx) => {
+        const pr = GameData.PLAYER_PRESETS[idx % GameData.PLAYER_PRESETS.length];
+        return {
+          id: `p_${idx + 1}`,
+          token,
+          name: sanitizeName(hp.name, pr.name),
+          color: pr.color,
+          accent: pr.accent,
+          avatar: sanitizeAvatar(hp.avatar, idx === 0 ? body.avatar || pr.avatar : pr.avatar),
+          isAI: false
+        };
+      });
+      const hostSeat = initialSeats[0];
       const room = {
         code,
         hostSeatId: hostSeat.id,
@@ -294,7 +341,7 @@ const server = http.createServer(async (req, res) => {
           goRule: body.goRule === 'pick' ? 'pick' : 'wild',
           bonusStartTicket: Boolean(body.bonusStartTicket)
         },
-        seats: [hostSeat],
+        seats: initialSeats,
         game: null,
         clients: [],
         aiTimer: null,
@@ -324,16 +371,17 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 403, { ok: false, error: '你已被房主移出该房间' });
       }
 
-      // 严格仅凭密码学 token 恢复既有座位
+      // 严格仅凭密码学 token 恢复该设备操控的全部既有座位
       if (typeof body.token === 'string' && body.token) {
-        const existing = room.seats.find((s) => s.token && s.token === body.token);
-        if (existing) {
+        const existingSeats = room.seats.filter((s) => !s.isAI && s.token && s.token === body.token);
+        if (existingSeats.length > 0) {
           return sendJson(res, 200, {
             ok: true,
             code,
-            token: existing.token,
-            playerId: existing.id,
-            room: buildRoomSnapshotForToken(room, existing.token)
+            token: existingSeats[0].token,
+            playerId: existingSeats[0].id,
+            playerIds: existingSeats.map((s) => s.id),
+            room: buildRoomSnapshotForToken(room, existingSeats[0].token)
           });
         }
       }
@@ -341,34 +389,51 @@ const server = http.createServer(async (req, res) => {
       if (room.game) {
         return sendJson(res, 400, { ok: false, error: '该房间对局已经开始并已锁门，无法中途加入' });
       }
-      if (room.seats.length >= 8) {
+      const reqPlayers = normalizeLocalPlayersInput(
+        body.localPlayers,
+        body.playerName || '小蓝航海家',
+        body.avatar || '🧭'
+      );
+      const freeSlots = 8 - room.seats.length;
+      if (freeSlots <= 0) {
         return sendJson(res, 400, { ok: false, error: '房间人数已满（最多8人）' });
       }
-
-      const usedColors = new Set(room.seats.map((s) => s.color));
-      const preset =
-        GameData.PLAYER_PRESETS.find((p) => !usedColors.has(p.color)) ||
-        GameData.PLAYER_PRESETS[room.seats.length % GameData.PLAYER_PRESETS.length];
+      if (reqPlayers.length > freeSlots) {
+        return sendJson(res, 400, {
+          ok: false,
+          error: `房间当前仅剩 ${freeSlots} 个空位，无法一次加入 ${reqPlayers.length} 位同屏玩家（请将本机人数调至 ${freeSlots} 人以内）`
+        });
+      }
 
       const token = generateToken();
-      const nextId = `p_${Date.now().toString(36).slice(-4)}_${room.seats.length + 1}`;
-      const seat = {
-        id: nextId,
-        token,
-        name: sanitizeName(body.playerName, preset.name),
-        color: preset.color,
-        accent: preset.accent,
-        avatar: sanitizeAvatar(body.avatar, preset.avatar),
-        isAI: false
-      };
-      room.seats.push(seat);
+      const createdSeats = [];
+      const usedColors = new Set(room.seats.map((s) => s.color));
+      for (let i = 0; i < reqPlayers.length; i++) {
+        const rp = reqPlayers[i];
+        const preset =
+          GameData.PLAYER_PRESETS.find((p) => !usedColors.has(p.color)) ||
+          GameData.PLAYER_PRESETS[room.seats.length % GameData.PLAYER_PRESETS.length];
+        usedColors.add(preset.color);
+        const seat = {
+          id: `p_${Date.now().toString(36).slice(-4)}_${room.seats.length + 1}_${i + 1}`,
+          token,
+          name: sanitizeName(rp.name, preset.name),
+          color: preset.color,
+          accent: preset.accent,
+          avatar: sanitizeAvatar(rp.avatar, preset.avatar),
+          isAI: false
+        };
+        room.seats.push(seat);
+        createdSeats.push(seat);
+      }
       broadcastRoom(room);
 
       return sendJson(res, 200, {
         ok: true,
         code,
         token,
-        playerId: seat.id,
+        playerId: createdSeats[0].id,
+        playerIds: createdSeats.map((s) => s.id),
         room: buildRoomSnapshotForToken(room, token)
       });
     } catch (e) {
@@ -433,8 +498,8 @@ const server = http.createServer(async (req, res) => {
       const room = rooms.get(code);
       if (!room) return sendJson(res, 404, { ok: false, error: '房间不存在' });
 
-      const actorSeat = room.seats.find((s) => s.token && s.token === token);
-      if (!actorSeat) return sendJson(res, 403, { ok: false, error: '无效的玩家身份凭证' });
+      const ownedSeats = room.seats.filter((s) => !s.isAI && s.token && s.token === token);
+      if (ownedSeats.length === 0) return sendJson(res, 403, { ok: false, error: '无效的玩家身份凭证' });
       const isHost = token === room.hostToken;
 
       if (action === 'LEAVE_ROOM') {
@@ -455,6 +520,56 @@ const server = http.createServer(async (req, res) => {
           broadcastRoom(room);
           return sendJson(res, 200, { ok: true });
         }
+        return sendJson(res, 200, { ok: true });
+      }
+
+      if (action === 'ADD_LOCAL_SEAT') {
+        if (room.game) return sendJson(res, 400, { ok: false, error: '对局已开始，无法新增座位' });
+        if (room.seats.length >= 8) return sendJson(res, 400, { ok: false, error: '最多支持8名玩家' });
+        const usedColors = new Set(room.seats.map((s) => s.color));
+        const preset =
+          GameData.PLAYER_PRESETS.find((p) => !usedColors.has(p.color)) ||
+          GameData.PLAYER_PRESETS[room.seats.length % GameData.PLAYER_PRESETS.length];
+        const baseName = ownedSeats[0] ? ownedSeats[0].name : '玩家';
+        const newSeat = {
+          id: `p_${Date.now().toString(36).slice(-4)}_${room.seats.length + 1}_${Math.floor(Math.random() * 90 + 10)}`,
+          token,
+          name: sanitizeName(body.name, `${baseName.slice(0, 7)}同伴${ownedSeats.length + 1}`),
+          color: preset.color,
+          accent: preset.accent,
+          avatar: sanitizeAvatar(body.avatar, preset.avatar),
+          isAI: false
+        };
+        let lastOwnedIdx = -1;
+        for (let i = 0; i < room.seats.length; i++) {
+          if (room.seats[i].token === token) lastOwnedIdx = i;
+        }
+        if (lastOwnedIdx >= 0) {
+          room.seats.splice(lastOwnedIdx + 1, 0, newSeat);
+        } else {
+          room.seats.push(newSeat);
+        }
+        broadcastRoom(room);
+        return sendJson(res, 200, { ok: true });
+      }
+
+      if (action === 'UPDATE_SEAT') {
+        if (room.game) return sendJson(res, 400, { ok: false, error: '对局已开始，无法修改座位信息' });
+        const target = room.seats.find((s) => s.id === body.seatId);
+        if (!target || target.isAI || target.token !== token) {
+          return sendJson(res, 403, { ok: false, error: '只能修改你本机操控的玩家信息' });
+        }
+        if (typeof body.name === 'string') {
+          target.name = sanitizeName(body.name, target.name);
+        }
+        if (body.cycleAvatar) {
+          const avList = Array.from(ALLOWED_AVATARS).filter((a) => a !== '🤖');
+          const curIdx = avList.indexOf(target.avatar);
+          target.avatar = avList[(curIdx + 1) % avList.length];
+        } else if (body.avatar) {
+          target.avatar = sanitizeAvatar(body.avatar, target.avatar);
+        }
+        broadcastRoom(room);
         return sendJson(res, 200, { ok: true });
       }
 
@@ -480,24 +595,33 @@ const server = http.createServer(async (req, res) => {
       }
 
       if (action === 'REMOVE_SEAT') {
-        if (!isHost) return sendJson(res, 403, { ok: false, error: '仅房主可移除座位' });
         if (room.game) return sendJson(res, 400, { ok: false, error: '对局已开始' });
         const targetId = body.seatId;
         if (targetId === room.hostSeatId) return sendJson(res, 400, { ok: false, error: '不能移除房主自己' });
         const removed = room.seats.find((s) => s.id === targetId);
+        if (!removed) return sendJson(res, 404, { ok: false, error: '未找到该座位' });
+
+        const isSelfExtraSeat = removed.token === token && ownedSeats.length >= 2;
+        if (!isHost && !isSelfExtraSeat) {
+          return sendJson(res, 403, { ok: false, error: '无权移除该座位' });
+        }
+
         room.seats = room.seats.filter((s) => s.id !== targetId);
-        if (removed && removed.token) {
-          room.kickedTokens.add(removed.token);
-          room.clients = room.clients.filter((c) => {
-            if (c.token === removed.token) {
-              try {
-                c.res.write(`data: ${JSON.stringify({ kicked: true, reason: '你已被房主移出房间' })}\n\n`);
-                c.res.end();
-              } catch (_) {}
-              return false;
-            }
-            return true;
-          });
+        if (removed.token && removed.token !== room.hostToken) {
+          const stillHasSeats = room.seats.some((s) => s.token === removed.token);
+          if (!stillHasSeats && isHost && removed.token !== token) {
+            room.kickedTokens.add(removed.token);
+            room.clients = room.clients.filter((c) => {
+              if (c.token === removed.token) {
+                try {
+                  c.res.write(`data: ${JSON.stringify({ kicked: true, reason: '你已被房主移出房间' })}\n\n`);
+                  c.res.end();
+                } catch (_) {}
+                return false;
+              }
+              return true;
+            });
+          }
         }
         broadcastRoom(room);
         return sendJson(res, 200, { ok: true });
@@ -545,13 +669,19 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 400, { ok: false, error: '对局尚未开始' });
       }
 
+      const currPlayer = GameEngine.getCurrentPlayer(room.game);
+      const activeOwnedSeat = currPlayer && ownedSeats.find((s) => s.id === currPlayer.id);
+      if (!activeOwnedSeat) {
+        return sendJson(res, 403, { ok: false, error: '还没轮到你这台设备上的玩家行动' });
+      }
+
       let result = { ok: false, error: '未知操作' };
       if (action === 'ROLL_DICE') {
-        result = GameEngine.rollDice(room.game, actorSeat.id);
+        result = GameEngine.rollDice(room.game, activeOwnedSeat.id);
       } else if (action === 'PICK_GO') {
-        result = GameEngine.pickGoTicket(room.game, actorSeat.id, body.color);
+        result = GameEngine.pickGoTicket(room.game, activeOwnedSeat.id, body.color);
       } else if (action === 'COMMIT_MOVE') {
-        result = GameEngine.commitMove(room.game, actorSeat.id, body.steps);
+        result = GameEngine.commitMove(room.game, activeOwnedSeat.id, body.steps);
       }
 
       if (!result.ok) {
