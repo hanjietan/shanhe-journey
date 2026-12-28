@@ -99,15 +99,50 @@
       if (cb.onStatus) cb.onStatus(msg, Boolean(isErr));
     }
 
+    function normalizeLocalPlayersInput(rawList, fallbackName, fallbackAvatar) {
+      const valid = Array.isArray(rawList)
+        ? rawList.filter((it) => it && typeof it === 'object').slice(0, 8)
+        : [];
+      if (valid.length > 0) {
+        return valid.map((it, idx) => ({
+          name: sanitizeName(it.name, idx === 0 ? fallbackName : `${fallbackName || '旅行家'}同伴${idx + 1}`),
+          avatar: it.avatar ? sanitizeAvatar(it.avatar) : null
+        }));
+      }
+      return [
+        {
+          name: sanitizeName(fallbackName, '旅行伙伴'),
+          avatar: fallbackAvatar ? sanitizeAvatar(fallbackAvatar) : null
+        }
+      ];
+    }
+
     function buildSnapshotForToken(token) {
       if (!hostRoom) return null;
-      const seat = hostRoom.seats.find((s) => s.token === token);
-      const viewerId = seat ? seat.id : null;
+      const ownedSeats = hostRoom.seats.filter((s) => !s.isAI && s.token && s.token === token);
+      const myPlayerIds = ownedSeats.map((s) => s.id);
+      const viewerId = myPlayerIds[0] || null;
+
+      const tokenToDeviceNum = new Map();
+      const tokenSeatCounts = new Map();
+      let devSeq = 0;
+      hostRoom.seats.forEach((s) => {
+        if (!s.isAI && s.token) {
+          if (!tokenToDeviceNum.has(s.token)) {
+            devSeq += 1;
+            tokenToDeviceNum.set(s.token, devSeq);
+          }
+          tokenSeatCounts.set(s.token, (tokenSeatCounts.get(s.token) || 0) + 1);
+        }
+      });
+
       return {
         transport: 'P2P',
         code: hostRoom.code,
         hostSeatId: hostRoom.hostSeatId,
+        isHost: Boolean(token && token === myToken),
         myPlayerId: viewerId,
+        myPlayerIds,
         status: hostRoom.game ? hostRoom.game.status : 'LOBBY',
         config: hostRoom.config,
         seats: hostRoom.seats.map((s) => ({
@@ -117,14 +152,17 @@
           accent: s.accent,
           avatar: s.avatar,
           isAI: s.isAI,
+          controlledByMe: Boolean(!s.isAI && s.token && s.token === token),
+          deviceNum: !s.isAI && s.token ? tokenToDeviceNum.get(s.token) || 1 : 0,
+          deviceSeatCount: !s.isAI && s.token ? tokenSeatCounts.get(s.token) || 1 : 0,
           online: s.isAI
             ? true
-            : s.id === hostRoom.hostSeatId
+            : s.token === myToken
             ? true
             : Boolean(guestConns.get(s.token) && guestConns.get(s.token).open)
         })),
         game: hostRoom.game
-          ? global.GameEngine.sanitizeStateForViewer(hostRoom.game, viewerId)
+          ? global.GameEngine.sanitizeStateForViewer(hostRoom.game, myPlayerIds)
           : null
       };
     }
@@ -191,8 +229,8 @@
       if (!hostRoom) return { ok: false, error: '房间未初始化' };
       const GD = global.GameData;
       const GE = global.GameEngine;
-      const seat = hostRoom.seats.find((s) => s.token === actorToken);
-      if (!seat) return { ok: false, error: '无效的玩家身份' };
+      const ownedSeats = hostRoom.seats.filter((s) => !s.isAI && s.token && s.token === actorToken);
+      if (ownedSeats.length === 0) return { ok: false, error: '无效的玩家身份' };
       const isHost = actorToken === myToken;
       const action = payload && payload.action;
 
@@ -202,6 +240,57 @@
           guestConns.delete(actorToken);
           hostBroadcast();
         }
+        return { ok: true };
+      }
+
+      if (action === 'ADD_LOCAL_SEAT') {
+        if (hostRoom.game) return { ok: false, error: '对局已开始，无法新增座位' };
+        if (hostRoom.seats.length >= 8) return { ok: false, error: '房间已满（最多支持 8 名玩家）' };
+        const used = new Set(hostRoom.seats.map((s) => s.color));
+        const preset =
+          GD.PLAYER_PRESETS.find((p) => !used.has(p.color)) ||
+          GD.PLAYER_PRESETS[hostRoom.seats.length % GD.PLAYER_PRESETS.length];
+        const baseName = ownedSeats[0] ? ownedSeats[0].name : '玩家';
+        const newSeat = {
+          id: `p_${Date.now().toString(36).slice(-3)}_${hostRoom.seats.length + 1}_${Math.floor(Math.random() * 90 + 10)}`,
+          token: actorToken,
+          name: sanitizeName(payload.name, `${baseName.slice(0, 7)}同伴${ownedSeats.length + 1}`),
+          color: sanitizeColor(preset.color, '#2A9D8F'),
+          accent: sanitizeColor(preset.accent, '#D4F5EF'),
+          avatar: sanitizeAvatar(payload.avatar, preset.avatar),
+          isAI: false
+        };
+        // 插入到同一台设备最后一个座位的紧后方，方便同屏玩家按顺序轮流操作
+        let lastOwnedIdx = -1;
+        for (let i = 0; i < hostRoom.seats.length; i++) {
+          if (hostRoom.seats[i].token === actorToken) lastOwnedIdx = i;
+        }
+        if (lastOwnedIdx >= 0) {
+          hostRoom.seats.splice(lastOwnedIdx + 1, 0, newSeat);
+        } else {
+          hostRoom.seats.push(newSeat);
+        }
+        hostBroadcast();
+        return { ok: true };
+      }
+
+      if (action === 'UPDATE_SEAT') {
+        if (hostRoom.game) return { ok: false, error: '对局已开始，无法修改座位信息' };
+        const target = hostRoom.seats.find((s) => s.id === payload.seatId);
+        if (!target || target.isAI || target.token !== actorToken) {
+          return { ok: false, error: '只能修改你本机操控的玩家信息' };
+        }
+        if (typeof payload.name === 'string') {
+          target.name = sanitizeName(payload.name, target.name);
+        }
+        if (payload.cycleAvatar) {
+          const avList = Array.from(ALLOWED_AVATARS).filter((a) => a !== '🤖');
+          const curIdx = avList.indexOf(target.avatar);
+          target.avatar = avList[(curIdx + 1) % avList.length];
+        } else if (payload.avatar) {
+          target.avatar = sanitizeAvatar(payload.avatar, target.avatar);
+        }
+        hostBroadcast();
         return { ok: true };
       }
 
@@ -227,24 +316,34 @@
       }
 
       if (action === 'REMOVE_SEAT') {
-        if (!isHost) return { ok: false, error: '仅房主可移除座位' };
         if (hostRoom.game) return { ok: false, error: '对局已开始' };
-        if (payload.seatId === hostRoom.hostSeatId) return { ok: false, error: '不能移除房主' };
+        if (payload.seatId === hostRoom.hostSeatId) return { ok: false, error: '不能移除房主主座位' };
         const removed = hostRoom.seats.find((s) => s.id === payload.seatId);
+        if (!removed) return { ok: false, error: '未找到该座位' };
+
+        const isSelfExtraSeat = removed.token === actorToken && ownedSeats.length >= 2;
+        if (!isHost && !isSelfExtraSeat) {
+          return { ok: false, error: '无权移除该座位' };
+        }
+
         hostRoom.seats = hostRoom.seats.filter((s) => s.id !== payload.seatId);
-        if (removed && removed.token) {
-          hostRoom.kickedTokens.add(removed.token);
-          const c = guestConns.get(removed.token);
-          guestConns.delete(removed.token);
-          if (c) {
-            try {
-              c.send({ type: 'KICKED', reason: '你已被房主移出房间' });
-            } catch (_) {}
-            setTimeout(() => {
+        // 仅当房主移除了某台客机设备上的【最后一位】玩家时，才踢出并断开该客机连接！
+        if (removed.token && removed.token !== myToken) {
+          const stillHasSeats = hostRoom.seats.some((s) => s.token === removed.token);
+          if (!stillHasSeats && isHost && removed.token !== actorToken) {
+            hostRoom.kickedTokens.add(removed.token);
+            const c = guestConns.get(removed.token);
+            guestConns.delete(removed.token);
+            if (c) {
               try {
-                c.close();
+                c.send({ type: 'KICKED', reason: '你已被房主移出房间' });
               } catch (_) {}
-            }, 300);
+              setTimeout(() => {
+                try {
+                  c.close();
+                } catch (_) {}
+              }, 300);
+            }
           }
         }
         hostBroadcast();
@@ -295,13 +394,19 @@
 
       if (!hostRoom.game) return { ok: false, error: '对局尚未开始' };
 
+      const currPlayer = GE.getCurrentPlayer(hostRoom.game);
+      const activeOwnedSeat = currPlayer && ownedSeats.find((s) => s.id === currPlayer.id);
+      if (!activeOwnedSeat) {
+        return { ok: false, error: '还没轮到你这台设备上的玩家行动' };
+      }
+
       let res = { ok: false, error: '未知操作' };
       if (action === 'ROLL_DICE') {
-        res = GE.rollDice(hostRoom.game, seat.id);
+        res = GE.rollDice(hostRoom.game, activeOwnedSeat.id);
       } else if (action === 'PICK_GO') {
-        res = GE.pickGoTicket(hostRoom.game, seat.id, payload.color);
+        res = GE.pickGoTicket(hostRoom.game, activeOwnedSeat.id, payload.color);
       } else if (action === 'COMMIT_MOVE') {
-        res = GE.commitMove(hostRoom.game, seat.id, payload.steps);
+        res = GE.commitMove(hostRoom.game, activeOwnedSeat.id, payload.steps);
       }
 
       if (res.ok) {
@@ -374,15 +479,24 @@
             peer = p;
             pendingPeer = null;
             roomCode = candidateCode;
-            const hostSeat = {
-              id: 'p_1',
-              token: myToken,
-              name: sanitizeName(options && options.playerName, preset.name),
-              color: sanitizeColor(preset.color, '#E63946'),
-              accent: sanitizeColor(preset.accent, '#FFD6D9'),
-              avatar: sanitizeAvatar(options && options.avatar, preset.avatar),
-              isAI: false
-            };
+            const hostPlayers = normalizeLocalPlayersInput(
+              options && options.localPlayers,
+              (options && options.playerName) || preset.name,
+              (options && options.avatar) || preset.avatar
+            );
+            const initialSeats = hostPlayers.slice(0, 8).map((hp, idx) => {
+              const pr = GD.PLAYER_PRESETS[idx % GD.PLAYER_PRESETS.length];
+              return {
+                id: `p_${idx + 1}`,
+                token: myToken,
+                name: sanitizeName(hp.name, pr.name),
+                color: sanitizeColor(pr.color, '#E63946'),
+                accent: sanitizeColor(pr.accent, '#FFD6D9'),
+                avatar: sanitizeAvatar(hp.avatar, idx === 0 ? (options && options.avatar) || pr.avatar : pr.avatar),
+                isAI: false
+              };
+            });
+            const hostSeat = initialSeats[0];
             myPlayerId = hostSeat.id;
             hostRoom = {
               code: roomCode,
@@ -395,7 +509,7 @@
                 goRule: options && options.goRule === 'pick' ? 'pick' : 'wild',
                 bonusStartTicket: false
               },
-              seats: [hostSeat],
+              seats: initialSeats,
               game: null,
               aiTimer: null
             };
@@ -527,12 +641,12 @@
                 return;
               }
 
-              // 严格仅凭 128-bit 密码学 token 恢复既有座位（彻底移除无凭证同名抢座漏洞！）
-              const existing = hostRoom.seats.find((s) => s.token && s.token === reqToken);
+              // 严格仅凭 128-bit 密码学 token 恢复该设备操控的全部既有座位（支持单设备多同屏玩家断线重连）
+              const existingSeats = hostRoom.seats.filter((s) => !s.isAI && s.token && s.token === reqToken);
 
-              if (existing) {
+              if (existingSeats.length > 0) {
                 clearTimeout(authTimer);
-                boundToken = existing.token;
+                boundToken = existingSeats[0].token;
                 const oldConn = guestConns.get(boundToken);
                 if (oldConn && oldConn !== conn) {
                   try {
@@ -545,7 +659,8 @@
                   ok: true,
                   code: roomCode,
                   token: boundToken,
-                  playerId: existing.id,
+                  playerId: existingSeats[0].id,
+                  playerIds: existingSeats.map((s) => s.id),
                   room: buildSnapshotForToken(boundToken)
                 });
                 hostBroadcast();
@@ -567,7 +682,13 @@
                 return;
               }
 
-              if (hostRoom.seats.length >= 8) {
+              const reqPlayers = normalizeLocalPlayersInput(
+                msg.localPlayers,
+                msg.playerName || '小蓝航海家',
+                msg.avatar || '🧭'
+              );
+              const freeSlots = 8 - hostRoom.seats.length;
+              if (freeSlots <= 0) {
                 clearTimeout(authTimer);
                 rejectAndDropConn(
                   conn,
@@ -580,24 +701,42 @@
                 );
                 return;
               }
-
-              const usedColors = new Set(hostRoom.seats.map((s) => s.color));
-              const preset =
-                GD.PLAYER_PRESETS.find((pr) => !usedColors.has(pr.color)) ||
-                GD.PLAYER_PRESETS[hostRoom.seats.length % GD.PLAYER_PRESETS.length];
+              if (reqPlayers.length > freeSlots) {
+                clearTimeout(authTimer);
+                rejectAndDropConn(
+                  conn,
+                  {
+                    type: 'WELCOME',
+                    ok: false,
+                    error: `房间当前仅剩 ${freeSlots} 个空位，无法一次加入 ${reqPlayers.length} 位同屏玩家（请将本机人数调至 ${freeSlots} 人以内）`
+                  },
+                  decCount
+                );
+                return;
+              }
 
               clearTimeout(authTimer);
               boundToken = reqToken;
-              const seat = {
-                id: `p_${Date.now().toString(36).slice(-3)}_${hostRoom.seats.length + 1}`,
-                token: boundToken,
-                name: sanitizeName(msg.playerName, preset.name),
-                color: sanitizeColor(preset.color, '#1D78DC'),
-                accent: sanitizeColor(preset.accent, '#D6EBFF'),
-                avatar: sanitizeAvatar(msg.avatar, preset.avatar),
-                isAI: false
-              };
-              hostRoom.seats.push(seat);
+              const createdSeats = [];
+              const usedColors = new Set(hostRoom.seats.map((s) => s.color));
+              for (let i = 0; i < reqPlayers.length; i++) {
+                const rp = reqPlayers[i];
+                const preset =
+                  GD.PLAYER_PRESETS.find((pr) => !usedColors.has(pr.color)) ||
+                  GD.PLAYER_PRESETS[hostRoom.seats.length % GD.PLAYER_PRESETS.length];
+                usedColors.add(preset.color);
+                const seat = {
+                  id: `p_${Date.now().toString(36).slice(-3)}_${hostRoom.seats.length + 1}_${i + 1}`,
+                  token: boundToken,
+                  name: sanitizeName(rp.name, preset.name),
+                  color: sanitizeColor(preset.color, '#1D78DC'),
+                  accent: sanitizeColor(preset.accent, '#D6EBFF'),
+                  avatar: sanitizeAvatar(rp.avatar, preset.avatar),
+                  isAI: false
+                };
+                hostRoom.seats.push(seat);
+                createdSeats.push(seat);
+              }
               guestConns.set(boundToken, conn);
 
               conn.send({
@@ -605,7 +744,8 @@
                 ok: true,
                 code: roomCode,
                 token: boundToken,
-                playerId: seat.id,
+                playerId: createdSeats[0].id,
+                playerIds: createdSeats.map((s) => s.id),
                 room: buildSnapshotForToken(boundToken)
               });
               hostBroadcast();
@@ -655,7 +795,12 @@
             : genSecureToken();
         guestProfile = {
           playerName: sanitizeName(options && options.playerName, '小蓝航海家'),
-          avatar: sanitizeAvatar(options && options.avatar, '🧭')
+          avatar: sanitizeAvatar(options && options.avatar, '🧭'),
+          localPlayers: normalizeLocalPlayersInput(
+            options && options.localPlayers,
+            (options && options.playerName) || '小蓝航海家',
+            (options && options.avatar) || '🧭'
+          )
         };
 
         emitStatus(`📡 正在连接加密房间 ${code}…`, false);
@@ -803,7 +948,8 @@
           type: 'HELLO_JOIN',
           token: myToken,
           playerName: guestProfile.playerName,
-          avatar: guestProfile.avatar
+          avatar: guestProfile.avatar,
+          localPlayers: guestProfile.localPlayers
         });
       });
 

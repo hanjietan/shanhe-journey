@@ -684,16 +684,24 @@
 
   /**
    * 为联机模式生成脱敏视图：
-   * - 对局进行中隐藏其他所有玩家的 secretCityId；终局结算时公开全员秘密终点以便亮牌展示；
+   * - 支持单设备单玩家 (string) 或单设备多同屏玩家 (string[])，仅保留本设备操控玩家的 secretCityId；
+   * - 对局进行中隐藏其他设备及 AI 玩家的 secretCityId；终局结算时公开全员秘密终点以便亮牌展示；
    * - 始终不暴露 deck 数组顺序，仅提供 deckCount。
    */
-  function sanitizeStateForViewer(state, viewerPlayerId) {
+  function sanitizeStateForViewer(state, viewerPlayerIdOrIds) {
     const copy = JSON.parse(JSON.stringify(state));
     copy.deckCount = copy.deck.length;
     copy.deck = [];
+    const allowedSet = new Set(
+      Array.isArray(viewerPlayerIdOrIds)
+        ? viewerPlayerIdOrIds
+        : viewerPlayerIdOrIds
+        ? [viewerPlayerIdOrIds]
+        : []
+    );
     if (copy.status !== 'FINISHED') {
       copy.players.forEach((p) => {
-        if (p.id !== viewerPlayerId) {
+        if (!allowedSet.has(p.id)) {
           p.secretCityId = null;
         }
       });

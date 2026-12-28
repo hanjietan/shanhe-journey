@@ -64,14 +64,19 @@
     serverAvailable: false,
     lanUrl: isHttpOrigin() ? window.location.origin : '',
     hostAvatar: '🎒',
+    // 联机模式下单台设备同屏多人预配置（例如电脑A 1人，电脑B 3人）
+    hostExtraPlayers: [], // Array<{ name, avatar }>（除房主第1人外的本机同屏同伴）
+    joinExtraPlayers: [], // Array<{ name, avatar }>（除加入者第1人外的本机同屏同伴）
     online: {
       transport: 'P2P',
       code: null,
       token: null,
       myPlayerId: null,
+      myPlayerIds: [],
       roomSnap: null,
       es: null,
-      p2pCtrl: null
+      p2pCtrl: null,
+      nameSyncTimer: null
     },
     game: null,
     reachableMap: {},
@@ -158,6 +163,17 @@
    */
   function sanitizeIncomingSnapshot(snap) {
     if (!snap || typeof snap !== 'object') return null;
+    snap.isHost = Boolean(snap.isHost);
+    if (Array.isArray(snap.myPlayerIds)) {
+      snap.myPlayerIds = snap.myPlayerIds
+        .map((id) => String(id || '').slice(0, 32))
+        .filter(Boolean)
+        .slice(0, 8);
+    } else {
+      snap.myPlayerIds = snap.myPlayerId ? [String(snap.myPlayerId).slice(0, 32)] : [];
+    }
+    snap.myPlayerId = snap.myPlayerIds[0] || (snap.myPlayerId ? String(snap.myPlayerId).slice(0, 32) : null);
+
     if (Array.isArray(snap.seats)) {
       snap.seats = snap.seats.filter((s) => s && typeof s === 'object').slice(0, 8);
       snap.seats.forEach((s) => {
@@ -166,6 +182,9 @@
         s.avatar = safeAvatar(s.avatar);
         s.color = safeColor(s.color, '#E63946');
         s.accent = safeColor(s.accent, '#FFD6D9');
+        s.controlledByMe = Boolean(s.controlledByMe || snap.myPlayerIds.includes(s.id));
+        s.deviceNum = Math.max(0, Math.floor(Number(s.deviceNum) || 0));
+        s.deviceSeatCount = Math.max(1, Math.floor(Number(s.deviceSeatCount) || 1));
       });
     }
     if (snap.config && typeof snap.config === 'object') {
@@ -344,6 +363,168 @@
       const el = $(id);
       return el && !el.classList.contains('hidden');
     });
+  }
+
+  // ==================== 联机单设备多同屏玩家辅助函数 ====================
+  function isMyOnlinePlayer(playerId) {
+    if (!playerId) return false;
+    if (Array.isArray(app.online.myPlayerIds) && app.online.myPlayerIds.length > 0) {
+      return app.online.myPlayerIds.includes(playerId);
+    }
+    return playerId === app.online.myPlayerId;
+  }
+
+  function isOnlineHost() {
+    if (app.mode !== 'ONLINE' || !app.online.roomSnap) return false;
+    return Boolean(app.online.roomSnap.isHost || isMyOnlinePlayer(app.online.roomSnap.hostSeatId));
+  }
+
+  function getMyOnlinePlayers(g) {
+    if (!g || !Array.isArray(g.players)) return [];
+    return g.players.filter((p) => !p.isAI && isMyOnlinePlayer(p.id));
+  }
+
+  function isOnlineMultiLocal(g) {
+    return app.mode === 'ONLINE' && getMyOnlinePlayers(g).length >= 2;
+  }
+
+  function getNextMyOnlinePlayer(g) {
+    const mine = getMyOnlinePlayers(g);
+    if (mine.length === 0) return null;
+    if (!g || !Array.isArray(g.players) || g.players.length === 0) return mine[0];
+    const startIdx = Math.max(0, g.currentPlayerIndex || 0);
+    for (let offset = 0; offset < g.players.length; offset++) {
+      const candidate = g.players[(startIdx + offset) % g.players.length];
+      if (candidate && isMyOnlinePlayer(candidate.id)) return candidate;
+    }
+    return mine[0];
+  }
+
+  function renderPreCoplaySetup(kind) {
+    const isHostSide = kind === 'host';
+    const extraArr = isHostSide ? app.hostExtraPlayers : app.joinExtraPlayers;
+    const totalCount = 1 + extraArr.length;
+    const bar = $(isHostSide ? 'hostLocalCountBar' : 'joinLocalCountBar');
+    const listEl = $(isHostSide ? 'hostExtraPlayersList' : 'joinExtraPlayersList');
+    const firstLabel = $(isHostSide ? 'hostNicknameLabel' : 'joinNicknameLabel');
+
+    if (bar) {
+      bar.querySelectorAll('.coplay-pill').forEach((btn) => {
+        const val = btn.dataset.cnt;
+        if (val === 'more') {
+          btn.classList.toggle('active', totalCount > 4);
+          btn.textContent = totalCount > 4 ? `${totalCount}人 (+)` : '+更多';
+          btn.disabled = totalCount >= 7;
+        } else {
+          btn.classList.toggle('active', Number(val) === totalCount);
+        }
+      });
+    }
+
+    if (firstLabel) {
+      if (isHostSide) {
+        firstLabel.textContent =
+          totalCount >= 2 ? `本机第 1 位玩家（房主）昵称与头像` : '房主昵称与棋子头像';
+      } else {
+        firstLabel.textContent =
+          totalCount >= 2 ? `本机第 1 位玩家昵称` : '你的旅行家昵称';
+      }
+    }
+
+    if (!listEl) return;
+    if (extraArr.length === 0) {
+      listEl.classList.add('hidden');
+      listEl.innerHTML = '';
+      return;
+    }
+
+    listEl.classList.remove('hidden');
+    listEl.innerHTML = extraArr
+      .map(
+        (ep, idx) => `
+        <div class="extra-coplayer-row">
+          <span class="extra-coplayer-tag">本机第 ${idx + 2} 位</span>
+          <button type="button" class="seat-avatar-btn" data-coplay-av="${idx}" title="点击切换头像">${safeAvatar(ep.avatar)}</button>
+          <input type="text" class="seat-name-input" maxlength="12" data-coplay-name="${idx}" value="${escapeHtml(ep.name)}" placeholder="输入同屏伙伴昵称" />
+          <button type="button" class="seat-remove-btn" data-coplay-del="${idx}" title="移除该同屏座位">✕</button>
+        </div>
+      `
+      )
+      .join('');
+  }
+
+  function setPreCoplayCount(kind, targetTotal) {
+    const isHostSide = kind === 'host';
+    const arr = isHostSide ? app.hostExtraPlayers : app.joinExtraPlayers;
+    const clamped = Math.max(1, Math.min(7, targetTotal));
+    const neededExtra = clamped - 1;
+    const defaultNames = isHostSide
+      ? ['小红同伴2', '小红同伴3', '小红同伴4', '小红同伴5', '小红同伴6', '小红同伴7']
+      : ['小绿旅行家', '小紫冒险家', '小橙背包客', '小青漫游家', '小粉摄影师', '小黄航海家'];
+
+    while (arr.length < neededExtra) {
+      const i = arr.length;
+      const avOffset = isHostSide ? i + 1 : i + 2;
+      arr.push({
+        name: defaultNames[i] || `本机玩家${i + 2}`,
+        avatar: AVATAR_CHOICES[avOffset % AVATAR_CHOICES.length]
+      });
+    }
+    while (arr.length > neededExtra) {
+      arr.pop();
+    }
+    renderPreCoplaySetup(kind);
+  }
+
+  function bindPreCoplayControls(kind) {
+    const isHostSide = kind === 'host';
+    const bar = $(isHostSide ? 'hostLocalCountBar' : 'joinLocalCountBar');
+    const listEl = $(isHostSide ? 'hostExtraPlayersList' : 'joinExtraPlayersList');
+    const arr = isHostSide ? app.hostExtraPlayers : app.joinExtraPlayers;
+
+    if (bar) {
+      bar.addEventListener('click', (e) => {
+        const pill = e.target.closest('button[data-cnt]');
+        if (!pill) return;
+        if (pill.dataset.cnt === 'more') {
+          setPreCoplayCount(kind, 1 + arr.length + 1);
+        } else {
+          setPreCoplayCount(kind, Number(pill.dataset.cnt) || 1);
+        }
+      });
+    }
+
+    if (listEl) {
+      listEl.addEventListener('click', (e) => {
+        const avBtn = e.target.closest('button[data-coplay-av]');
+        if (avBtn) {
+          const idx = Number(avBtn.dataset.coplayAv);
+          if (arr[idx]) {
+            const cur = AVATAR_CHOICES.indexOf(arr[idx].avatar);
+            arr[idx].avatar = AVATAR_CHOICES[(cur + 1) % AVATAR_CHOICES.length];
+            renderPreCoplaySetup(kind);
+          }
+          return;
+        }
+        const delBtn = e.target.closest('button[data-coplay-del]');
+        if (delBtn) {
+          const idx = Number(delBtn.dataset.coplayDel);
+          if (arr[idx]) {
+            arr.splice(idx, 1);
+            renderPreCoplaySetup(kind);
+          }
+        }
+      });
+
+      listEl.addEventListener('input', (e) => {
+        const inp = e.target.closest('input[data-coplay-name]');
+        if (!inp) return;
+        const idx = Number(inp.dataset.coplayName);
+        if (arr[idx]) arr[idx].name = inp.value;
+      });
+    }
+
+    renderPreCoplaySetup(kind);
   }
 
   // ==================== 双选大开关辅助函数 ====================
@@ -665,13 +846,22 @@
       renderHostAvatarPicker();
     });
 
-    // 房主创建房间（直接带入建房面板上醒目选定的所有核心规则！）
+    bindPreCoplayControls('host');
+    bindPreCoplayControls('join');
+
+    // 房主创建房间（直接带入建房面板上醒目选定的所有核心规则 + 本机同屏多位玩家！）
     $('btnCreateRoom').addEventListener('click', async () => {
       const name = $('hostNickname').value.trim() || '小红探险家';
       const preTarget = Number($('hostPreTargetScore').value) || 10;
       const preGo = $('hostPreGoRule').value;
       const preStack = app.hostPreStackingEnabled;
       const preHints = app.hostPreRouteHintsEnabled;
+      const hostLocalPlayers = [{ name, avatar: app.hostAvatar }].concat(
+        app.hostExtraPlayers.map((ep, idx) => ({
+          name: (ep.name || '').trim() || `本机同伴${idx + 2}`,
+          avatar: ep.avatar
+        }))
+      );
 
       const btn = $('btnCreateRoom');
       btn.disabled = true;
@@ -695,6 +885,7 @@
           const res = await ctrl.createRoom({
             playerName: name,
             avatar: app.hostAvatar,
+            localPlayers: hostLocalPlayers,
             targetScore: preTarget,
             goRule: preGo,
             stackingEnabled: preStack,
@@ -705,6 +896,7 @@
           const resp = await postJson('./api/room/create', {
             playerName: name,
             avatar: app.hostAvatar,
+            localPlayers: hostLocalPlayers,
             targetScore: preTarget,
             goRule: preGo,
             stackingEnabled: preStack,
@@ -733,10 +925,17 @@
         showNotice('请输入正确的 4 位数字房间号（例如 3826）');
         return;
       }
+      const joinLocalPlayers = [{ name, avatar: '🧭' }].concat(
+        app.joinExtraPlayers.map((ep, idx) => ({
+          name: (ep.name || '').trim() || `本机玩家${idx + 2}`,
+          avatar: ep.avatar
+        }))
+      );
       const btn = $('btnJoinRoom');
       btn.disabled = true;
 
       const saved = loadRoomSession();
+      // 若用户此次主动选择了多位同屏玩家新进房，仅在同房重连且未改动人数或需要恢复既有座位时携带 token
       const resumeToken =
         saved && saved.code === code && saved.transport === app.onlineTransport ? saved.token : undefined;
 
@@ -759,17 +958,37 @@
           const res = await ctrl.joinRoom({
             code,
             playerName: name,
+            localPlayers: joinLocalPlayers,
             token: resumeToken
           });
           enterOnlineWaitingUI('P2P', res.code, res.token, res.playerId, name, res.room);
+          if (res.room && !res.room.game && Array.isArray(res.room.myPlayerIds)) {
+            for (let k = res.room.myPlayerIds.length; k < joinLocalPlayers.length; k++) {
+              await sendOnlineAction({
+                action: 'ADD_LOCAL_SEAT',
+                name: joinLocalPlayers[k].name,
+                avatar: joinLocalPlayers[k].avatar
+              });
+            }
+          }
         } else {
           const resp = await postJson('./api/room/join', {
             code,
             playerName: name,
+            localPlayers: joinLocalPlayers,
             token: resumeToken
           });
           if (!resp.ok) throw new Error(resp.error || '加入房间失败');
           enterOnlineWaitingUI('LAN', resp.code, resp.token, resp.playerId, name, resp.room);
+          if (resp.room && !resp.room.game && Array.isArray(resp.room.myPlayerIds)) {
+            for (let k = resp.room.myPlayerIds.length; k < joinLocalPlayers.length; k++) {
+              await sendOnlineAction({
+                action: 'ADD_LOCAL_SEAT',
+                name: joinLocalPlayers[k].name,
+                avatar: joinLocalPlayers[k].avatar
+              });
+            }
+          }
         }
       } catch (err) {
         setP2PStatusBanner(err.message, true);
@@ -800,11 +1019,45 @@
     });
 
     $('btnLeaveRoom').addEventListener('click', () => leaveOnlineRoom(false));
+    if ($('btnOnlineAddLocal')) {
+      $('btnOnlineAddLocal').addEventListener('click', () => sendOnlineAction({ action: 'ADD_LOCAL_SEAT' }));
+    }
     $('btnOnlineAddAI').addEventListener('click', () => sendOnlineAction({ action: 'ADD_AI' }));
 
     $('onlineSeatsList').addEventListener('click', (e) => {
+      const avBtn = e.target.closest('button[data-online-cycle-av]');
+      if (avBtn) {
+        sendOnlineAction({ action: 'UPDATE_SEAT', seatId: avBtn.dataset.onlineCycleAv, cycleAvatar: true });
+        return;
+      }
       const btn = e.target.closest('button[data-remove-seat]');
       if (btn) sendOnlineAction({ action: 'REMOVE_SEAT', seatId: btn.dataset.removeSeat });
+    });
+
+    const commitOnlineSeatName = (inp) => {
+      if (!inp || !inp.dataset.onlineNameSeat) return;
+      if (app.online.nameSyncTimer) {
+        clearTimeout(app.online.nameSyncTimer);
+        app.online.nameSyncTimer = null;
+      }
+      sendOnlineAction({
+        action: 'UPDATE_SEAT',
+        seatId: inp.dataset.onlineNameSeat,
+        name: inp.value.trim()
+      });
+    };
+
+    $('onlineSeatsList').addEventListener('change', (e) => {
+      const inp = e.target.closest('input[data-online-name-seat]');
+      if (inp) commitOnlineSeatName(inp);
+    });
+
+    $('onlineSeatsList').addEventListener('keydown', (e) => {
+      const inp = e.target.closest('input[data-online-name-seat]');
+      if (inp && e.key === 'Enter') {
+        e.preventDefault();
+        inp.blur();
+      }
     });
 
     ['onlineTargetScore', 'onlineGoRule'].forEach((id) => {
@@ -898,6 +1151,8 @@
     }
     app.online.code = null;
     app.online.token = null;
+    app.online.myPlayerId = null;
+    app.online.myPlayerIds = [];
     app.online.roomSnap = null;
     app.game = null;
     setP2PStatusBanner('', false);
@@ -932,33 +1187,98 @@
     if (!snap) return;
 
     unlockOnlineAction();
+    const prevSeatSignature =
+      app.online.roomSnap && Array.isArray(app.online.roomSnap.seats)
+        ? app.online.roomSnap.seats.map((s) => `${s.id}:${s.avatar}:${s.online}`).join('|')
+        : '';
     app.online.roomSnap = snap;
     app.online.myPlayerId = snap.myPlayerId;
-    const isHost = snap.myPlayerId === snap.hostSeatId;
+    app.online.myPlayerIds = snap.myPlayerIds || (snap.myPlayerId ? [snap.myPlayerId] : []);
+    const isHost = Boolean(snap.isHost || isMyOnlinePlayer(snap.hostSeatId));
+    const myLocalSeatCount = snap.seats.filter((s) => s.controlledByMe).length;
 
     $('onlineSeatsHeading').textContent = `👥 已进房玩家 (${snap.seats.length} / 8)`;
-    $('onlineSeatsList').innerHTML = snap.seats
-      .map((s) => {
-        const isMe = s.id === snap.myPlayerId;
-        const isSeatHost = s.id === snap.hostSeatId;
-        return `
-        <div class="seat-row" style="border-left-color:${safeColor(s.color)}">
-          <span class="seat-avatar-btn">${safeAvatar(s.avatar)}</span>
-          <div style="flex:1;font-weight:800;font-size:13.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
-            ${escapeHtml(s.name)}
-            ${isMe ? '<span class="mini-badge" style="background:#ffe8cc;color:#b85d00;">我</span>' : ''}
-            ${isSeatHost ? '<span class="mini-badge">房主</span>' : ''}
-          </div>
-          <span class="mini-badge">${s.isAI ? '🤖 电脑AI' : s.online ? '🟢 在线' : '⚪ 离线'}</span>
-          ${
-            isHost && !isSeatHost && !snap.game
-              ? `<button type="button" class="seat-remove-btn" data-remove-seat="${escapeHtml(s.id)}">✕</button>`
-              : ''
+    const nextSeatSignature = snap.seats.map((s) => `${s.id}:${s.avatar}:${s.online}`).join('|');
+    const activeEl = document.activeElement;
+    const isFocusedOwnNameInput =
+      activeEl &&
+      activeEl.dataset &&
+      activeEl.dataset.onlineNameSeat &&
+      $('onlineSeatsList').contains(activeEl);
+
+    if (!(isFocusedOwnNameInput && prevSeatSignature === nextSeatSignature)) {
+      const draftEdit = isFocusedOwnNameInput
+        ? {
+            seatId: activeEl.dataset.onlineNameSeat,
+            val: activeEl.value,
+            selStart: activeEl.selectionStart,
+            selEnd: activeEl.selectionEnd
           }
-        </div>
-      `;
-      })
-      .join('');
+        : null;
+
+      let mySeq = 0;
+      $('onlineSeatsList').innerHTML = snap.seats
+        .map((s) => {
+          const isMine = Boolean(s.controlledByMe);
+          if (isMine) mySeq += 1;
+          const isSeatHost = s.id === snap.hostSeatId;
+          const canRemove =
+            !snap.game && ((isHost && !isSeatHost) || (isMine && !isSeatHost && myLocalSeatCount >= 2));
+
+          const deviceBadge = s.isAI
+            ? ''
+            : isMine
+            ? `<span class="mini-badge" style="background:#ffe8cc;color:#b85d00;">🖥️ 本机${
+                myLocalSeatCount >= 2 ? `(${mySeq}/${myLocalSeatCount})` : ''
+              }</span>`
+            : `<span class="mini-badge" style="background:#e8f1ff;color:#1d5bb8;">💻 设备${s.deviceNum || '?'}${
+                s.deviceSeatCount >= 2 ? `(${s.deviceSeatCount}人)` : ''
+              }</span>`;
+
+          const avatarHtml =
+            isMine && !snap.game
+              ? `<button type="button" class="seat-avatar-btn" data-online-cycle-av="${escapeHtml(s.id)}" title="点击切换头像">${safeAvatar(s.avatar)}</button>`
+              : `<span class="seat-avatar-btn">${safeAvatar(s.avatar)}</span>`;
+
+          const dispVal = draftEdit && draftEdit.seatId === s.id ? draftEdit.val : s.name;
+          const nameHtml =
+            isMine && !snap.game
+              ? `<input type="text" class="seat-name-input online-own-name-input" maxlength="12" data-online-name-seat="${escapeHtml(s.id)}" value="${escapeHtml(dispVal)}" title="点击修改昵称" />`
+              : `<span>${escapeHtml(s.name)}</span>`;
+
+          return `
+          <div class="seat-row" style="border-left-color:${safeColor(s.color)}">
+            ${avatarHtml}
+            <div style="flex:1;display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-weight:800;font-size:13.5px;min-width:0;">
+              ${nameHtml}
+              ${deviceBadge}
+              ${isSeatHost ? '<span class="mini-badge">房主</span>' : ''}
+            </div>
+            <span class="mini-badge">${s.isAI ? '🤖 电脑AI' : s.online ? '🟢 在线' : '⚪ 离线'}</span>
+            ${
+              canRemove
+                ? `<button type="button" class="seat-remove-btn" data-remove-seat="${escapeHtml(s.id)}" title="移除该座位">✕</button>`
+                : ''
+            }
+          </div>
+        `;
+        })
+        .join('');
+
+      if (draftEdit) {
+        const restored = Array.from($('onlineSeatsList').querySelectorAll('input[data-online-name-seat]')).find(
+          (el) => el.dataset.onlineNameSeat === draftEdit.seatId
+        );
+        if (restored) {
+          restored.focus();
+          try {
+            if (typeof draftEdit.selStart === 'number') {
+              restored.setSelectionRange(draftEdit.selStart, draftEdit.selEnd);
+            }
+          } catch (_) {}
+        }
+      }
+    }
 
     $('onlineTargetScore').value = String(snap.config.targetScore);
     $('onlineGoRule').value = snap.config.goRule;
@@ -966,6 +1286,9 @@
     setSegToggleValue('onlineHintsToggle', snap.config.routeHintsEnabled !== false, !isHost);
     $('onlineTargetScore').disabled = !isHost;
     $('onlineGoRule').disabled = !isHost;
+    if ($('btnOnlineAddLocal')) {
+      $('btnOnlineAddLocal').disabled = snap.seats.length >= 8;
+    }
     $('btnOnlineAddAI').classList.toggle('hidden', !isHost);
     $('btnOnlineAddAI').disabled = snap.seats.length >= 8;
     $('btnStartOnlineGame').classList.toggle('hidden', !isHost);
@@ -997,6 +1320,7 @@
       }
 
       if (prevTurnKey !== nextTurnKey) {
+        stopSecretPeek(false);
         app.plannedSteps = [];
         recomputeReachableForActive();
       }
@@ -1004,17 +1328,7 @@
       renderAllGameUI();
       handleIncomingGameEvents(app.game);
 
-      // 联机新开局：自动在本机屏幕弹出高清「我的秘密终点抽卡大卡」揭晓！
-      const mySeat = GameEngine.getPlayerById(app.game, app.online.myPlayerId);
-      if (
-        mySeat &&
-        mySeat.secretCityId &&
-        !app.seenInitialSecretByPlayer[mySeat.id] &&
-        app.game.status === 'PLAYING'
-      ) {
-        app.seenInitialSecretByPlayer[mySeat.id] = true;
-        openSecretDrawModal(mySeat, false);
-      }
+      maybePromptInitialSecretCardOnline();
     } else if (!$('gameScreen').classList.contains('hidden') && app.mode === 'ONLINE') {
       showLobbyScreen();
     }
@@ -1091,6 +1405,37 @@
   }
 
   // ==================== 🎴 秘密终点抽卡高清大卡揭晓弹窗 ====================
+  function maybePromptInitialSecretCardOnline() {
+    if (app.mode !== 'ONLINE' || !app.game || app.game.status !== 'PLAYING') return;
+    if (
+      !$('checkinModal').classList.contains('hidden') ||
+      !$('secretDrawModal').classList.contains('hidden')
+    ) {
+      return;
+    }
+    const myPlayers = getMyOnlinePlayers(app.game);
+    if (myPlayers.length === 1) {
+      const onlyMe = myPlayers[0];
+      if (onlyMe && onlyMe.secretCityId && !app.seenInitialSecretByPlayer[onlyMe.id]) {
+        app.seenInitialSecretByPlayer[onlyMe.id] = true;
+        openSecretDrawModal(onlyMe, false);
+      }
+    } else if (myPlayers.length >= 2) {
+      // 本机有 2~7 人共用屏幕：轮到本机某位玩家第 1 次行动时，自动弹出防偷看卡背供该玩家翻看自己的底牌！
+      const curr = GameEngine.getCurrentPlayer(app.game);
+      if (
+        curr &&
+        isMyOnlinePlayer(curr.id) &&
+        curr.secretCityId &&
+        app.game.turnPhase === 'ROLL' &&
+        !app.seenInitialSecretByPlayer[curr.id]
+      ) {
+        app.seenInitialSecretByPlayer[curr.id] = true;
+        openSecretDrawModal(curr, true);
+      }
+    }
+  }
+
   function maybePromptInitialSecretCardLocal() {
     if (app.mode !== 'LOCAL' || !app.game || app.game.status !== 'PLAYING') return;
     if (!$('passPhoneModal').classList.contains('hidden') || !$('checkinModal').classList.contains('hidden')) {
@@ -1104,6 +1449,37 @@
     const humanCount = app.game.players.filter((p) => !p.isAI).length;
     // 若只有 1 位真人（其余全是电脑 AI），直接正面翻开大卡；若多位真人同机，先展示卡背防旁人误看，点一下翻开大卡！
     openSecretDrawModal(curr, humanCount >= 2);
+  }
+
+  function openMultiLocalSecretChooserModal(players) {
+    if (!Array.isArray(players) || players.length === 0 || !app.game) return;
+    $('secretDrawBody').innerHTML = `
+      <div class="postcard-ribbon">🖥️ 本机同屏玩家私密查牌</div>
+      <h3 style="font-size:18px;color:#3f2a12;margin-bottom:6px;">请选择你是本机哪位玩家？</h3>
+      <p style="font-size:12.5px;color:#7b6952;margin-bottom:12px;">点击你的名字进入防偷看遮罩，再翻开查看你自己的秘密终点城市卡：</p>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
+        ${players
+          .map(
+            (mp) => `
+            <button type="button" class="btn-primary" style="background:${safeColor(mp.color)};padding:10px 14px;font-size:14px;" data-choose-secret-seat="${escapeHtml(mp.id)}">
+              ${safeAvatar(mp.avatar)} 翻看【${escapeHtml(mp.name)}】的秘密终点卡
+            </button>
+          `
+          )
+          .join('')}
+      </div>
+      <button type="button" id="btnCancelSecretChooser" class="btn-small" style="width:100%;padding:8px;">关闭</button>
+    `;
+    $('secretDrawModal').classList.remove('hidden');
+    $('secretDrawBody').querySelectorAll('button[data-choose-secret-seat]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const target = GameEngine.getPlayerById(app.game, b.dataset.chooseSecretSeat);
+        if (target) openSecretDrawModal(target, true);
+      });
+    });
+    if ($('btnCancelSecretChooser')) {
+      $('btnCancelSecretChooser').addEventListener('click', () => $('secretDrawModal').classList.add('hidden'));
+    }
   }
 
   function openSecretDrawModal(player, startFaceDown) {
@@ -1166,7 +1542,7 @@
       </div>
       <button type="button" id="btnCloseSecretDraw" class="btn-primary btn-lg">
         ${
-          app.mode === 'ONLINE'
+          app.mode === 'ONLINE' && !isOnlineMultiLocal(g)
             ? `🗺️ 我看清了 · 在地图上标出【${city.name}】`
             : '🔒 我记住了 · 合上底牌继续游戏'
         }
@@ -1176,7 +1552,7 @@
 
     $('btnCloseSecretDraw').addEventListener('click', () => {
       $('secretDrawModal').classList.add('hidden');
-      if (app.mode === 'ONLINE') {
+      if (app.mode === 'ONLINE' && !isOnlineMultiLocal(g)) {
         panToCity(city.id, isCompactMobileScreen() ? 1.55 : 1.25);
       } else {
         stopSecretPeek(true);
@@ -1340,7 +1716,7 @@
     if (!app.game || app.game.status !== 'PLAYING') return false;
     const curr = GameEngine.getCurrentPlayer(app.game);
     if (!curr || curr.isAI) return false;
-    if (app.mode === 'ONLINE') return curr.id === app.online.myPlayerId;
+    if (app.mode === 'ONLINE') return isMyOnlinePlayer(curr.id);
     return true;
   }
 
@@ -1535,6 +1911,7 @@
         const city = GameData.CITY_MAP[p.cityId];
         const seatMeta = onlineSeats ? onlineSeats.find((s) => s.id === p.id) : null;
         const isOffline = seatMeta && !seatMeta.isAI && !seatMeta.online;
+        const isMineOnline = app.mode === 'ONLINE' && isMyOnlinePlayer(p.id);
 
         const tkHtml = ['red', 'yellow', 'blue', 'green', 'purple', 'wild']
           .filter((k) => (p.tickets[k] || 0) > 0)
@@ -1550,6 +1927,7 @@
             <div class="p-ident">
               <span>${safeAvatar(p.avatar)}</span>
               <span style="overflow:hidden;text-overflow:ellipsis;">${escapeHtml(p.name)}</span>
+              ${isMineOnline ? '<span class="mini-badge" style="background:#ffe8cc;color:#b85d00;">本机</span>' : ''}
               ${isTurn ? '<span class="p-turn-dot">行动中</span>' : ''}
               ${isOffline ? '<span class="mini-badge">⚪离线</span>' : ''}
             </div>
@@ -1569,9 +1947,14 @@
     $('playersScoreboard').innerHTML = buildScoreboardHtml(g, curr);
   }
 
+  function getOnlineActiveOrNextViewer(g, curr) {
+    if (curr && isMyOnlinePlayer(curr.id)) return curr;
+    return getNextMyOnlinePlayer(g) || GameEngine.getPlayerById(g, app.online.myPlayerId);
+  }
+
   function getSecretViewerPlayer(g, curr) {
     if (app.mode === 'ONLINE') {
-      return GameEngine.getPlayerById(g, app.online.myPlayerId);
+      return getOnlineActiveOrNextViewer(g, curr);
     }
     return curr;
   }
@@ -1649,6 +2032,57 @@
 
     if (!viewer) {
       container.innerHTML = `<div class="secret-masked-box"><p>观战视角</p></div>`;
+      return;
+    }
+
+    // 联机且本机有 2~7 位同屏玩家（如电脑B 3人同玩）：启用同屏防偷看保护！
+    if (app.mode === 'ONLINE' && isOnlineMultiLocal(g) && g.status !== 'FINISHED') {
+      const mine = getMyOnlinePlayers(g);
+      if (curr && isMyOnlinePlayer(curr.id)) {
+        $('secretOwnerTag').textContent = `${curr.name} 专属（本机同屏）`;
+        if (!app.peekingSecret) {
+          container.innerHTML = `
+            <div class="secret-masked-box">
+              <p>🖥️ 本机 ${mine.length} 人同屏防偷看已隐藏，请【${escapeHtml(curr.name)}】确认旁人未看后翻看：</p>
+              <div style="display:flex;gap:6px;flex-direction:column;">
+                <button type="button" id="btnOpenSecretModalOnlineMulti" class="btn-peek-secret">🎴 点击翻开【${escapeHtml(curr.name)}】终点大卡</button>
+                <button type="button" id="btnHoldPeek" class="btn-small" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.3);">👁️ 或按住快速偷看一眼</button>
+              </div>
+            </div>
+          `;
+          $('btnOpenSecretModalOnlineMulti').addEventListener('click', () => {
+            openSecretDrawModal(curr, true);
+          });
+          bindHoldToPeekEvents($('btnHoldPeek'));
+          return;
+        }
+        container.innerHTML =
+          buildRevealedSecretHtml(curr, g, false) ||
+          `<div class="secret-masked-box"><p>保密中</p></div>`;
+        return;
+      }
+
+      // 正在等待远端其他电脑/AI行动时，提供本机每位玩家的独立防偷看翻牌按钮
+      $('secretOwnerTag').textContent = `本机 ${mine.length} 人防偷看`;
+      container.innerHTML = `
+        <div class="secret-masked-box">
+          <p>🖥️ 本机 ${mine.length} 人同屏：点各自名字可私密翻看自己的终点底牌：</p>
+          <div style="display:flex;gap:5px;flex-direction:column;">
+            ${mine
+              .map(
+                (mp) =>
+                  `<button type="button" class="btn-peek-secret" data-peek-my-seat="${escapeHtml(mp.id)}" style="padding:6px 10px;font-size:12px;">🎴 翻看【${escapeHtml(mp.name)}】终点卡</button>`
+              )
+              .join('')}
+          </div>
+        </div>
+      `;
+      container.querySelectorAll('button[data-peek-my-seat]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetP = GameEngine.getPlayerById(g, btn.dataset.peekMySeat);
+          if (targetP) openSecretDrawModal(targetP, true);
+        });
+      });
       return;
     }
 
@@ -1750,7 +2184,7 @@
   }
 
   function buildCollectedHtml(g, curr) {
-    const viewer = app.mode === 'ONLINE' ? GameEngine.getPlayerById(g, app.online.myPlayerId) || curr : curr;
+    const viewer = app.mode === 'ONLINE' ? getOnlineActiveOrNextViewer(g, curr) || curr : curr;
     if (!viewer || viewer.collectedCards.length === 0) {
       return `<p class="hint-text" style="margin-top:4px;">暂未打卡公共目标城市，快沿着五色铁路出发吧！</p>`;
     }
@@ -1769,7 +2203,7 @@
   }
 
   function renderCollectedAlbum(g, curr) {
-    const viewer = app.mode === 'ONLINE' ? GameEngine.getPlayerById(g, app.online.myPlayerId) || curr : curr;
+    const viewer = app.mode === 'ONLINE' ? getOnlineActiveOrNextViewer(g, curr) || curr : curr;
     if (!viewer) return;
     $('collectedTitle').textContent = `📸 ${viewer.name} 的打卡相册 (${viewer.collectedCards.length})`;
     $('collectedCardsList').innerHTML = buildCollectedHtml(g, curr);
@@ -1837,9 +2271,11 @@
 
     const publicSet = new Set(g.publicCards);
     const viewer = getSecretViewerPlayer(g, curr);
+    const multiLocalOnline = isOnlineMultiLocal(g);
     const showSecretCityId =
       viewer &&
-      ((app.mode === 'ONLINE' && viewer.secretCityId) ||
+      ((app.mode === 'ONLINE' && !multiLocalOnline && viewer.secretCityId) ||
+        (app.mode === 'ONLINE' && multiLocalOnline && app.peekingSecret && curr && isMyOnlinePlayer(curr.id)) ||
         (app.mode === 'LOCAL' && app.peekingSecret && !viewer.isAI) ||
         g.status === 'FINISHED')
         ? viewer.secretCityId
@@ -1985,12 +2421,15 @@
       banner.textContent = `🤖 电脑旅伴【${curr.name}】正在规划路线…`;
       return;
     }
-    if (app.mode === 'ONLINE' && curr.id !== app.online.myPlayerId) {
-      banner.textContent = `⏳ 轮到【${curr.name}】行动中，请观察TA的路线`;
+    if (app.mode === 'ONLINE' && !isMyOnlinePlayer(curr.id)) {
+      banner.textContent = `⏳ 轮到其他设备上的【${curr.name}】行动中，请观察TA的路线`;
       return;
     }
     if (g.turnPhase === 'ROLL') {
-      banner.textContent = `🎲 轮到【${curr.name}】：请点下方「投掷骰子抽车票」！`;
+      banner.textContent =
+        app.mode === 'ONLINE' && isOnlineMultiLocal(g)
+          ? `🎮 请本机【${curr.name}】操作：点击下方「掷骰抽 2 张车票」！`
+          : `🎲 轮到【${curr.name}】：请点下方「投掷骰子抽车票」！`;
     } else if (g.turnPhase === 'PICK_GO') {
       banner.textContent = `🌈 抽到 GO! 万能骰，请挑选 ${g.pendingGoPicks} 张需要的车票卡！`;
     } else if (g.turnPhase === 'MOVE') {
@@ -2029,16 +2468,33 @@
 
     const secretInline = $('dockSecretInline');
     const viewer = getSecretViewerPlayer(g, curr);
-    if (app.mode === 'ONLINE' && viewer && viewer.secretCityId) {
+    const multiLocalOnline = isOnlineMultiLocal(g);
+    if (app.mode === 'ONLINE' && !multiLocalOnline && viewer && viewer.secretCityId) {
       const sc = GameData.CITY_MAP[viewer.secretCityId];
       secretInline.innerHTML = `<button type="button" id="btnMobileLocateSecret" class="btn-inline-secret-own">🎴终点:${sc.name}(+${sc.points})</button>`;
       $('btnMobileLocateSecret').addEventListener('click', () => openSecretDrawModal(viewer, false));
-    } else if (app.mode === 'LOCAL' && curr && !curr.isAI && g.status === 'PLAYING') {
+    } else if (
+      ((app.mode === 'LOCAL' && curr && !curr.isAI) ||
+        (app.mode === 'ONLINE' && multiLocalOnline)) &&
+      g.status === 'PLAYING'
+    ) {
       if (!$('btnMobileOpenSecretModal')) {
         secretInline.innerHTML = `<button type="button" id="btnMobileOpenSecretModal" class="btn-inline-peek">🎴 翻看终点卡</button>`;
         $('btnMobileOpenSecretModal').addEventListener('click', () => {
           if (!app.game) return;
           const nowCurr = GameEngine.getCurrentPlayer(app.game);
+          if (app.mode === 'ONLINE') {
+            if (isOnlineMultiLocal(app.game) && (!nowCurr || !isMyOnlinePlayer(nowCurr.id))) {
+              openMultiLocalSecretChooserModal(getMyOnlinePlayers(app.game));
+              return;
+            }
+            const targetP =
+              nowCurr && isMyOnlinePlayer(nowCurr.id)
+                ? nowCurr
+                : getNextMyOnlinePlayer(app.game);
+            if (targetP) openSecretDrawModal(targetP, isOnlineMultiLocal(app.game));
+            return;
+          }
           if (!nowCurr || nowCurr.isAI) return;
           const humanCount = app.game.players.filter((p) => !p.isAI).length;
           openSecretDrawModal(nowCurr, humanCount >= 2);
@@ -2075,7 +2531,7 @@
       spentCounts[s.ticketUsed] = (spentCounts[s.ticketUsed] || 0) + 1;
     });
 
-    const mySeat = app.mode === 'ONLINE' ? GameEngine.getPlayerById(g, app.online.myPlayerId) : null;
+    const mySeat = app.mode === 'ONLINE' ? getOnlineActiveOrNextViewer(g, curr) : null;
     const ticketOwner = mySeat || curr;
     const showGainHighlight =
       app.justGainedTickets &&
@@ -2459,10 +2915,7 @@
       })
       .join('');
 
-    const isOnlineGuest =
-      app.mode === 'ONLINE' &&
-      app.online.roomSnap &&
-      app.online.myPlayerId !== app.online.roomSnap.hostSeatId;
+    const isOnlineGuest = app.mode === 'ONLINE' && !isOnlineHost();
 
     const isDeckExhaustedWin =
       g.winReason === 'DECK_EXHAUSTED' || (g.lastEvent && g.lastEvent.winReason === 'DECK_EXHAUSTED');
@@ -2749,10 +3202,9 @@
 
     $('btnLocateMe').addEventListener('click', () => {
       if (!app.game) return;
+      const curr = GameEngine.getCurrentPlayer(app.game);
       const viewer =
-        app.mode === 'ONLINE'
-          ? GameEngine.getPlayerById(app.game, app.online.myPlayerId) || GameEngine.getCurrentPlayer(app.game)
-          : GameEngine.getCurrentPlayer(app.game);
+        app.mode === 'ONLINE' ? getOnlineActiveOrNextViewer(app.game, curr) || curr : curr;
       if (viewer) panToCity(viewer.cityId, isCompactMobileScreen() ? 1.85 : 1.4);
     });
 
@@ -2864,7 +3316,7 @@
       $('mobileDrawerTitle').textContent = '🎯 当前 3 张公共目标卡（点卡片查看城市位置）';
       $('mobileDrawerBody').innerHTML = buildPublicCardsHtml(g);
     } else if (tab === 'album') {
-      const viewer = app.mode === 'ONLINE' ? GameEngine.getPlayerById(g, app.online.myPlayerId) || curr : curr;
+      const viewer = app.mode === 'ONLINE' ? getOnlineActiveOrNextViewer(g, curr) || curr : curr;
       $('mobileDrawerTitle').textContent = `📸 ${viewer ? viewer.name : ''} 已打卡城市相册`;
       $('mobileDrawerBody').innerHTML = buildCollectedHtml(g, curr);
     } else if (tab === 'logs') {
@@ -2878,6 +3330,7 @@
     $('checkinModal').classList.add('hidden');
     maybePromptPassPhone();
     maybePromptInitialSecretCardLocal();
+    maybePromptInitialSecretCardOnline();
     scheduleLocalAIIfNeeded();
   }
 
@@ -2957,7 +3410,7 @@
 
     $('btnBackMenu').addEventListener('click', () => {
       if (app.mode === 'ONLINE') {
-        if (app.online.roomSnap && app.online.myPlayerId === app.online.roomSnap.hostSeatId) {
+        if (isOnlineHost()) {
           sendOnlineAction({ action: 'BACK_TO_LOBBY' });
         } else {
           leaveOnlineRoom(false);
@@ -2979,7 +3432,7 @@
     $('btnVictoryLobby').addEventListener('click', () => {
       $('victoryModal').classList.add('hidden');
       if (app.mode === 'ONLINE') {
-        if (app.online.roomSnap && app.online.myPlayerId === app.online.roomSnap.hostSeatId) {
+        if (isOnlineHost()) {
           sendOnlineAction({ action: 'BACK_TO_LOBBY' });
         } else {
           leaveOnlineRoom(false);
