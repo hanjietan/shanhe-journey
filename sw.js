@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shanhe-journey-v12';
+const CACHE_NAME = 'shanhe-journey-v13';
 const ASSETS = [
   './',
   './index.html',
@@ -6,6 +6,8 @@ const ASSETS = [
   './icon.svg',
   './css/style.css',
   './js/china-map.js',
+  './js/world-map.js',
+  './js/world-data.js',
   './js/data.js',
   './js/audio.js',
   './js/engine.js',

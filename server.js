@@ -18,6 +18,12 @@ const HAS_PUBLIC_SUBDIR = fs.existsSync(path.join(__dirname, 'public', 'index.ht
 const PUBLIC_DIR = HAS_PUBLIC_SUBDIR ? path.resolve(__dirname, 'public') : path.resolve(__dirname);
 
 require(path.join(PUBLIC_DIR, 'js', 'china-map.js'));
+if (fs.existsSync(path.join(PUBLIC_DIR, 'js', 'world-map.js'))) {
+  require(path.join(PUBLIC_DIR, 'js', 'world-map.js'));
+}
+if (fs.existsSync(path.join(PUBLIC_DIR, 'js', 'world-data.js'))) {
+  require(path.join(PUBLIC_DIR, 'js', 'world-data.js'));
+}
 require(path.join(PUBLIC_DIR, 'js', 'data.js'));
 require(path.join(PUBLIC_DIR, 'js', 'engine.js'));
 require(path.join(PUBLIC_DIR, 'js', 'ai.js'));
@@ -335,6 +341,7 @@ const server = http.createServer(async (req, res) => {
         hostToken: token,
         kickedTokens: new Set(),
         config: {
+          mapId: body.mapId === 'china' ? 'china' : 'world',
           targetScore: GameEngine.clampTargetScore(body.targetScore),
           stackingEnabled: body.stackingEnabled !== false,
           routeHintsEnabled: body.routeHintsEnabled !== false,
@@ -630,6 +637,7 @@ const server = http.createServer(async (req, res) => {
       if (action === 'UPDATE_CONFIG') {
         if (!isHost) return sendJson(res, 403, { ok: false, error: '仅房主可修改房间规则' });
         if (room.game) return sendJson(res, 400, { ok: false, error: '对局进行中不可改规则' });
+        if (body.mapId === 'world' || body.mapId === 'china') room.config.mapId = body.mapId;
         if (body.targetScore) room.config.targetScore = GameEngine.clampTargetScore(body.targetScore);
         if (typeof body.stackingEnabled === 'boolean') room.config.stackingEnabled = body.stackingEnabled;
         if (typeof body.routeHintsEnabled === 'boolean') room.config.routeHintsEnabled = body.routeHintsEnabled;

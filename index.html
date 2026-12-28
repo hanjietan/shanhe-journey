@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icon.svg" />
-  <title>山河之旅 · 2~8人手机与电脑多人策略桌游</title>
+  <title>山河之旅 · 中国与世界 2~8人手机电脑多人策略桌游</title>
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
@@ -21,7 +21,7 @@
       <span class="brand-logo">🏔️</span>
       <div>
         <h1 class="brand-title">山河之旅</h1>
-        <span class="brand-sub">足不出户游遍中国 · 支持 2~8 人手机/电脑同玩</span>
+        <span class="brand-sub">游遍中国与世界六大洲 · 支持 2~8 人手机/电脑同玩</span>
       </div>
     </div>
 
@@ -102,6 +102,21 @@
 
           <div class="settings-box">
             <h3>⚙️ 核心玩法规则设置</h3>
+
+            <!-- 醒目大开关 0：版图范围（环球世界大版图 vs 经典中国版） -->
+            <div class="rule-switch-block">
+              <div class="rule-switch-title">🗺️ 游戏版图范围（支持世界地图与国外名城！）</div>
+              <div class="seg-toggle" id="localMapToggle">
+                <button type="button" class="seg-btn active" data-val="world">
+                  <strong>🌍 环球世界大版图</strong>
+                  <small>中国+六大洲96城 · 5张目标卡</small>
+                </button>
+                <button type="button" class="seg-btn" data-val="china">
+                  <strong>🇨🇳 经典中国山河版</strong>
+                  <small>国内50城详图 · 3张目标卡</small>
+                </button>
+              </div>
+            </div>
 
             <!-- 醒目大开关 1：同城带人开关 -->
             <div class="rule-switch-block">
@@ -210,6 +225,20 @@
             <!-- 房主建房醒目核心规则设置区 -->
             <div class="host-preconfig-panel">
               <div class="preconfig-header">⚙️ 房间核心规则（建房前直接选定，进房后也可改）</div>
+
+              <div class="rule-switch-block">
+                <div class="rule-switch-title">🗺️ 选择游戏版图范围</div>
+                <div class="seg-toggle" id="hostPreMapToggle">
+                  <button type="button" class="seg-btn active" data-val="world">
+                    <strong>🌍 环球世界大版图</strong>
+                    <small>中国+六大洲96城 · 适合18/30分</small>
+                  </button>
+                  <button type="button" class="seg-btn" data-val="china">
+                    <strong>🇨🇳 经典中国山河版</strong>
+                    <small>国内50城详图 · 适合10/18分</small>
+                  </button>
+                </div>
+              </div>
 
               <div class="rule-switch-block">
                 <div class="rule-switch-title">1️⃣ 同城棋子能否“带人（搭便车）”？</div>
@@ -333,6 +362,20 @@
               <h3>⚙️ 本房间规则（房主可随时调整）</h3>
 
               <div class="rule-switch-block">
+                <div class="rule-switch-title">🗺️ 本局版图范围</div>
+                <div class="seg-toggle" id="onlineMapToggle">
+                  <button type="button" class="seg-btn active" data-val="world">
+                    <strong>🌍 环球世界大版图</strong>
+                    <small>中国+全球六大洲 · 5张目标</small>
+                  </button>
+                  <button type="button" class="seg-btn" data-val="china">
+                    <strong>🇨🇳 经典中国山河版</strong>
+                    <small>国内50城详图 · 3张目标</small>
+                  </button>
+                </div>
+              </div>
+
+              <div class="rule-switch-block">
                 <div class="rule-switch-title">🤝 同城棋子“带人（搭便车）”规则</div>
                 <div class="seg-toggle" id="onlineStackingToggle">
                   <button type="button" class="seg-btn active" data-val="true">
@@ -428,6 +471,7 @@
             <g id="citiesLayer"></g>
             <g id="targetPinsLayer"></g>
             <g id="meeplesLayer"></g>
+            <g id="portalsLayer"></g>
           </g>
         </svg>
 
@@ -438,7 +482,7 @@
           <span class="legend-item"><i class="dot dot-blue"></i>蓝</span>
           <span class="legend-item"><i class="dot dot-green"></i>绿</span>
           <span class="legend-item"><i class="dot dot-purple"></i>紫</span>
-          <span class="legend-item desktop-only">⚓ 虚线为跨海轮渡</span>
+          <span id="legendRouteTypes" class="legend-item desktop-only">⚓虚线轮渡 · ✈️×2越洋快线(耗2票)</span>
         </div>
 
         <div class="map-controls">
@@ -492,7 +536,7 @@
       <!-- 手机端专属底部抽屉导航栏 -->
       <nav class="mobile-bottom-nav mobile-only-flex">
         <button type="button" data-drawer="players">👥 玩家榜</button>
-        <button type="button" data-drawer="targets">🎯 目标卡(3)</button>
+        <button type="button" id="btnMobileDrawerTargets" data-drawer="targets">🎯 目标卡(5)</button>
         <button type="button" data-drawer="album">📸 相册</button>
         <button type="button" data-drawer="logs">📜 播报</button>
       </nav>
@@ -502,7 +546,7 @@
     <aside class="sidebar-right desktop-sidebar">
       <div class="panel-card public-targets-panel">
         <div class="card-title-row">
-          <h3>🎯 公共目标城市（3张）</h3>
+          <h3 id="publicTargetsHeading">🎯 公共目标城市（5张）</h3>
           <span class="mini-badge">停留即打卡得分</span>
         </div>
         <p class="sub-tip">点击卡牌可在地图上闪烁定位该城市位置</p>
@@ -574,18 +618,16 @@
       </div>
       <div class="rules-content">
         <div class="rule-block">
-          <h4>1️⃣ 游戏准备与秘密抽卡（支持 2 ~ 8 人）</h4>
-          <p>• 所有旅行棋子统一从首都 <strong>北京 ★</strong> 出发；桌面翻开 <strong>3 张公共目标城市卡</strong>。</p>
-          <p>• 每位玩家开局秘密抽取 <strong>1 张秘密终点城市卡</strong>（会有高清大卡弹窗揭晓，且随时可点击「🎴 翻看终点卡」查看）。</p>
-          <p>• <strong>双重胜利条件</strong>：回合结束<strong>停留在自己的秘密终点城市</strong>，且<strong>已打卡公共卡总分 + 秘密终点卡分值 ≥ 目标分数（可选 10分 / 18分 / 30分）</strong>，立即亮出底牌夺冠！</p>
+          <h4>1️⃣ 双版图选择与永不枯竭的目标牌堆（支持 2 ~ 8 人）</h4>
+          <p>• <strong>🌍 环球世界大版图</strong>：全员从首都 <strong>北京 ★</strong> 出发，横跨中国与亚、欧、非、北美、南美、大洋洲近百座世界名城（1~6分）！桌面同时翻开 <strong>5 张公共目标卡</strong>；<strong>🇨🇳 经典中国版</strong> 则聚焦国内 50 城，同时翻开 <strong>3 张公共目标卡</strong>。</p>
+          <p>• <strong>🔄 循环补牌机制</strong>：在高分大满贯（如 30 分）对局中，若目标牌堆抽完一轮，系统会自动将场上未占用的非秘密城市重新洗牌补入目标牌堆，<strong>公共目标永远不会断档</strong>！</p>
+          <p>• <strong>双重胜利条件</strong>：回合结束<strong>停留在自己的秘密终点城市</strong>，且<strong>已打卡公共卡总分 + 秘密终点卡分值 ≥ 目标分数（10分 / 18分 / 30分）</strong>，立即亮出底牌夺冠！</p>
         </div>
         <div class="rule-block">
-          <h4>2️⃣ 掷骰抽车票与两种走步模式</h4>
-          <p>• <strong>第一步：掷骰抽 2 张车票卡</strong> — 投掷 2 颗六面骰抽取对应颜色车票卡（画面中央会高清展示你抽到的两张车票，手牌区也会亮起 <code>+1</code> 绿标）。车票可留在手中积攒！</p>
-          <p>• <strong>第二步：规划路线移动</strong> — 房主可在建房时选择两种模式：<br/>
-            &nbsp;&nbsp;✨ <strong>提示能走到哪</strong>：地图自动发光标出所有可达城市，点击远端城市自动规划多步连线；<br/>
-            &nbsp;&nbsp;🧠 <strong>自己算步数</strong>：完全关闭可达发光提示，需玩家自己对照手牌颜色与地图铁路线，<strong>一站一站点击相邻城市</strong>走步！</p>
-          <p>• <strong>第三步：打卡得分与抽新公共卡</strong> — 停留在公共目标城市即可拿走该卡得分，并自动从牌堆翻开 1 张新公共目标卡（带 <code>🆕 新抽出</code> 醒目标记）。</p>
+          <h4>2️⃣ 陆铁、跨海轮渡与 ✈️×2 洲际越洋航线</h4>
+          <p>• <strong>普通铁路 / 近海轮渡（耗 1 票）</strong>：消耗 1 张对应颜色车票（或 1 张 <code>GO!</code> 万能票）通过 1 段路线。</p>
+          <p>• <strong>✈️×2 洲际越洋快线（耗 2 票）</strong>：跨越太平洋、大西洋或印度洋的远洋长航线标有 <code>✈️×2</code>，通过该段需消耗 <strong>2 张该颜色车票</strong>（可用 <code>GO!</code> 万能票混合抵扣）；大西洋左右边缘航道（如伦敦 ⇄ 纽约）可直接点击边缘航道牌跨洋穿梭！</p>
+          <p>• <strong>两种走步模式</strong>：支持 <strong>✨ 提示能走到哪</strong>（自动高亮可达城市并连线）与 <strong>🧠 自己算步数</strong>（无发光剧透·看票逐站点击走）。</p>
         </div>
         <div class="rule-block">
           <h4>3️⃣ 同城“带人（搭便车）”开关</h4>
@@ -600,9 +642,10 @@
   <div id="atlasModal" class="modal-backdrop hidden">
     <div class="modal-box atlas-modal">
       <div class="modal-header">
-        <h2>🗺️ 中国 50 城地理风物图鉴</h2>
+        <h2 id="atlasModalTitle">🗺️ 环球与山河城市地理风物图鉴</h2>
         <button id="btnCloseAtlas" class="btn-close">✕</button>
       </div>
+      <div id="atlasMapSwitchBar" class="atlas-filter-bar" style="margin-bottom:8px;"></div>
       <div id="atlasFilterBar" class="atlas-filter-bar"></div>
       <div id="atlasGrid" class="atlas-grid"></div>
     </div>
@@ -650,6 +693,8 @@
 
   <!-- 核心脚本按序加载 -->
   <script src="js/china-map.js"></script>
+  <script src="js/world-map.js"></script>
+  <script src="js/world-data.js"></script>
   <script src="js/data.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/engine.js"></script>
