@@ -12,16 +12,16 @@
   const ROOM_CODE_RE = /^\d{4}$/;
   const SESSION_KEY = 'shanhe_room_session_v2';
 
-  // 不带人模式下同城多枚棋子的并排扇形散开偏移量（最多 8 人固定方位且避开下方城市名牌）
+  // 不带人模式下同城多枚棋子的并排扇形散开偏移量（最多 8 人固定方位且避开下方城市名牌与邻城）
   const SIDE_BY_SIDE_OFFSETS = [
     [16, -10],
     [-16, -10],
     [18, 11],
     [-18, 11],
     [0, -21],
-    [29, 0],
-    [-29, 0],
-    [0, 35]
+    [22, -22],
+    [-22, -22],
+    [0, 32]
   ];
 
   function isCompactMobileScreen() {
@@ -46,11 +46,15 @@
     showTargetPins: true,
     passScreenEnabled: isMobileInit,
     // 同机多人规则开关状态
+    localMapId: 'world', // 'world' | 'china'
     localStackingEnabled: true,
     localRouteHintsEnabled: true,
     // 房主建房前预选的核心规则开关状态
+    hostPreMapId: 'world', // 'world' | 'china'
     hostPreStackingEnabled: true,
     hostPreRouteHintsEnabled: true,
+    currentRenderedMapId: null,
+    atlasMapId: 'world',
     localSeats: isMobileInit
       ? [
           { id: 'p_1', name: '玩家1 · 小红', color: '#E63946', accent: '#FFD6D9', avatar: '🎒', isAI: false },
@@ -141,8 +145,57 @@
     return VALID_LOG_TYPES.has(t) ? t : 'system';
   }
 
-  function hasCity(cid) {
-    return typeof cid === 'string' && Object.prototype.hasOwnProperty.call(GameData.CITY_MAP, cid);
+  function getActiveMapPack(g) {
+    const mid =
+      (g && g.config && g.config.mapId) ||
+      (app.game && app.game.config && app.game.config.mapId) ||
+      app.currentRenderedMapId ||
+      'world';
+    return GameData.getMapPack(mid);
+  }
+
+  function hasCity(cid, g) {
+    const pack = getActiveMapPack(g);
+    return typeof cid === 'string' && Object.prototype.hasOwnProperty.call(pack.CITY_MAP, cid);
+  }
+
+  function getCity(cid, g) {
+    const pack = getActiveMapPack(g);
+    return typeof cid === 'string' && Object.prototype.hasOwnProperty.call(pack.CITY_MAP, cid)
+      ? pack.CITY_MAP[cid]
+      : null;
+  }
+
+  function ensureBaseMapRendered(mapId) {
+    const pack = GameData.getMapPack(mapId);
+    const resolvedId = pack.id || 'china';
+    if ($('legendRouteTypes')) {
+      $('legendRouteTypes').textContent =
+        resolvedId === 'world' ? '⚓虚线轮渡 · ✈️×2越洋快线(耗2票)' : '⚓虚线为海上轮渡';
+    }
+    if (app.currentRenderedMapId === resolvedId) return pack;
+    app.currentRenderedMapId = resolvedId;
+    app.focusedCityId = null;
+    const vw = pack.viewWidth || 1280;
+    const vh = pack.viewHeight || 900;
+    $('boardSvg').setAttribute('viewBox', `0 0 ${vw} ${vh}`);
+    $('baseMapLayer').innerHTML =
+      resolvedId === 'world' && window.WorldMap
+        ? window.WorldMap.buildBaseMapSVG()
+        : ChinaMap.buildBaseMapSVG();
+    $('previewRouteLayer').innerHTML = '';
+    $('citiesLayer').innerHTML = '';
+    $('targetPinsLayer').innerHTML = '';
+    $('meeplesLayer').innerHTML = '';
+    if ($('portalsLayer')) $('portalsLayer').innerHTML = '';
+    renderStaticRoutes(pack);
+    return pack;
+  }
+
+  function getStepTicketsList(step) {
+    if (!step) return [];
+    if (Array.isArray(step.ticketsList) && step.ticketsList.length > 0) return step.ticketsList;
+    return step.ticketUsed ? [step.ticketUsed] : [];
   }
 
   function hasTicketType(key) {
@@ -188,6 +241,7 @@
       });
     }
     if (snap.config && typeof snap.config === 'object') {
+      snap.config.mapId = snap.config.mapId === 'china' ? 'china' : GameData.normalizeMapId(snap.config.mapId);
       snap.config.targetScore = GameEngine.clampTargetScore(snap.config.targetScore);
       snap.config.goRule = snap.config.goRule === 'pick' ? 'pick' : 'wild';
       snap.config.stackingEnabled = snap.config.stackingEnabled !== false;
@@ -195,14 +249,24 @@
     }
     const g = snap.game;
     if (g && typeof g === 'object') {
+      g.status = g.status === 'FINISHED' ? 'FINISHED' : 'PLAYING';
+      g.turnPhase = ['ROLL', 'PICK_GO', 'MOVE'].includes(g.turnPhase) ? g.turnPhase : 'ROLL';
       g.round = Math.max(1, Math.floor(Number(g.round) || 1));
       g.currentPlayerIndex = Math.max(0, Math.floor(Number(g.currentPlayerIndex) || 0));
       g.pendingGoPicks = Math.max(0, Math.floor(Number(g.pendingGoPicks) || 0));
-      if (g.config && typeof g.config === 'object') {
-        g.config.targetScore = GameEngine.clampTargetScore(g.config.targetScore);
-        g.config.stackingEnabled = g.config.stackingEnabled !== false;
-        g.config.routeHintsEnabled = g.config.routeHintsEnabled !== false;
-      }
+      if (!g.config || typeof g.config !== 'object') g.config = {};
+      const fallbackMapId = (snap.config && snap.config.mapId) || 'china';
+      const rawMapId = g.config.mapId || fallbackMapId;
+      g.config.mapId = rawMapId === 'china' ? 'china' : GameData.normalizeMapId(rawMapId);
+      g.config.targetScore = GameEngine.clampTargetScore(g.config.targetScore);
+      g.config.goRule = g.config.goRule === 'pick' ? 'pick' : 'wild';
+      g.config.stackingEnabled = g.config.stackingEnabled !== false;
+      g.config.routeHintsEnabled = g.config.routeHintsEnabled !== false;
+
+      const snapPack = GameData.getMapPack(g.config.mapId);
+      const hasPackCity = (cid) =>
+        typeof cid === 'string' && Object.prototype.hasOwnProperty.call(snapPack.CITY_MAP, cid);
+
       if (Array.isArray(g.lastDice)) {
         g.lastDice = g.lastDice.slice(0, 2).map((f) => (hasTicketType(f) ? f : null));
       } else {
@@ -215,9 +279,16 @@
         if (g.lastEvent.chosenColor && !hasTicketType(g.lastEvent.chosenColor)) {
           g.lastEvent.chosenColor = null;
         }
+        ['checkedInCardId', 'newPublicCardId', 'startCityId', 'finalCityId'].forEach((k) => {
+          if (g.lastEvent[k] && !hasPackCity(g.lastEvent[k])) g.lastEvent[k] = null;
+        });
       }
+      g.deck = Array.isArray(g.deck) ? g.deck.filter(hasPackCity) : [];
+      g.deckCount = Number.isFinite(g.deckCount) ? Math.max(0, Math.floor(g.deckCount)) : g.deck.length;
       if (Array.isArray(g.publicCards)) {
-        g.publicCards = g.publicCards.filter((cid) => hasCity(cid)).slice(0, 3);
+        g.publicCards = g.publicCards
+          .filter((cid) => hasPackCity(cid))
+          .slice(0, snapPack.publicTargetCount || 5);
       } else {
         g.publicCards = [];
       }
@@ -231,10 +302,10 @@
           p.color = safeColor(p.color, '#E63946');
           p.accent = safeColor(p.accent, '#FFD6D9');
           p.score = Math.max(0, Math.floor(Number(p.score) || 0));
-          p.cityId = hasCity(p.cityId) ? p.cityId : 'beijing';
-          p.secretCityId = p.secretCityId && hasCity(p.secretCityId) ? p.secretCityId : null;
-          p.collectedCards = Array.isArray(p.collectedCards) ? p.collectedCards.filter(hasCity) : [];
-          p.visitedCities = Array.isArray(p.visitedCities) ? p.visitedCities.filter(hasCity) : ['beijing'];
+          p.cityId = hasPackCity(p.cityId) ? p.cityId : 'beijing';
+          p.secretCityId = p.secretCityId && hasPackCity(p.secretCityId) ? p.secretCityId : null;
+          p.collectedCards = Array.isArray(p.collectedCards) ? p.collectedCards.filter(hasPackCity) : [];
+          p.visitedCities = Array.isArray(p.visitedCities) ? p.visitedCities.filter(hasPackCity) : ['beijing'];
           const cleanTk = GameEngine.createEmptyTickets();
           if (p.tickets && typeof p.tickets === 'object') {
             GameEngine.TICKET_KEYS.forEach((k) => {
@@ -246,7 +317,7 @@
       }
       if (g.cityStacks && typeof g.cityStacks === 'object') {
         const cleanStacks = Object.create(null);
-        GameData.CITIES.forEach((c) => {
+        snapPack.CITIES.forEach((c) => {
           const rawArr = g.cityStacks[c.id];
           cleanStacks[c.id] = Array.isArray(rawArr)
             ? rawArr.map((id) => String(id || '').slice(0, 32))
@@ -550,10 +621,33 @@
     });
   }
 
+  function setSegChoiceValue(containerId, strVal, disabled) {
+    const box = $(containerId);
+    if (!box) return;
+    box.querySelectorAll('.seg-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.val === strVal);
+      btn.disabled = Boolean(disabled);
+    });
+  }
+
+  function bindSegChoice(containerId, onChange) {
+    const box = $(containerId);
+    if (!box) return;
+    box.addEventListener('click', (e) => {
+      const btn = e.target.closest('.seg-btn');
+      if (!btn || btn.disabled) return;
+      const val = btn.dataset.val;
+      setSegChoiceValue(containerId, val, false);
+      onChange(val);
+    });
+  }
+
   // ==================== 初始化 ====================
   function init() {
-    $('baseMapLayer').innerHTML = ChinaMap.buildBaseMapSVG();
-    renderStaticRoutes();
+    app.localMapId = GameData.normalizeMapId(app.localMapId);
+    app.hostPreMapId = GameData.normalizeMapId(app.hostPreMapId);
+    app.atlasMapId = app.localMapId;
+    ensureBaseMapRendered(app.localMapId);
 
     $('localPassScreen').checked = app.passScreenEnabled;
 
@@ -564,7 +658,7 @@
 
     renderLocalSeats();
     renderHostAvatarPicker();
-    renderAtlasModal('全部');
+    renderAtlasModal('全部', app.atlasMapId);
 
     upgradeAppleTouchIconToPng();
     checkEnvironmentAndUrlParams();
@@ -744,10 +838,12 @@
   }
 
   function sendOnlineConfigUpdate() {
+    const mapBtn = $('onlineMapToggle') ? $('onlineMapToggle').querySelector('.seg-btn.active') : null;
     const stBtn = $('onlineStackingToggle').querySelector('.seg-btn.active');
     const htBtn = $('onlineHintsToggle').querySelector('.seg-btn.active');
     sendOnlineAction({
       action: 'UPDATE_CONFIG',
+      mapId: mapBtn && mapBtn.dataset.val === 'china' ? 'china' : 'world',
       targetScore: Number($('onlineTargetScore').value) || 10,
       goRule: $('onlineGoRule').value,
       stackingEnabled: stBtn ? stBtn.dataset.val === 'true' : true,
@@ -758,6 +854,15 @@
   function bindLobbyEvents() {
     $('tabLocal').addEventListener('click', () => switchLobbyTab('LOCAL'));
     $('tabOnline').addEventListener('click', () => switchLobbyTab('ONLINE'));
+
+    // 绑定版图范围开关（世界大版图 vs 经典中国版）
+    bindSegChoice('localMapToggle', (val) => {
+      app.localMapId = val === 'china' ? 'china' : 'world';
+    });
+    bindSegChoice('hostPreMapToggle', (val) => {
+      app.hostPreMapId = val === 'china' ? 'china' : 'world';
+    });
+    bindSegChoice('onlineMapToggle', () => sendOnlineConfigUpdate());
 
     // 绑定同机多人双选大开关
     bindSegToggle('localStackingToggle', (val) => {
@@ -854,6 +959,7 @@
       const name = $('hostNickname').value.trim() || '小红探险家';
       const preTarget = Number($('hostPreTargetScore').value) || 10;
       const preGo = $('hostPreGoRule').value;
+      const preMapId = app.hostPreMapId === 'china' ? 'china' : 'world';
       const preStack = app.hostPreStackingEnabled;
       const preHints = app.hostPreRouteHintsEnabled;
       const hostLocalPlayers = [{ name, avatar: app.hostAvatar }].concat(
@@ -886,6 +992,7 @@
             playerName: name,
             avatar: app.hostAvatar,
             localPlayers: hostLocalPlayers,
+            mapId: preMapId,
             targetScore: preTarget,
             goRule: preGo,
             stackingEnabled: preStack,
@@ -897,6 +1004,7 @@
             playerName: name,
             avatar: app.hostAvatar,
             localPlayers: hostLocalPlayers,
+            mapId: preMapId,
             targetScore: preTarget,
             goRule: preGo,
             stackingEnabled: preStack,
@@ -1282,6 +1390,7 @@
 
     $('onlineTargetScore').value = String(snap.config.targetScore);
     $('onlineGoRule').value = snap.config.goRule;
+    setSegChoiceValue('onlineMapToggle', snap.config.mapId === 'china' ? 'china' : 'world', !isHost);
     setSegToggleValue('onlineStackingToggle', snap.config.stackingEnabled !== false, !isHost);
     setSegToggleValue('onlineHintsToggle', snap.config.routeHintsEnabled !== false, !isHost);
     $('onlineTargetScore').disabled = !isHost;
@@ -1301,6 +1410,7 @@
         : '';
 
       app.game = snap.game;
+      ensureBaseMapRendered(app.game.config && app.game.config.mapId);
       const nextTurnKey = `${app.game.id}_${app.game.round}_${app.game.currentPlayerIndex}_${app.game.turnPhase}`;
 
       if (prevGameId !== app.game.id) {
@@ -1329,8 +1439,11 @@
       handleIncomingGameEvents(app.game);
 
       maybePromptInitialSecretCardOnline();
-    } else if (!$('gameScreen').classList.contains('hidden') && app.mode === 'ONLINE') {
-      showLobbyScreen();
+    } else {
+      if (app.mode === 'ONLINE') app.game = null;
+      if (!$('gameScreen').classList.contains('hidden') && app.mode === 'ONLINE') {
+        showLobbyScreen();
+      }
     }
   }
 
@@ -1344,13 +1457,20 @@
     stopSecretPeek(false);
     hideTicketDrawOverlay();
     closeMobileDrawer();
+    app.focusedCityId = null;
+    if (app.mode === 'LOCAL') {
+      app.game = null;
+    }
     $('cityTooltip').classList.add('hidden');
     $('goPickModal').classList.add('hidden');
     $('secretDrawModal').classList.add('hidden');
 
     app.mode = 'LOCAL';
     app.passScreenEnabled = $('localPassScreen').checked;
+    const chosenMapId = GameData.normalizeMapId(app.localMapId);
+    ensureBaseMapRendered(chosenMapId);
     const options = {
+      mapId: chosenMapId,
       targetScore: Number($('localTargetScore').value) || 10,
       goRule: $('localGoRule').value,
       stackingEnabled: app.localStackingEnabled,
@@ -1359,6 +1479,7 @@
     };
     app.game = GameEngine.createGame(app.localSeats, options);
     app.plannedSteps = [];
+    app.focusedCityId = null;
     app.justGainedTickets = null;
     app.latestNewPublicCardId = null;
     app.seenInitialSecretByPlayer = {};
@@ -1392,6 +1513,10 @@
     stopSecretPeek(false);
     hideTicketDrawOverlay();
     closeMobileDrawer();
+    app.focusedCityId = null;
+    if (app.mode === 'LOCAL') {
+      app.game = null;
+    }
     $('cityTooltip').classList.add('hidden');
     $('secretDrawModal').classList.add('hidden');
     $('goPickModal').classList.add('hidden');
@@ -1485,7 +1610,7 @@
   function openSecretDrawModal(player, startFaceDown) {
     if (!player || !player.secretCityId || !app.game) return;
     const g = app.game;
-    const city = GameData.CITY_MAP[player.secretCityId];
+    const city = getCity(player.secretCityId, g);
     if (!city) return;
 
     if (startFaceDown) {
@@ -1525,7 +1650,7 @@
         <div style="font-size:54px;line-height:1.1;margin-bottom:6px;">${city.icon}</div>
         <div style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;">
           <span style="font-size:26px;font-weight:900;color:#3d260e;">${city.name}</span>
-          <span class="ct-prov" style="font-size:12.5px;padding:2px 8px;">${city.province} · ${city.region}地区</span>
+          <span class="ct-prov" style="font-size:12.5px;padding:2px 8px;">${city.province} · ${city.region}</span>
           <span class="pts-medal" style="font-size:14px;padding:3px 11px;">终点卡 +${city.points} 分</span>
         </div>
         <div style="font-size:13px;font-weight:800;color:#b56c09;margin:7px 0 8px;">📍 地标：${city.landmark}</div>
@@ -1601,10 +1726,11 @@
     tray.classList.toggle('minimized', Boolean(app.goTrayMinimized));
     $('goPickModalTitle').textContent = `自选领取 ${g.pendingGoPicks} 张车票（可随时拖动查看上方地图与目标）`;
 
-    const currCity = curr ? GameData.CITY_MAP[curr.cityId] : null;
+    const pack = getActiveMapPack(g);
+    const currCity = curr ? getCity(curr.cityId, g) : null;
     const adjColors = new Set();
-    if (curr && GameData.ADJACENCY[curr.cityId]) {
-      GameData.ADJACENCY[curr.cityId].forEach((e) => adjColors.add(e.color));
+    if (curr && pack.ADJACENCY[curr.cityId]) {
+      pack.ADJACENCY[curr.cityId].forEach((e) => adjColors.add(e.color));
     }
     const adjDots = ['red', 'yellow', 'blue', 'green', 'purple']
       .filter((c) => adjColors.has(c))
@@ -1685,30 +1811,111 @@
     };
   }
 
-  function buildRoutePathD(route) {
-    const a = GameData.CITY_MAP[route.from];
-    const b = GameData.CITY_MAP[route.to];
-    if (!a || !b) return '';
+  function buildRouteRenderSpec(route, packOverride) {
+    const pack = packOverride || getActiveMapPack();
+    const a = pack.CITY_MAP[route.from];
+    const b = pack.CITY_MAP[route.to];
+    if (!a || !b) return { paths: [], midPoint: null, portals: [] };
+
+    const vw = pack.viewWidth || 1280;
+    const cost = route.cost || 1;
+
+    if (route.wrap === 'atlantic') {
+      const leftCity = a.x <= b.x ? a : b;
+      const rightCity = a.x <= b.x ? b : a;
+      const leftDrop = leftCity.x < 130 ? 38 : -10;
+      const rightDrop = vw - rightCity.x < 130 ? 38 : -10;
+      const ly = +(leftCity.y + leftDrop + (route.curve || 0) * 0.25).toFixed(1);
+      const ry = +(rightCity.y + rightDrop - (route.curve || 0) * 0.25).toFixed(1);
+      return {
+        paths: [`M ${leftCity.x} ${leftCity.y} L 6 ${ly}`, `M ${rightCity.x} ${rightCity.y} L ${vw - 6} ${ry}`],
+        midPoint: null,
+        portals: [
+          {
+            side: 'left',
+            x: 6,
+            y: ly,
+            fromId: leftCity.id,
+            targetId: rightCity.id,
+            text: `✈️→${rightCity.name}${cost > 1 ? `×${cost}` : ''}`
+          },
+          {
+            side: 'right',
+            x: vw - 6,
+            y: ry,
+            fromId: rightCity.id,
+            targetId: leftCity.id,
+            text: `${cost > 1 ? `${cost}×` : ''}${leftCity.name}←✈️`
+          }
+        ]
+      };
+    }
+
     if (route.curve) {
       const cp = getRouteCurveControl(a, b, route.curve);
-      return `M ${a.x} ${a.y} Q ${cp.cx} ${cp.cy} ${b.x} ${b.y}`;
+      const midX = +(0.25 * a.x + 0.5 * cp.cx + 0.25 * b.x).toFixed(1);
+      const midY = +(0.25 * a.y + 0.5 * cp.cy + 0.25 * b.y).toFixed(1);
+      return {
+        paths: [`M ${a.x} ${a.y} Q ${cp.cx} ${cp.cy} ${b.x} ${b.y}`],
+        midPoint: { x: midX, y: midY },
+        portals: []
+      };
     }
-    return `M ${a.x} ${a.y} L ${b.x} ${b.y}`;
+
+    return {
+      paths: [`M ${a.x} ${a.y} L ${b.x} ${b.y}`],
+      midPoint: { x: +((a.x + b.x) / 2).toFixed(1), y: +((a.y + b.y) / 2).toFixed(1) },
+      portals: []
+    };
   }
 
-  function renderStaticRoutes() {
-    $('routesLayer').innerHTML = GameData.ROUTES.map((r) => {
-      const d = buildRoutePathD(r);
+  function renderStaticRoutes(packOverride) {
+    const pack = packOverride || getActiveMapPack();
+    const portalItems = [];
+    $('routesLayer').innerHTML = pack.ROUTES.map((r) => {
+      const spec = buildRouteRenderSpec(r, pack);
+      if (spec.paths.length === 0) return '';
       const col = GameData.TICKET_TYPES[r.color].color;
       const isFerry = r.type === 'ferry';
-      return `
-        <g data-edge="${r.id}">
+      const isAir = r.type === 'air';
+      const cost = r.cost || 1;
+      const lineCls = isAir ? 'route-air' : isFerry ? 'route-ferry' : '';
+
+      const pathsSvg = spec.paths
+        .map(
+          (d) => `
           <path d="${d}" class="route-casing" />
-          <path d="${d}" class="route-line ${isFerry ? 'route-ferry' : ''}" stroke="${col}" />
-          ${!isFerry ? `<path d="${d}" class="route-ties" />` : ''}
-        </g>
-      `;
+          <path d="${d}" class="route-line ${lineCls}" stroke="${col}" />
+          ${!isFerry && !isAir ? `<path d="${d}" class="route-ties" />` : ''}
+        `
+        )
+        .join('');
+
+      const costBadgeSvg =
+        cost > 1 && spec.midPoint
+          ? `<g transform="translate(${spec.midPoint.x}, ${spec.midPoint.y})" pointer-events="none">
+               <rect x="-21" y="-8.5" width="42" height="17" rx="8.5" fill="${col}" stroke="#FFFFFF" stroke-width="1.6" />
+               <text x="0" y="3.5" text-anchor="middle" font-size="9.5" font-weight="900" fill="#FFFFFF">✈️×${cost}</text>
+             </g>`
+          : '';
+
+      spec.portals.forEach((pt) => {
+        const w = Math.max(76, pt.text.length * 9.5 + 14);
+        const rx = pt.side === 'right' ? -w : 0;
+        const tx = pt.side === 'right' ? -w / 2 : w / 2;
+        portalItems.push(`
+          <g class="atlantic-portal-pill" data-from="${escapeHtml(pt.fromId || '')}" data-city="${escapeHtml(pt.targetId)}" transform="translate(${pt.x}, ${pt.y})">
+            <rect x="${rx}" y="-9.5" width="${w}" height="19" rx="9.5" fill="${col}" stroke="#FFFFFF" stroke-width="1.8" />
+            <text x="${tx}" y="3.5" text-anchor="middle" font-size="9.8" font-weight="900" fill="#FFFFFF">${escapeHtml(pt.text)}</text>
+          </g>
+        `);
+      });
+
+      return `<g data-edge="${r.id}">${pathsSvg}${costBadgeSvg}</g>`;
     }).join('');
+    if ($('portalsLayer')) {
+      $('portalsLayer').innerHTML = portalItems.join('');
+    }
   }
 
   // ==================== 路线规划与点击选城（支持智能提示 & 自己算步数双模式！） ====================
@@ -1725,7 +1932,9 @@
     const curr = GameEngine.getCurrentPlayer(app.game);
     const rem = Object.assign({}, curr.tickets);
     app.plannedSteps.forEach((s) => {
-      if ((rem[s.ticketUsed] || 0) > 0) rem[s.ticketUsed] -= 1;
+      getStepTicketsList(s).forEach((tk) => {
+        if ((rem[tk] || 0) > 0) rem[tk] -= 1;
+      });
     });
     return rem;
   }
@@ -1746,8 +1955,9 @@
 
     const curr = GameEngine.getCurrentPlayer(app.game);
     if (!curr) return;
+    const mapId = app.game.config && app.game.config.mapId;
 
-    app.fullTurnReachableMap = GameEngine.computeReachablePaths(curr.cityId, curr.tickets, 12);
+    app.fullTurnReachableMap = GameEngine.computeReachablePaths(curr.cityId, curr.tickets, 12, null, mapId);
 
     const blocked = {};
     if (app.plannedSteps.length > 0) {
@@ -1761,12 +1971,14 @@
       getPlanEndpointCityId(),
       getRemainingTicketsAfterPlan(),
       maxRemSteps,
-      blocked
+      blocked,
+      mapId
     );
   }
 
   function onCityClicked(cityId) {
-    const city = hasCity(cityId) ? GameData.CITY_MAP[cityId] : null;
+    const pack = getActiveMapPack(app.game);
+    const city = getCity(cityId, app.game);
     if (!city) return;
     showCityTooltip(city);
 
@@ -1797,9 +2009,8 @@
       }
     }
 
-    // ===== 模式 A：「🧠 自己算步数」（无发光提示，玩家看铁路颜色与车票一站一站点击相邻城市走！） =====
+    // ===== 模式 A：「🧠 自己算步数」（无发光提示，兼容 1 票陆海线与 2 票越洋快线！） =====
     if (!hintsOn) {
-      // 检查是否在本回合已走过的路径中重复折返
       const visitedInPlan = new Set([curr.cityId]);
       app.plannedSteps.forEach((s) => visitedInPlan.add(s.to));
       if (visitedInPlan.has(cityId)) {
@@ -1807,34 +2018,43 @@
         return;
       }
 
-      const adjEdges = (GameData.ADJACENCY[endpoint] || []).filter((e) => e.to === cityId);
+      const adjEdges = (pack.ADJACENCY[endpoint] || []).filter((e) => e.to === cityId);
       if (adjEdges.length === 0) {
-        const endName = GameData.CITY_MAP[endpoint].name;
-        showBanner(`🧠 当前为「自己算步数」模式：请从【${endName}】出发，沿着铁路线一站一站点击相邻城市！`);
+        const endCityObj = getCity(endpoint, app.game);
+        const endName = endCityObj ? endCityObj.name : endpoint;
+        showBanner(`🧠 当前为「自己算步数」模式：请从【${endName}】出发，沿着相连线路一站一站点击相邻城市！`);
         return;
       }
 
       const rem = getRemainingTicketsAfterPlan();
       let chosenEdge = null;
-      let ticketUsed = null;
+      let ticketsList = null;
 
       for (let i = 0; i < adjEdges.length; i++) {
         const e = adjEdges[i];
-        if ((rem[e.color] || 0) > 0) {
+        const cost = e.cost || 1;
+        const pureTake = Math.min(cost, rem[e.color] || 0);
+        const wildNeed = cost - pureTake;
+        if ((rem.wild || 0) >= wildNeed) {
           chosenEdge = e;
-          ticketUsed = e.color;
+          ticketsList = [];
+          for (let k = 0; k < pureTake; k++) ticketsList.push(e.color);
+          for (let k = 0; k < wildNeed; k++) ticketsList.push('wild');
           break;
         }
       }
-      if (!chosenEdge && (rem.wild || 0) > 0) {
-        chosenEdge = adjEdges[0];
-        ticketUsed = 'wild';
-      }
 
-      if (!chosenEdge || !ticketUsed) {
-        const reqInfo = GameData.TICKET_TYPES[adjEdges[0].color];
-        const endName = GameData.CITY_MAP[endpoint].name;
-        showBanner(`🎫 手牌缺少【${reqInfo.emoji}${reqInfo.name}】，无法通过 [${endName} → ${city.name}]！`);
+      if (!chosenEdge || !ticketsList) {
+        const e0 = adjEdges[0];
+        const reqInfo = GameData.TICKET_TYPES[e0.color];
+        const cost0 = e0.cost || 1;
+        const endCityObj = getCity(endpoint, app.game);
+        const endName = endCityObj ? endCityObj.name : endpoint;
+        showBanner(
+          cost0 > 1
+            ? `✈️ 越洋航线 [${endName} → ${city.name}] 需消耗 ${cost0} 张【${reqInfo.emoji}${reqInfo.shortName}】(可用 GO! 抵扣)，当前手牌不足！`
+            : `🎫 手牌缺少【${reqInfo.emoji}${reqInfo.name}】，无法通过 [${endName} → ${city.name}]！`
+        );
         return;
       }
 
@@ -1842,7 +2062,9 @@
         from: endpoint,
         to: cityId,
         edgeColor: chosenEdge.color,
-        ticketUsed,
+        cost: chosenEdge.cost || 1,
+        ticketUsed: ticketsList[0],
+        ticketsList,
         edgeId: chosenEdge.edgeId
       });
       SoundFX.stepClick();
@@ -1874,8 +2096,11 @@
   function renderAllGameUI() {
     if (!app.game) return;
     const g = app.game;
+    ensureBaseMapRendered(g.config && g.config.mapId);
     const curr = GameEngine.getCurrentPlayer(g);
 
+    const isWorld = g.config && g.config.mapId === 'world';
+    const mapTag = isWorld ? '🌍世界版' : '🇨🇳中国版';
     const stackTag = g.config.stackingEnabled !== false ? '🎒可带人' : '🚫不带人';
     const hintTag = g.config.routeHintsEnabled !== false ? '✨路线提示' : '🧠自己算步';
 
@@ -1884,12 +2109,18 @@
         ? `${app.online.transport === 'P2P' ? '📲 房间' : '🏠 局域'} ${app.online.code}`
         : '📱 同机多人';
     $('badgeRound').textContent = isCompactMobileScreen()
-      ? `R${g.round}·${g.config.targetScore}分·${g.config.stackingEnabled !== false ? '🎒' : '🚫'}${g.config.routeHintsEnabled !== false ? '✨' : '🧠'}`
+      ? `${isWorld ? '🌍' : '🇨🇳'}R${g.round}·${g.config.targetScore}分·${g.config.stackingEnabled !== false ? '🎒' : '🚫'}${g.config.routeHintsEnabled !== false ? '✨' : '🧠'}`
       : `第 ${g.round} 回合`;
-    $('badgeRules').textContent = `${stackTag} · ${hintTag}`;
+    $('badgeRules').textContent = `${mapTag} · ${stackTag} · ${hintTag}`;
     $('badgeGoal').textContent = `🏆 ${g.config.targetScore}分+终点`;
     const deckCnt = typeof g.deckCount === 'number' ? g.deckCount : g.deck.length;
     $('deckRemainingBadge').textContent = `牌堆余 ${deckCnt} 张`;
+    if ($('publicTargetsHeading')) {
+      $('publicTargetsHeading').textContent = `🎯 公共目标城市（${g.publicCards.length}张）`;
+    }
+    if ($('btnMobileDrawerTargets')) {
+      $('btnMobileDrawerTargets').textContent = `🎯 目标卡(${g.publicCards.length})`;
+    }
 
     renderScoreboard(g, curr);
     renderSecretCardPanel(g, curr);
@@ -1908,7 +2139,7 @@
     return g.players
       .map((p) => {
         const isTurn = curr && curr.id === p.id && g.status === 'PLAYING';
-        const city = GameData.CITY_MAP[p.cityId];
+        const city = getCity(p.cityId, g);
         const seatMeta = onlineSeats ? onlineSeats.find((s) => s.id === p.id) : null;
         const isOffline = seatMeta && !seatMeta.isAI && !seatMeta.online;
         const isMineOnline = app.mode === 'ONLINE' && isMyOnlinePlayer(p.id);
@@ -1960,7 +2191,7 @@
   }
 
   function buildRevealedSecretHtml(viewer, g, showExpandBtn) {
-    const secretCity = GameData.CITY_MAP[viewer.secretCityId];
+    const secretCity = getCity(viewer.secretCityId, g);
     if (!secretCity) return '';
     const totalIfArrive = viewer.score + secretCity.points;
     const gap = Math.max(0, g.config.targetScore - totalIfArrive);
@@ -2134,7 +2365,7 @@
 
     return g.publicCards
       .map((cid) => {
-        const c = GameData.CITY_MAP[cid];
+        const c = getCity(cid, g);
         if (!c) return '';
         const reachNow = Boolean(fullReach[cid]);
         const isNew = app.latestNewPublicCardId === cid;
@@ -2169,7 +2400,7 @@
 
     $('mobileTargetStrip').innerHTML = g.publicCards
       .map((cid) => {
-        const c = GameData.CITY_MAP[cid];
+        const c = getCity(cid, g);
         if (!c) return '';
         const reachNow = Boolean(fullReach[cid]);
         const isNew = app.latestNewPublicCardId === cid;
@@ -2190,7 +2421,7 @@
     }
     return viewer.collectedCards
       .map((cid) => {
-        const c = hasCity(cid) ? GameData.CITY_MAP[cid] : null;
+        const c = getCity(cid, g);
         if (!c) return '';
         return `
         <div class="collected-mini-card" data-focus-city="${escapeHtml(cid)}">
@@ -2225,6 +2456,7 @@
 
   // ==================== 棋盘动态层渲染 ====================
   function renderBoardDynamicLayers(g, curr) {
+    const pack = getActiveMapPack(g);
     const hintsOn = g.config.routeHintsEnabled !== false;
     const stackingOn = g.config.stackingEnabled !== false;
     const canMove = isLocalPlayerTurn() && g.turnPhase === 'MOVE';
@@ -2234,12 +2466,20 @@
     if (app.plannedSteps.length > 0) {
       $('previewRouteLayer').innerHTML = app.plannedSteps
         .map((st, idx) => {
-          const routeObj = GameData.ROUTES.find((r) => r.id === st.edgeId) || { from: st.from, to: st.to };
-          const d = buildRoutePathD(routeObj);
-          const dest = GameData.CITY_MAP[st.to];
+          const routeObj = pack.ROUTES.find((r) => r.id === st.edgeId) || { from: st.from, to: st.to };
+          const spec = buildRouteRenderSpec(routeObj, pack);
+          const dest = pack.CITY_MAP[st.to];
+          if (!dest) return '';
+          const glowAndCore = spec.paths
+            .map(
+              (d) => `
+              <path d="${d}" class="preview-route-glow" />
+              <path d="${d}" class="preview-route-core" />
+            `
+            )
+            .join('');
           return `
-          <path d="${d}" class="preview-route-glow" />
-          <path d="${d}" class="preview-route-core" />
+          ${glowAndCore}
           <g transform="translate(${dest.x}, ${dest.y - 22})">
             <circle cx="0" cy="0" r="10" fill="#FF4500" stroke="#FFF" stroke-width="2" />
             <text x="0" y="3.5" text-anchor="middle" font-size="11" font-weight="900" fill="#FFF">${idx + 1}</text>
@@ -2261,9 +2501,10 @@
           blockedInPlan[app.plannedSteps[i].to] = true;
         }
       }
-      (GameData.ADJACENCY[endpoint] || []).forEach((e) => {
+      (pack.ADJACENCY[endpoint] || []).forEach((e) => {
         if (blockedInPlan[e.to]) return;
-        if ((remTickets[e.color] || 0) > 0 || (remTickets.wild || 0) > 0) {
+        const cost = e.cost || 1;
+        if ((remTickets[e.color] || 0) + (remTickets.wild || 0) >= cost) {
           oneStepNeighbors.add(e.to);
         }
       });
@@ -2281,7 +2522,7 @@
         ? viewer.secretCityId
         : null;
 
-    $('citiesLayer').innerHTML = GameData.CITIES.map((c) => {
+    $('citiesLayer').innerHTML = pack.CITIES.map((c) => {
       const isStart = Boolean(c.isStart);
       const isPublic = publicSet.has(c.id);
       const isAdj = hintsOn && oneStepNeighbors.has(c.id);
@@ -2315,7 +2556,7 @@
     const pinsHtml = [];
     if (app.showTargetPins) {
       g.publicCards.forEach((cid) => {
-        const c = GameData.CITY_MAP[cid];
+        const c = pack.CITY_MAP[cid];
         if (!c) return;
         const isNew = app.latestNewPublicCardId === cid;
         const prefix = isNew ? '🆕' : '🎯';
@@ -2333,7 +2574,7 @@
     }
 
     if (showSecretCityId) {
-      const sc = GameData.CITY_MAP[showSecretCityId];
+      const sc = pack.CITY_MAP[showSecretCityId];
       if (sc) {
         const boxW = Math.max(84, sc.name.length * 12 + 50);
         pinsHtml.push(`
@@ -2354,7 +2595,7 @@
     Object.keys(g.cityStacks).forEach((cid) => {
       const stack = g.cityStacks[cid];
       if (!stack || stack.length === 0) return;
-      const city = GameData.CITY_MAP[cid];
+      const city = pack.CITY_MAP[cid];
       if (!city) return;
 
       const orderedEntries = stack.map((pid, layerIdx) => ({ pid, layerIdx }));
@@ -2393,12 +2634,23 @@
         .join('');
 
       meepleGroups.push(`
-        <g class="meeple-stack" data-city="${cid}" transform="translate(${city.x}, ${city.y})" style="cursor:pointer">
+        <g class="meeple-stack" data-city="${cid}" transform="translate(${city.x}, ${city.y})" style="${stackingOn ? 'cursor:pointer' : 'pointer-events:none'}">
           ${tokensSvg}
         </g>
       `);
     });
     $('meeplesLayer').innerHTML = meepleGroups.join('');
+
+    if ($('portalsLayer')) {
+      $('portalsLayer').querySelectorAll('.atlantic-portal-pill').forEach((el) => {
+        const isPortalReachable =
+          hintsOn &&
+          canMove &&
+          ((el.dataset.from === endpoint && oneStepNeighbors.has(el.dataset.city)) ||
+            Boolean(app.reachableMap[el.dataset.city]));
+        el.classList.toggle('portal-reachable', isPortalReachable);
+      });
+    }
 
     updateBoardBanner(g, curr);
   }
@@ -2407,7 +2659,7 @@
     const banner = $('boardBanner');
     if (g.status === 'FINISHED') {
       const w = GameEngine.getPlayerById(g, g.winnerId);
-      const sc = w ? GameData.CITY_MAP[w.secretCityId] : null;
+      const sc = w ? getCity(w.secretCityId, g) : null;
       const byExhausted = g.winReason === 'DECK_EXHAUSTED' || (g.lastEvent && g.lastEvent.winReason === 'DECK_EXHAUSTED');
       banner.textContent = w
         ? byExhausted
@@ -2434,13 +2686,14 @@
       banner.textContent = `🌈 抽到 GO! 万能骰，请挑选 ${g.pendingGoPicks} 张需要的车票卡！`;
     } else if (g.turnPhase === 'MOVE') {
       const hintsOn = g.config.routeHintsEnabled !== false;
+      const currCityObj = getCity(curr.cityId, g);
       if (app.plannedSteps.length === 0) {
         banner.textContent = hintsOn
           ? `🚂 点击地图发光可达城市规划路线（可连走多步），或原地攒票`
-          : `🧠 自己算步数模式：请看手牌颜色，从【${GameData.CITY_MAP[curr.cityId].name}】一站一站点击相邻城市走！`;
+          : `🧠 自己算步数模式：请看手牌颜色，从【${currCityObj ? currCityObj.name : ''}】一站一站点击相邻城市走！`;
       } else {
-        const dest = GameData.CITY_MAP[getPlanEndpointCityId()];
-        banner.textContent = `✨ 已选前往【${dest.name}】(${app.plannedSteps.length}步)，可继续点下一站，或点「确认」出发！`;
+        const dest = getCity(getPlanEndpointCityId(), g);
+        banner.textContent = `✨ 已选前往【${dest ? dest.name : ''}】(${app.plannedSteps.length}步)，可继续点下一站，或点「确认」出发！`;
       }
     }
   }
@@ -2452,7 +2705,7 @@
   // ==================== 底部操作船坞渲染 ====================
   function renderActionDock(g, curr) {
     if (!curr) return;
-    const city = GameData.CITY_MAP[curr.cityId];
+    const city = getCity(curr.cityId, g);
     const carriedIds = GameEngine.getCarriedPlayersAbove(g, curr.id);
     const carriedText =
       carriedIds.length > 0 ? `<span class="piggyback-hint">🎒 带走${carriedIds.length}人</span>` : '';
@@ -2470,9 +2723,13 @@
     const viewer = getSecretViewerPlayer(g, curr);
     const multiLocalOnline = isOnlineMultiLocal(g);
     if (app.mode === 'ONLINE' && !multiLocalOnline && viewer && viewer.secretCityId) {
-      const sc = GameData.CITY_MAP[viewer.secretCityId];
-      secretInline.innerHTML = `<button type="button" id="btnMobileLocateSecret" class="btn-inline-secret-own">🎴终点:${sc.name}(+${sc.points})</button>`;
-      $('btnMobileLocateSecret').addEventListener('click', () => openSecretDrawModal(viewer, false));
+      const sc = getCity(viewer.secretCityId, g);
+      if (sc) {
+        secretInline.innerHTML = `<button type="button" id="btnMobileLocateSecret" class="btn-inline-secret-own">🎴终点:${sc.name}(+${sc.points})</button>`;
+        $('btnMobileLocateSecret').addEventListener('click', () => openSecretDrawModal(viewer, false));
+      } else {
+        secretInline.innerHTML = '';
+      }
     } else if (
       ((app.mode === 'LOCAL' && curr && !curr.isAI) ||
         (app.mode === 'ONLINE' && multiLocalOnline)) &&
@@ -2504,8 +2761,13 @@
       secretInline.innerHTML = '';
     }
 
-    const routeChain = [GameData.CITY_MAP[curr.cityId].name]
-      .concat(app.plannedSteps.map((s) => GameData.CITY_MAP[s.to].name))
+    const routeChain = [city ? city.name : curr.cityId]
+      .concat(
+        app.plannedSteps.map((s) => {
+          const dc = getCity(s.to, g);
+          return dc ? dc.name : s.to;
+        })
+      )
       .join(' → ');
     const hintsOn = g.config.routeHintsEnabled !== false;
 
@@ -2528,7 +2790,9 @@
 
     const spentCounts = { red: 0, yellow: 0, blue: 0, green: 0, purple: 0, wild: 0 };
     app.plannedSteps.forEach((s) => {
-      spentCounts[s.ticketUsed] = (spentCounts[s.ticketUsed] || 0) + 1;
+      getStepTicketsList(s).forEach((tk) => {
+        spentCounts[tk] = (spentCounts[tk] || 0) + 1;
+      });
     });
 
     const mySeat = app.mode === 'ONLINE' ? getOnlineActiveOrNextViewer(g, curr) : null;
@@ -2853,10 +3117,10 @@
 
   function openCheckinPostcard(playerId, cityId, newPublicCardId) {
     const player = GameEngine.getPlayerById(app.game, playerId);
-    const city = GameData.CITY_MAP[cityId];
+    const city = getCity(cityId, app.game);
     if (!city || !player) return;
 
-    const newCity = newPublicCardId && hasCity(newPublicCardId) ? GameData.CITY_MAP[newPublicCardId] : null;
+    const newCity = newPublicCardId ? getCity(newPublicCardId, app.game) : null;
     const newCardHtml = newCity
       ? `
         <div class="new-public-drawn-box">
@@ -2885,20 +3149,20 @@
   function openVictoryModal(g) {
     const winner = GameEngine.getPlayerById(g, g.winnerId);
     if (!winner) return;
-    const secretCity = GameData.CITY_MAP[winner.secretCityId];
+    const secretCity = getCity(winner.secretCityId, g);
     const winnerTotal = winner.score + (secretCity ? secretCity.points : 0);
 
     const sorted = g.players.slice().sort((a, b) => {
       if (a.id === g.winnerId) return -1;
       if (b.id === g.winnerId) return 1;
-      const aSc = a.score + (GameData.CITY_MAP[a.secretCityId]?.points || 0);
-      const bSc = b.score + (GameData.CITY_MAP[b.secretCityId]?.points || 0);
+      const aSc = a.score + (getCity(a.secretCityId, g)?.points || 0);
+      const bSc = b.score + (getCity(b.secretCityId, g)?.points || 0);
       return bSc - aSc;
     });
 
     const rowsHtml = sorted
       .map((p, idx) => {
-        const sc = GameData.CITY_MAP[p.secretCityId];
+        const sc = getCity(p.secretCityId, g);
         const total = p.score + (sc ? sc.points : 0);
         const isWin = p.id === g.winnerId;
         return `
@@ -2928,7 +3192,7 @@
       <p style="font-size:13px;color:#665138;">
         ${
           isDeckExhaustedWin
-            ? `全国公共城市卡已全部游历完毕，含秘密终点卡 <strong>${secretCity ? `${secretCity.icon} ${secretCity.name}` : ''}</strong> 总积分 <strong>${winnerTotal} 分</strong> 全场最高！`
+            ? `${g.config && g.config.mapId === 'world' ? '全球' : '全国'}公共城市卡已全部游历完毕，含秘密终点卡 <strong>${secretCity ? `${secretCity.icon} ${secretCity.name}` : ''}</strong> 总积分 <strong>${winnerTotal} 分</strong> 全场最高！`
             : `抵达秘密终点 <strong>${secretCity ? `${secretCity.icon} ${secretCity.name}` : ''}</strong>，总分 <strong>${winnerTotal} 分</strong>！`
         }
       </p>
@@ -2946,14 +3210,24 @@
     $('victoryModal').classList.remove('hidden');
   }
 
-  // ==================== 地图缩放、iPhone 防抖触控与双指世界锚点捏合 ====================
+  // ==================== 地图缩放、iPhone 防抖触控与双指世界锚点捏合（动态适配世界/中国版图尺寸） ====================
+  function getBoardViewDims() {
+    const pack = getActiveMapPack();
+    return {
+      vw: pack.viewWidth || 1280,
+      vh: pack.viewHeight || 900,
+      maxScale: pack.id === 'world' ? 5.2 : 4.0
+    };
+  }
+
   function clampCamera() {
-    const s = Math.max(0.85, Math.min(4.0, app.camera.scale));
+    const { vw, vh, maxScale } = getBoardViewDims();
+    const s = Math.max(0.85, Math.min(maxScale, app.camera.scale));
     app.camera.scale = s;
-    const maxPanX = 1280 * s * 0.65;
-    const maxPanY = 900 * s * 0.65;
-    app.camera.tx = Math.max(1280 - 1280 * s - maxPanX, Math.min(maxPanX, app.camera.tx));
-    app.camera.ty = Math.max(900 - 900 * s - maxPanY, Math.min(maxPanY, app.camera.ty));
+    const maxPanX = vw * s * 0.65;
+    const maxPanY = vh * s * 0.65;
+    app.camera.tx = Math.max(vw - vw * s - maxPanX, Math.min(maxPanX, app.camera.tx));
+    app.camera.ty = Math.max(vh - vh * s - maxPanY, Math.min(maxPanY, app.camera.ty));
   }
 
   function applyCameraTransform() {
@@ -2966,22 +3240,16 @@
   }
 
   function resetMapCamera() {
-    if (typeof window !== 'undefined' && window.innerWidth <= 600 && window.innerHeight > window.innerWidth) {
-      const s = 1.22;
-      app.camera.scale = s;
-      app.camera.tx = 640 - 675 * s;
-      app.camera.ty = 450 - 485 * s;
-    } else {
-      app.camera.scale = 1;
-      app.camera.tx = 0;
-      app.camera.ty = 0;
-    }
+    app.camera.scale = 1;
+    app.camera.tx = 0;
+    app.camera.ty = 0;
     applyCameraTransform();
   }
 
   function zoomMapAroundSvgPoint(factor, svgX, svgY) {
+    const { maxScale } = getBoardViewDims();
     const prev = app.camera.scale;
-    const next = Math.max(0.85, Math.min(4.0, prev * factor));
+    const next = Math.max(0.85, Math.min(maxScale, prev * factor));
     app.camera.tx = svgX - ((svgX - app.camera.tx) / prev) * next;
     app.camera.ty = svgY - ((svgY - app.camera.ty) / prev) * next;
     app.camera.scale = next;
@@ -2989,24 +3257,26 @@
   }
 
   function panToCity(cityId, targetScale) {
-    const city = hasCity(cityId) ? GameData.CITY_MAP[cityId] : null;
+    const city = getCity(cityId);
     if (!city) return;
+    const { vw, vh } = getBoardViewDims();
     const s = targetScale || Math.max(app.camera.scale, isCompactMobileScreen() ? 1.85 : 1.35);
     app.camera.scale = s;
-    app.camera.tx = 640 - city.x * s;
-    app.camera.ty = 450 - city.y * s;
+    app.camera.tx = vw / 2 - city.x * s;
+    app.camera.ty = vh / 2 - city.y * s;
     applyCameraTransform();
     focusCityOnMap(cityId);
   }
 
   function clientToSvgCoords(clientX, clientY) {
+    const { vw, vh } = getBoardViewDims();
     const svg = $('boardSvg');
     const rect = svg.getBoundingClientRect();
-    const scaleX = 1280 / Math.max(1, rect.width);
-    const scaleY = 900 / Math.max(1, rect.height);
+    const scaleX = vw / Math.max(1, rect.width);
+    const scaleY = vh / Math.max(1, rect.height);
     const s = Math.max(scaleX, scaleY);
-    const renderedW = 1280 / s;
-    const renderedH = 900 / s;
+    const renderedW = vw / s;
+    const renderedH = vh / s;
     const offsetX = (rect.width - renderedW) / 2;
     const offsetY = (rect.height - renderedH) / 2;
     return {
@@ -3037,7 +3307,7 @@
   }
 
   function focusCityOnMap(cityId) {
-    const city = hasCity(cityId) ? GameData.CITY_MAP[cityId] : null;
+    const city = getCity(cityId);
     if (!city) return;
     app.focusedCityId = cityId;
     showCityTooltip(city);
@@ -3066,8 +3336,9 @@
     $('boardSvg').addEventListener('mouseover', (e) => {
       if (isCompactMobileScreen()) return;
       const node = e.target.closest('.city-node[data-city]');
-      if (node && hasCity(node.dataset.city)) {
-        showCityTooltip(GameData.CITY_MAP[node.dataset.city]);
+      if (node) {
+        const c = getCity(node.dataset.city);
+        if (c) showCityTooltip(c);
       }
     });
 
@@ -3170,9 +3441,10 @@
           const t0 = e.touches[0];
           const t1 = e.touches[1];
           const dist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY) || 1;
+          const { maxScale } = getBoardViewDims();
           const desiredScale = Math.max(
             0.85,
-            Math.min(4.0, app.camera.pinchStartScale * (dist / app.camera.pinchStartDist))
+            Math.min(maxScale, app.camera.pinchStartScale * (dist / app.camera.pinchStartDist))
           );
           const curMid = clientToSvgCoords((t0.clientX + t1.clientX) / 2, (t0.clientY + t1.clientY) / 2);
           app.camera.scale = desiredScale;
@@ -3208,8 +3480,14 @@
       if (viewer) panToCity(viewer.cityId, isCompactMobileScreen() ? 1.85 : 1.4);
     });
 
-    $('btnZoomIn').addEventListener('click', () => zoomMapAroundSvgPoint(1.25, 640, 450));
-    $('btnZoomOut').addEventListener('click', () => zoomMapAroundSvgPoint(0.8, 640, 450));
+    $('btnZoomIn').addEventListener('click', () => {
+      const { vw, vh } = getBoardViewDims();
+      zoomMapAroundSvgPoint(1.25, vw / 2, vh / 2);
+    });
+    $('btnZoomOut').addEventListener('click', () => {
+      const { vw, vh } = getBoardViewDims();
+      zoomMapAroundSvgPoint(0.8, vw / 2, vh / 2);
+    });
     $('btnZoomReset').addEventListener('click', resetMapCamera);
 
     // 点击公共目标卡：在智能提示模式下直接帮玩家连线规划；在自己算步数模式下仅定位展示城市位置，不自动算路！
@@ -3313,7 +3591,7 @@
       $('mobileDrawerTitle').textContent = `👥 旅行家积分榜（牌堆余 ${deckCnt} 张）`;
       $('mobileDrawerBody').innerHTML = buildScoreboardHtml(g, curr);
     } else if (tab === 'targets') {
-      $('mobileDrawerTitle').textContent = '🎯 当前 3 张公共目标卡（点卡片查看城市位置）';
+      $('mobileDrawerTitle').textContent = `🎯 当前 ${g.publicCards.length} 张公共目标卡（点卡片查看城市位置）`;
       $('mobileDrawerBody').innerHTML = buildPublicCardsHtml(g);
     } else if (tab === 'album') {
       const viewer = app.mode === 'ONLINE' ? getOnlineActiveOrNextViewer(g, curr) || curr : curr;
@@ -3355,7 +3633,16 @@
     $('btnRules').addEventListener('click', () => $('rulesModal').classList.remove('hidden'));
     $('btnCloseRules').addEventListener('click', () => $('rulesModal').classList.add('hidden'));
 
-    $('btnAtlas').addEventListener('click', () => $('atlasModal').classList.remove('hidden'));
+    $('btnAtlas').addEventListener('click', () => {
+      const inGame = !$('gameScreen').classList.contains('hidden') && app.game && app.game.config;
+      const curMap = inGame
+        ? app.game.config.mapId
+        : app.mode === 'ONLINE'
+        ? (app.online.roomSnap && app.online.roomSnap.config && app.online.roomSnap.config.mapId) || app.hostPreMapId
+        : app.localMapId || 'world';
+      renderAtlasModal('全部', curMap);
+      $('atlasModal').classList.remove('hidden');
+    });
     $('btnCloseAtlas').addEventListener('click', () => $('atlasModal').classList.add('hidden'));
 
     $('goPickCardsGrid').addEventListener('click', (e) => {
@@ -3456,22 +3743,50 @@
     });
   }
 
-  function renderAtlasModal(regionFilter) {
-    const regions = ['全部', '华北', '东北', '华东', '华中', '华南', '西南', '西北'];
+  function renderAtlasModal(regionFilter, mapIdOverride) {
+    if (mapIdOverride === 'world' || mapIdOverride === 'china') {
+      app.atlasMapId = GameData.normalizeMapId(mapIdOverride);
+    }
+    const pack = GameData.getMapPack(app.atlasMapId);
+    if ($('atlasModalTitle')) {
+      $('atlasModalTitle').textContent =
+        pack.id === 'world'
+          ? `🌍 环球与山河城市地理图鉴（共 ${pack.CITIES.length} 座名城）`
+          : `🇨🇳 中国 ${pack.CITIES.length} 城地理风物图鉴`;
+    }
+    if ($('atlasMapSwitchBar')) {
+      $('atlasMapSwitchBar').innerHTML = [
+        { id: 'world', label: `🌍 环球世界大版图 (${(GameData.MAPS.world && GameData.MAPS.world.CITIES.length) || 96}城)` },
+        { id: 'china', label: `🇨🇳 经典中国山河版 (${GameData.CHINA_PACK.CITIES.length}城)` }
+      ]
+        .map(
+          (m) =>
+            `<button type="button" class="btn-small" style="${
+              m.id === pack.id ? 'background:#1d78dc;color:#fff;border-color:#155eb0;' : ''
+            }" data-atlas-map="${m.id}">${m.label}</button>`
+        )
+        .join('');
+      $('atlasMapSwitchBar').querySelectorAll('button[data-atlas-map]').forEach((b) => {
+        b.addEventListener('click', () => renderAtlasModal('全部', b.dataset.atlasMap));
+      });
+    }
+
+    const regions = pack.regions || ['全部', '华北', '东北', '华东', '华中', '华南', '西南', '西北'];
+    const activeReg = regions.includes(regionFilter) ? regionFilter : '全部';
     $('atlasFilterBar').innerHTML = regions
       .map(
         (r) =>
           `<button type="button" class="btn-small" style="${
-            r === regionFilter ? 'background:#eb5a3c;color:#fff;border-color:#cf3d22;' : ''
+            r === activeReg ? 'background:#eb5a3c;color:#fff;border-color:#cf3d22;' : ''
           }" data-atlas-reg="${r}">${r}</button>`
       )
       .join('');
 
     $('atlasFilterBar').querySelectorAll('button[data-atlas-reg]').forEach((btn) => {
-      btn.addEventListener('click', () => renderAtlasModal(btn.dataset.atlasReg));
+      btn.addEventListener('click', () => renderAtlasModal(btn.dataset.atlasReg, pack.id));
     });
 
-    const list = GameData.CITIES.filter((c) => regionFilter === '全部' || c.region === regionFilter);
+    const list = pack.CITIES.filter((c) => activeReg === '全部' || c.region === activeReg);
     $('atlasGrid').innerHTML = list
       .map(
         (c) => `

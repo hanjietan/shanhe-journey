@@ -4,30 +4,36 @@
 (function (global) {
   'use strict';
 
-  /**
-   * 计算从起点到全图所有城市的无权步数距离 (rawHops) 与手牌加权距离 (dist)
-   * 按路径实际剩余车票扣减，避免将单张万能票重复透支到整张图
-   */
-  function evaluateShortestDistances(startCityId, tickets) {
+  function getPack(state) {
     const GD = global.GameData;
+    return typeof GD.getMapPack === 'function' ? GD.getMapPack(state) : GD;
+  }
+
+  /**
+   * 计算从起点到全图所有城市的无权等效车票距离 (rawHops，计入 cost=2 越洋航线) 与手牌加权距离 (dist)
+   * 按路径实际剩余车票扣减，兼容 cost=1 陆海线与 cost=2 洲际越洋快线
+   */
+  function evaluateShortestDistances(startCityId, tickets, mapPack) {
+    const pack = mapPack || global.GameData;
     const dist = {};
     const rawHops = {};
     const remAtNode = {};
 
-    GD.CITIES.forEach((c) => {
+    pack.CITIES.forEach((c) => {
       dist[c.id] = Infinity;
       rawHops[c.id] = Infinity;
     });
+    if (!pack.CITY_MAP[startCityId]) return { dist, rawHops };
     dist[startCityId] = 0;
     rawHops[startCityId] = 0;
     remAtNode[startCityId] = Object.assign({}, tickets);
 
     const visited = {};
-    for (let iter = 0; iter < GD.CITIES.length; iter++) {
+    for (let iter = 0; iter < pack.CITIES.length; iter++) {
       let u = null;
       let best = Infinity;
-      for (let i = 0; i < GD.CITIES.length; i++) {
-        const cid = GD.CITIES[i].id;
+      for (let i = 0; i < pack.CITIES.length; i++) {
+        const cid = pack.CITIES[i].id;
         if (!visited[cid] && dist[cid] < best) {
           best = dist[cid];
           u = cid;
@@ -37,23 +43,22 @@
       visited[u] = true;
 
       const uRem = remAtNode[u] || {};
-      const edges = GD.ADJACENCY[u] || [];
+      const edges = pack.ADJACENCY[u] || [];
       for (let i = 0; i < edges.length; i++) {
         const e = edges[i];
-        let w = 1.15;
-        let usedKey = null;
-        if ((uRem[e.color] || 0) > 0) {
-          w = 0.38;
-          usedKey = e.color;
-        } else if ((uRem.wild || 0) > 0) {
-          w = 0.52;
-          usedKey = 'wild';
-        }
+        const cost = e.cost || 1;
+        const pureAvail = Math.min(cost, uRem[e.color] || 0);
+        const remNeed = cost - pureAvail;
+        const wildAvail = Math.min(remNeed, uRem.wild || 0);
+        const missing = remNeed - wildAvail;
+
+        const w = pureAvail * 0.38 + wildAvail * 0.52 + missing * 1.18;
         if (dist[u] + w < dist[e.to]) {
           dist[e.to] = dist[u] + w;
-          rawHops[e.to] = rawHops[u] + 1;
+          rawHops[e.to] = rawHops[u] + cost;
           const nextRem = Object.assign({}, uRem);
-          if (usedKey) nextRem[usedKey] -= 1;
+          if (pureAvail > 0) nextRem[e.color] -= pureAvail;
+          if (wildAvail > 0) nextRem.wild -= wildAvail;
           remAtNode[e.to] = nextRem;
         }
       }
@@ -66,8 +71,8 @@
    * 决定当前 AI 最想前往的主目标城市 ID
    */
   function choosePrimaryTarget(state, player) {
-    const GD = global.GameData;
-    const secretCity = GD.CITY_MAP[player.secretCityId];
+    const pack = getPack(state);
+    const secretCity = pack.CITY_MAP[player.secretCityId];
     const secretPts = secretCity ? secretCity.points : 0;
     const readyToWin = player.score + secretPts >= state.config.targetScore;
 
@@ -75,10 +80,10 @@
       return { targetCityId: player.secretCityId, mode: 'WIN' };
     }
 
-    const { dist } = evaluateShortestDistances(player.cityId, player.tickets);
+    const { dist } = evaluateShortestDistances(player.cityId, player.tickets, pack);
     const emptyTk = { red: 0, yellow: 0, blue: 0, green: 0, purple: 0, wild: 0 };
     const secretDistMap = player.secretCityId
-      ? evaluateShortestDistances(player.secretCityId, emptyTk).rawHops
+      ? evaluateShortestDistances(player.secretCityId, emptyTk, pack).rawHops
       : {};
 
     const neededPoints = state.config.targetScore - (player.score + secretPts);
@@ -86,12 +91,12 @@
     let bestScore = -Infinity;
 
     state.publicCards.forEach((cid) => {
-      const city = GD.CITY_MAP[cid];
+      const city = pack.CITY_MAP[cid];
       if (!city) return;
       const d = Math.max(0.35, dist[cid]);
       const finishesQuota = city.points >= neededPoints ? 2.2 : 0;
-      const distToSecretPenalty = (secretDistMap[cid] || 4) * 0.22;
-      const utility = (city.points * 2.1 + finishesQuota) / (d + 0.6) - distToSecretPenalty;
+      const distToSecretPenalty = (secretDistMap[cid] || 4) * 0.2;
+      const utility = (city.points * 2.2 + finishesQuota) / (d + 0.6) - distToSecretPenalty;
 
       if (utility > bestScore) {
         bestScore = utility;
@@ -109,11 +114,10 @@
    * 当 goRule === 'pick' 时，利用手牌加权最短路找出通往目标最紧缺的车票颜色
    */
   function decideGoColor(state, player) {
-    const GD = global.GameData;
+    const pack = getPack(state);
     const colors = ['red', 'yellow', 'blue', 'green', 'purple'];
     const { targetCityId } = choosePrimaryTarget(state, player);
 
-    // 评估若分别获得这 5 种颜色中的 1 张，哪种能让通往 targetCityId 的加权距离降得最低（甚至直接可达！）
     let bestColor = colors[0];
     let bestDist = Infinity;
 
@@ -121,8 +125,7 @@
       const c = colors[i];
       const testTickets = Object.assign({}, player.tickets);
       testTickets[c] = (testTickets[c] || 0) + 1;
-      const d = evaluateShortestDistances(player.cityId, testTickets).dist[targetCityId];
-      // 同距离下优先补充当前手里数量最少的颜色以保持五色均衡
+      const d = evaluateShortestDistances(player.cityId, testTickets, pack).dist[targetCityId];
       const tieBreak = (player.tickets[c] || 0) * 0.01;
       if (d + tieBreak < bestDist) {
         bestDist = d + tieBreak;
@@ -137,11 +140,12 @@
    */
   function decideMoveSteps(state, player) {
     const GE = global.GameEngine;
-    const GD = global.GameData;
-    const reachable = GE.computeReachablePaths(player.cityId, player.tickets, 12);
+    const pack = getPack(state);
+    const mapId = state.config && state.config.mapId;
+    const reachable = GE.computeReachablePaths(player.cityId, player.tickets, 12, null, mapId);
     const reachableIds = Object.keys(reachable);
 
-    const secretCity = GD.CITY_MAP[player.secretCityId];
+    const secretCity = pack.CITY_MAP[player.secretCityId];
     const secretPts = secretCity ? secretCity.points : 0;
     const readyToWin = player.score + secretPts >= state.config.targetScore;
 
@@ -157,7 +161,7 @@
       state.publicCards.forEach((cid) => {
         if (reachable[cid]) {
           const plan = reachable[cid];
-          const pts = GD.CITY_MAP[cid].points;
+          const pts = pack.CITY_MAP[cid].points;
           const reachesWinQuota = player.score + pts + secretPts >= state.config.targetScore ? 5 : 0;
           const val = pts * 4 + reachesWinQuota - plan.wildUsed * 1.2 - plan.stepCount * 0.25;
           if (val > bestDirectValue) {
@@ -174,7 +178,7 @@
     // 3. 向主目标（够分时即为 secretCityId，未够分时为最优公共目标卡）稳步推进
     const { targetCityId } = choosePrimaryTarget(state, player);
     const emptyTk = { red: 0, yellow: 0, blue: 0, green: 0, purple: 0, wild: 0 };
-    const targetHopMap = evaluateShortestDistances(targetCityId, emptyTk).rawHops;
+    const targetHopMap = evaluateShortestDistances(targetCityId, emptyTk, pack).rawHops;
 
     const currentHops = targetHopMap[player.cityId];
     const totalHand = GE.countTotalTickets(player.tickets);
@@ -191,7 +195,6 @@
 
       if (plan.wildUsed > 0 && totalHand < 5 && hopGain < 2 && !readyToWin) return;
 
-      // 如果顺路停在中转城市还能白捡一张公共目标卡，给予额外加分
       const bonusCheckin = state.publicCards.includes(cid) ? 1.5 : 0;
       const score = hopGain * 2.0 + bonusCheckin - plan.wildUsed * 1.4 - plan.stepCount * 0.15;
       if (score > bestAdvanceVal) {

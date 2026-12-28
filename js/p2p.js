@@ -352,6 +352,9 @@
 
       if (action === 'UPDATE_CONFIG') {
         if (!isHost || hostRoom.game) return { ok: false, error: '无法修改规则' };
+        if (payload.mapId === 'world' || payload.mapId === 'china') {
+          hostRoom.config.mapId = payload.mapId;
+        }
         if (payload.targetScore) {
           hostRoom.config.targetScore = GE.clampTargetScore(payload.targetScore);
         }
@@ -503,6 +506,7 @@
               hostSeatId: hostSeat.id,
               kickedTokens: new Set(),
               config: {
+                mapId: options && options.mapId === 'china' ? 'china' : 'world',
                 targetScore: GE.clampTargetScore(options && options.targetScore),
                 stackingEnabled: !options || options.stackingEnabled !== false,
                 routeHintsEnabled: !options || options.routeHintsEnabled !== false,

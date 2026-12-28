@@ -43,8 +43,19 @@
     return Math.min(40, Math.max(4, n));
   }
 
+  function resolveMapPack(GD, mapIdOrState, fallbackCityId) {
+    if (typeof GD.getMapPack === 'function') {
+      if (mapIdOrState) return GD.getMapPack(mapIdOrState);
+      if (fallbackCityId && !GD.CITY_MAP[fallbackCityId] && global.WorldData && global.WorldData.CITY_MAP[fallbackCityId]) {
+        return global.WorldData;
+      }
+      return GD.CHINA_PACK || GD;
+    }
+    return GD;
+  }
+
   /**
-   * 创建一局新游戏状态
+   * 创建一局新游戏状态（支持 'world' 环球世界大版图 & 'china' 经典中国版图）
    */
   function createGame(playerConfigs, options) {
     const GD = getGameData();
@@ -53,7 +64,13 @@
     }
 
     const opts = options || {};
+    const requestedMapId = opts.mapId === 'world' && global.WorldData ? 'world' : opts.mapId === 'china' ? 'china' : (opts.mapId ? 'china' : 'china');
+    const pack = resolveMapPack(GD, requestedMapId);
+    const publicTargetCount = pack.publicTargetCount || (requestedMapId === 'world' ? 5 : 3);
+
     const config = {
+      mapId: pack.id || 'china',
+      publicTargetCount,
       targetScore: clampTargetScore(opts.targetScore),
       stackingEnabled: opts.stackingEnabled !== false,
       routeHintsEnabled: opts.routeHintsEnabled !== false,
@@ -61,7 +78,7 @@
       bonusStartTicket: Boolean(opts.bonusStartTicket)
     };
 
-    const deck = shuffle(GD.DESTINATION_CARDS.map((c) => c.id));
+    const deck = shuffle(pack.DESTINATION_CARDS.map((c) => c.id));
     const colorKeys = ['red', 'yellow', 'blue', 'green', 'purple'];
     const usedIds = new Set();
 
@@ -98,19 +115,20 @@
     });
 
     const publicCards = [];
-    while (publicCards.length < 3 && deck.length > 0) {
+    while (publicCards.length < publicTargetCount && deck.length > 0) {
       publicCards.push(deck.pop());
     }
 
     // 起点北京按行动逆序叠放 [Pn-1, ..., P1, P0]，先手玩家 P0 在最上方
     const cityStacks = {};
-    GD.CITIES.forEach((c) => {
+    pack.CITIES.forEach((c) => {
       cityStacks[c.id] = [];
     });
     for (let i = players.length - 1; i >= 0; i--) {
       cityStacks.beijing.push(players[i].id);
     }
 
+    const mapTitle = config.mapId === 'world' ? '环球山河之旅（中国+世界六大洲）' : '山河之旅（中国篇）';
     return {
       id: 'game_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
       status: 'PLAYING',
@@ -121,6 +139,7 @@
       lastDice: null,
       pendingGoPicks: 0,
       emptyDeckTurns: 0,
+      deckCycles: 1,
       deck,
       publicCards,
       players,
@@ -128,7 +147,7 @@
       winnerId: null,
       lastEvent: {
         type: 'GAME_START',
-        message: '山河之旅正式启程！所有旅行者从首都【北京】出发。',
+        message: `${mapTitle}正式启程！所有旅行者从首都【北京】出发。`,
         ts: Date.now()
       },
       logs: [
@@ -136,7 +155,7 @@
           id: 1,
           round: 1,
           type: 'system',
-          text: `🎉 旅程开启！全员从【北京】出发，集满 ${config.targetScore} 分（含秘密终点分值）并抵达秘密终点即可获胜！`
+          text: `🎉 ${mapTitle}开启！全员从【北京】出发，集满 ${config.targetScore} 分（含秘密终点分值）并抵达秘密终点即可获胜！`
         }
       ]
     };
@@ -279,12 +298,14 @@
    * @param {number} maxSteps 最大步数（默认 12）
    * @param {Object} blockedCities 可选，本回合已途经禁止折返的城市集合 { cityId: true }
    */
-  function computeReachablePaths(startCityId, tickets, maxSteps, blockedCities) {
+  function computeReachablePaths(startCityId, tickets, maxSteps, blockedCities, mapId) {
     const GD = getGameData();
-    if (!GD.CITY_MAP[startCityId] || !tickets || typeof tickets !== 'object') {
+    const pack = resolveMapPack(GD, mapId, startCityId);
+    if (!pack.CITY_MAP[startCityId] || !tickets || typeof tickets !== 'object') {
       return {};
     }
     const limit = typeof maxSteps === 'number' && maxSteps >= 0 ? Math.floor(maxSteps) : 12;
+    const maxEdgeCost = pack.id === 'world' ? 2 : 1;
     const results = {};
     const initRem = {
       red: Math.max(0, tickets.red || 0),
@@ -299,8 +320,8 @@
     const initVisited = Object.assign({}, blockedCities || {});
     initVisited[startCityId] = true;
 
-    // 按 (wildUsed, stepCount) 分桶队列，实现 O(1) 取出最优前沿节点
-    const maxWildPossible = Math.min(limit, initRem.wild);
+    // 按 (wildUsed, stepCount) 分桶队列，实现 O(1) 取出最优前沿节点（兼容 cost=1 与越洋航线 cost=2）
+    const maxWildPossible = Math.min(limit * maxEdgeCost, initRem.wild);
     const buckets = [];
     for (let w = 0; w <= maxWildPossible; w++) {
       const byStep = [];
@@ -317,20 +338,23 @@
     });
     let totalQueued = 1;
 
-    // paretoAtCity[cityId] = Array<{ w, c0, c1, c2, c3, c4, c5 }>
+    // paretoAtCity[cityId] = Array<{ w, sl, c0, c1, c2, c3, c4, c5 }>
     const paretoAtCity = {};
 
     function isDominatedOrRecord(cityId, wildUsed, rem, stepsLeft) {
-      const c0 = rem.red < stepsLeft ? rem.red : stepsLeft;
-      const c1 = rem.yellow < stepsLeft ? rem.yellow : stepsLeft;
-      const c2 = rem.blue < stepsLeft ? rem.blue : stepsLeft;
-      const c3 = rem.green < stepsLeft ? rem.green : stepsLeft;
-      const c4 = rem.purple < stepsLeft ? rem.purple : stepsLeft;
-      const c5 = rem.wild < stepsLeft ? rem.wild : stepsLeft;
+      const cap = stepsLeft * maxEdgeCost;
+      const totalRem = rem.red + rem.yellow + rem.blue + rem.green + rem.purple + rem.wild;
+      const sl = stepsLeft < totalRem ? stepsLeft : totalRem;
+      const c0 = rem.red < cap ? rem.red : cap;
+      const c1 = rem.yellow < cap ? rem.yellow : cap;
+      const c2 = rem.blue < cap ? rem.blue : cap;
+      const c3 = rem.green < cap ? rem.green : cap;
+      const c4 = rem.purple < cap ? rem.purple : cap;
+      const c5 = rem.wild < cap ? rem.wild : cap;
 
       let list = paretoAtCity[cityId];
       if (!list) {
-        paretoAtCity[cityId] = [{ w: wildUsed, c0, c1, c2, c3, c4, c5 }];
+        paretoAtCity[cityId] = [{ w: wildUsed, sl, c0, c1, c2, c3, c4, c5 }];
         return false;
       }
 
@@ -338,6 +362,7 @@
         const p = list[i];
         if (
           p.w <= wildUsed &&
+          p.sl >= sl &&
           p.c0 >= c0 &&
           p.c1 >= c1 &&
           p.c2 >= c2 &&
@@ -356,6 +381,7 @@
           const p = list[i];
           const curDominatesOld =
             wildUsed <= p.w &&
+            sl >= p.sl &&
             c0 >= p.c0 &&
             c1 >= p.c1 &&
             c2 >= p.c2 &&
@@ -364,7 +390,7 @@
             c5 >= p.c5;
           if (!curDominatesOld) filtered.push(p);
         }
-        filtered.push({ w: wildUsed, c0, c1, c2, c3, c4, c5 });
+        filtered.push({ w: wildUsed, sl, c0, c1, c2, c3, c4, c5 });
         paretoAtCity[cityId] = filtered;
         return false;
       }
@@ -392,20 +418,18 @@
           const nextStepsLen = curr.steps.length + 1;
           const stepsLeft = limit - nextStepsLen;
 
-          const neighbors = GD.ADJACENCY[curr.cityId] || [];
+          const neighbors = pack.ADJACENCY[curr.cityId] || [];
           for (let i = 0; i < neighbors.length; i++) {
             const edge = neighbors[i];
             if (curr.visited[edge.to]) continue;
 
-            let ticketUsed = null;
-            let nextWild = curr.wildUsed;
-            if (curr.rem[edge.color] > 0) {
-              ticketUsed = edge.color;
-            } else if (curr.rem.wild > 0) {
-              ticketUsed = 'wild';
-              nextWild += 1;
-            }
-            if (!ticketUsed || nextWild > maxWildPossible) continue;
+            const cost = edge.cost || 1;
+            const pureUsed = Math.min(cost, curr.rem[edge.color] || 0);
+            const wildNeeded = cost - pureUsed;
+            if ((curr.rem.wild || 0) < wildNeeded) continue;
+
+            const nextWild = curr.wildUsed + wildNeeded;
+            if (nextWild > maxWildPossible) continue;
 
             const nextRem = {
               red: curr.rem.red,
@@ -415,11 +439,17 @@
               purple: curr.rem.purple,
               wild: curr.rem.wild
             };
-            nextRem[ticketUsed] -= 1;
+            if (pureUsed > 0) nextRem[edge.color] -= pureUsed;
+            if (wildNeeded > 0) nextRem.wild -= wildNeeded;
 
             if (isDominatedOrRecord(edge.to, nextWild, nextRem, stepsLeft)) {
               continue;
             }
+
+            const ticketsList = [];
+            for (let k = 0; k < pureUsed; k++) ticketsList.push(edge.color);
+            for (let k = 0; k < wildNeeded; k++) ticketsList.push('wild');
+            const ticketUsed = pureUsed > 0 ? edge.color : 'wild';
 
             const nextVisited = Object.assign({}, curr.visited);
             nextVisited[edge.to] = true;
@@ -432,7 +462,9 @@
                   from: curr.cityId,
                   to: edge.to,
                   edgeColor: edge.color,
+                  cost,
                   ticketUsed,
+                  ticketsList,
                   edgeId: edge.edgeId
                 }
               ]),
@@ -449,11 +481,37 @@
   }
 
   /**
-   * 步骤二 & 三：提交移动路线（严格校验类型、简单路径禁折返环路、车票精确匹配）并结算叠放搭便车、打卡与胜负
+   * 当公共目标牌堆抽空时，自动将未被占用的非秘密、非当前公共目标城市洗牌循环补入牌堆，彻底杜绝高分局“城市不够用、不刷公共目标”！
+   */
+  function replenishDeckIfEmpty(state, pack) {
+    if (state.deck.length > 0) return false;
+    const activePubSet = new Set(state.publicCards);
+    const secretSet = new Set(state.players.map((p) => p.secretCityId).filter(Boolean));
+    const eligible = pack.DESTINATION_CARDS.map((c) => c.id).filter((cid) => {
+      if (activePubSet.has(cid)) return false;
+      if (secretSet.has(cid)) return false;
+      const st = state.cityStacks[cid];
+      if (Array.isArray(st) && st.length > 0) return false;
+      return true;
+    });
+    if (eligible.length === 0) return false;
+    state.deck = shuffle(eligible);
+    state.deckCycles = (state.deckCycles || 1) + 1;
+    addLog(
+      state,
+      'system',
+      `🔄 目标城市牌堆已完成一轮游历！系统已将 ${eligible.length} 座未占用城市重新洗牌补入目标牌堆（开启第 ${state.deckCycles} 轮巡礼）！`
+    );
+    return true;
+  }
+
+  /**
+   * 步骤二 & 三：提交移动路线（严格校验类型、简单路径禁折返环路、车票精确匹配，兼容 1 票铁路/轮渡与 2 票洲际越洋航线）
    */
   function commitMove(state, playerId, steps) {
     const GD = getGameData();
     if (!state || state.status !== 'PLAYING') return { ok: false, error: '游戏已结束' };
+    const pack = resolveMapPack(GD, state);
     const player = getCurrentPlayer(state);
     if (!player || player.id !== playerId) return { ok: false, error: '还没轮到你的回合' };
     if (state.turnPhase !== 'MOVE') return { ok: false, error: '请先投掷骰子' };
@@ -479,38 +537,71 @@
         return { ok: false, error: '单次行程不能重复折返经过同一座城市' };
       }
 
-      const adj = (GD.ADJACENCY[cursorCity] || []).find(
+      const adj = (pack.ADJACENCY[cursorCity] || []).find(
         (e) => e.to === st.to && (!st.edgeColor || e.color === st.edgeColor)
       );
       if (!adj) {
         return { ok: false, error: `两城之间不存在匹配的连接路线` };
       }
 
-      let useKey = st.ticketUsed;
-      if (useKey != null) {
+      const cost = adj.cost || 1;
+      let stepTicketsList = [];
+
+      if (st.ticketsList != null && (!Array.isArray(st.ticketsList) || st.ticketsList.length !== cost)) {
+        return { ok: false, error: '指定的车票张数与该段路线消耗不匹配' };
+      }
+
+      if (Array.isArray(st.ticketsList) && st.ticketsList.length === cost) {
+        for (let k = 0; k < st.ticketsList.length; k++) {
+          const tk = st.ticketsList[k];
+          if (tk !== adj.color && tk !== 'wild') {
+            return { ok: false, error: '指定的车票颜色与该段路线不匹配' };
+          }
+          if ((tempTickets[tk] || 0) <= 0) {
+            return {
+              ok: false,
+              error: `所需车票不足，无法通过 ${pack.CITY_MAP[cursorCity].name} → ${pack.CITY_MAP[st.to].name}`
+            };
+          }
+          tempTickets[tk] -= 1;
+          stepTicketsList.push(tk);
+        }
+      } else if (cost === 1 && st.ticketUsed != null) {
+        const useKey = st.ticketUsed;
         if (useKey !== adj.color && useKey !== 'wild') {
           return { ok: false, error: '指定的车票颜色与该段路线不匹配' };
         }
         if ((tempTickets[useKey] || 0) <= 0) {
-          return { ok: false, error: `所需车票不足，无法通过 ${GD.CITY_MAP[cursorCity].name} → ${GD.CITY_MAP[st.to].name}` };
+          return {
+            ok: false,
+            error: `所需车票不足，无法通过 ${pack.CITY_MAP[cursorCity].name} → ${pack.CITY_MAP[st.to].name}`
+          };
         }
+        tempTickets[useKey] -= 1;
+        stepTicketsList.push(useKey);
       } else {
-        if ((tempTickets[adj.color] || 0) > 0) {
-          useKey = adj.color;
-        } else if ((tempTickets.wild || 0) > 0) {
-          useKey = 'wild';
-        } else {
-          return { ok: false, error: `车票不足，无法通过 ${GD.CITY_MAP[cursorCity].name} → ${GD.CITY_MAP[st.to].name}` };
+        const pureTake = Math.min(cost, tempTickets[adj.color] || 0);
+        const wildTake = cost - pureTake;
+        if ((tempTickets.wild || 0) < wildTake) {
+          return {
+            ok: false,
+            error: `车票不足（需 ${cost} 张${GD.TICKET_TYPES[adj.color].shortName}或GO万能票），无法通过 ${pack.CITY_MAP[cursorCity].name} → ${pack.CITY_MAP[st.to].name}`
+          };
         }
+        if (pureTake > 0) tempTickets[adj.color] -= pureTake;
+        if (wildTake > 0) tempTickets.wild -= wildTake;
+        for (let k = 0; k < pureTake; k++) stepTicketsList.push(adj.color);
+        for (let k = 0; k < wildTake; k++) stepTicketsList.push('wild');
       }
 
-      tempTickets[useKey] -= 1;
       visitedInTurn.add(st.to);
       normalizedSteps.push({
         from: cursorCity,
         to: st.to,
         edgeColor: adj.color,
-        ticketUsed: useKey,
+        cost,
+        ticketUsed: stepTicketsList[0],
+        ticketsList: stepTicketsList,
         edgeId: adj.edgeId
       });
       cursorCity = st.to;
@@ -552,9 +643,11 @@
         }
       });
 
-      const spentSummary = normalizedSteps.map((s) => GD.TICKET_TYPES[s.ticketUsed].emoji).join('');
-      const pathNames = [GD.CITY_MAP[startCityId].name]
-        .concat(normalizedSteps.map((s) => GD.CITY_MAP[s.to].name))
+      const spentSummary = normalizedSteps
+        .map((s) => (s.ticketsList || [s.ticketUsed]).map((tk) => GD.TICKET_TYPES[tk].emoji).join(''))
+        .join('');
+      const pathNames = [pack.CITY_MAP[startCityId].name]
+        .concat(normalizedSteps.map((s) => pack.CITY_MAP[s.to].name))
         .join(' → ');
 
       if (carriedIds.length > 0) {
@@ -570,21 +663,25 @@
           `🚂 ${player.name} 消耗 ${spentSummary} 沿 [${pathNames}] 前进，并顺风车带走了叠在上面的 ${carriedNames}！`
         );
       } else {
-        addLog(state, 'move', `🚂 ${player.name} 消耗 ${spentSummary} 沿 [${pathNames}] 抵达了【${GD.CITY_MAP[finalCityId].name}】。`);
+        addLog(state, 'move', `🚂 ${player.name} 消耗 ${spentSummary} 沿 [${pathNames}] 抵达了【${pack.CITY_MAP[finalCityId].name}】。`);
       }
     } else {
-      addLog(state, 'stay', `🛑 ${player.name} 选择在【${GD.CITY_MAP[finalCityId].name}】休整停留，积攒车票。`);
+      addLog(state, 'stay', `🛑 ${player.name} 选择在【${pack.CITY_MAP[finalCityId].name}】休整停留，积攒车票。`);
     }
 
-    // 步骤三（1）：公共目标城市打卡
+    // 步骤三（1）：公共目标城市打卡（若牌堆抽空则自动触发未占用城市洗牌补给，确保公共目标永不枯竭！）
     let checkedInCardId = null;
     let newPublicCardId = null;
     const pubIdx = state.publicCards.indexOf(finalCityId);
     if (pubIdx !== -1) {
       checkedInCardId = finalCityId;
-      const cityInfo = GD.CITY_MAP[checkedInCardId];
+      const cityInfo = pack.CITY_MAP[checkedInCardId];
       player.collectedCards.push(checkedInCardId);
       player.score += cityInfo.points;
+
+      if (state.deck.length === 0) {
+        replenishDeckIfEmpty(state, pack);
+      }
 
       if (state.deck.length > 0) {
         newPublicCardId = state.deck.pop();
@@ -593,16 +690,24 @@
         state.publicCards.splice(pubIdx, 1);
       }
 
+      // 若此前出现过空位且本轮补牌后仍有余牌，自动补齐到标准公共目标张数
+      const desiredPubCount = state.config.publicTargetCount || pack.publicTargetCount || 3;
+      while (state.publicCards.length < desiredPubCount && state.deck.length > 0) {
+        const extraId = state.deck.pop();
+        if (!newPublicCardId) newPublicCardId = extraId;
+        state.publicCards.push(extraId);
+      }
+
       addLog(
         state,
         'checkin',
         `📸 打卡成功！${player.name} 在【${cityInfo.name}】赢得城市卡（+${cityInfo.points}分，当前公开分 ${player.score} 分）！` +
-          (newPublicCardId ? ` 新翻开公共目标：【${GD.CITY_MAP[newPublicCardId].name}】(${GD.CITY_MAP[newPublicCardId].points}分)。` : '')
+          (newPublicCardId ? ` 新翻开公共目标：【${pack.CITY_MAP[newPublicCardId].name}】(${pack.CITY_MAP[newPublicCardId].points}分)。` : '')
       );
     }
 
     // 步骤三（2）：双重胜利条件判定
-    const secretCity = GD.CITY_MAP[player.secretCityId];
+    const secretCity = pack.CITY_MAP[player.secretCityId];
     const totalWithSecret = player.score + (secretCity ? secretCity.points : 0);
     let won = false;
     let winReason = null;
@@ -620,18 +725,18 @@
       );
     }
 
-    // 牌堆与桌面公共卡全部耗尽兜底：若全场已无人够分冲线则立即按总分结算；若有人够分则给予 10 轮冲刺期后结算
-    if (!won && state.deck.length === 0 && state.publicCards.length === 0) {
+    // 兜底结算（处理人工清空牌堆测试或超长 150 回合上限保护）
+    if (!won && ((state.deck.length === 0 && state.publicCards.length === 0) || state.round >= 150)) {
       state.emptyDeckTurns = (state.emptyDeckTurns || 0) + 1;
       const anyCanReachTarget = state.players.some((p) => {
-        const sc = GD.CITY_MAP[p.secretCityId];
+        const sc = pack.CITY_MAP[p.secretCityId];
         return p.score + (sc ? sc.points : 0) >= state.config.targetScore;
       });
-      if (!anyCanReachTarget || state.emptyDeckTurns >= state.players.length * 10) {
+      if (state.round >= 150 || !anyCanReachTarget || state.emptyDeckTurns >= state.players.length * 10) {
         let bestP = state.players[0];
         let bestTot = -1;
         state.players.forEach((p) => {
-          const sc = GD.CITY_MAP[p.secretCityId];
+          const sc = pack.CITY_MAP[p.secretCityId];
           const tot = p.score + (sc ? sc.points : 0);
           if (tot > bestTot || (tot === bestTot && p.collectedCards.length > bestP.collectedCards.length)) {
             bestTot = tot;
@@ -646,7 +751,7 @@
         addLog(
           state,
           'win',
-          `🏆 全国公共城市卡已悉数游历完毕！经积分结算，${bestP.name} 以总分 ${bestTot} 分夺得本次山河之旅总冠军！`
+          `🏆 环球旅途圆满收官！经积分结算，${bestP.name} 以总分 ${bestTot} 分夺得本次总冠军！`
         );
       }
     }

@@ -512,15 +512,72 @@
   ROUTES.forEach((r, idx) => {
     const edgeId = `e_${idx}`;
     r.id = edgeId;
+    r.cost = r.cost || 1;
     if (!ADJACENCY[r.from] || !ADJACENCY[r.to]) {
       throw new Error(`无效的路线端点: ${r.from} <-> ${r.to}`);
     }
-    ADJACENCY[r.from].push({ to: r.to, color: r.color, type: r.type || 'rail', edgeId });
-    ADJACENCY[r.to].push({ to: r.from, color: r.color, type: r.type || 'rail', edgeId });
+    ADJACENCY[r.from].push({
+      to: r.to,
+      color: r.color,
+      type: r.type || 'rail',
+      cost: r.cost,
+      wrap: null,
+      edgeId
+    });
+    ADJACENCY[r.to].push({
+      to: r.from,
+      color: r.color,
+      type: r.type || 'rail',
+      cost: r.cost,
+      wrap: null,
+      edgeId
+    });
   });
 
   // 49张可抽取的城市卡（除北京外的所有城市）
   const DESTINATION_CARDS = CITIES.filter((c) => !c.isStart);
+
+  const CHINA_PACK = {
+    id: 'china',
+    name: '经典中国山河版',
+    viewWidth: 1280,
+    viewHeight: 900,
+    publicTargetCount: 3,
+    regions: ['全部', '华北', '东北', '华东', '华中', '华南', '西南', '西北'],
+    CITIES,
+    CITY_MAP,
+    ROUTES,
+    ADJACENCY,
+    DESTINATION_CARDS
+  };
+
+  function normalizeMapId(mapId) {
+    if (mapId === 'china') return 'china';
+    if (mapId === 'world' && global.WorldData) return 'world';
+    return global.WorldData ? 'world' : 'china';
+  }
+
+  function getMapPack(mapIdOrState) {
+    const rawId =
+      typeof mapIdOrState === 'string'
+        ? mapIdOrState
+        : mapIdOrState && mapIdOrState.config && mapIdOrState.config.mapId
+        ? mapIdOrState.config.mapId
+        : 'china';
+    return rawId === 'world' && global.WorldData ? global.WorldData : CHINA_PACK;
+  }
+
+  function hasCityInMap(mapIdOrState, cityId) {
+    const pack = getMapPack(mapIdOrState);
+    return typeof cityId === 'string' && Object.prototype.hasOwnProperty.call(pack.CITY_MAP, cityId);
+  }
+
+  function getCityInMap(mapIdOrState, cityId) {
+    const pack = getMapPack(mapIdOrState);
+    return typeof cityId === 'string' && Object.prototype.hasOwnProperty.call(pack.CITY_MAP, cityId)
+      ? pack.CITY_MAP[cityId]
+      : null;
+  }
 
   global.GameData = {
     TICKET_TYPES,
@@ -530,6 +587,17 @@
     CITY_MAP,
     ROUTES,
     ADJACENCY,
-    DESTINATION_CARDS
+    DESTINATION_CARDS,
+    CHINA_PACK,
+    get MAPS() {
+      return {
+        china: CHINA_PACK,
+        world: global.WorldData || CHINA_PACK
+      };
+    },
+    normalizeMapId,
+    getMapPack,
+    hasCityInMap,
+    getCityInMap
   };
 })(typeof window !== 'undefined' ? window : globalThis);
