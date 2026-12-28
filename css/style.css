@@ -1179,6 +1179,26 @@ button:disabled {
   stroke-dasharray: 7, 6;
 }
 
+.route-line.route-air {
+  stroke-width: 3.5;
+  stroke-dasharray: 11, 5, 2.5, 5;
+}
+
+.atlantic-portal-pill {
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.atlantic-portal-pill:hover {
+  opacity: 0.9;
+}
+
+.atlantic-portal-pill.portal-reachable rect {
+  stroke: #ffd166;
+  stroke-width: 3px;
+  filter: drop-shadow(0 0 6px rgba(255, 209, 102, 0.95));
+}
+
 .route-ties {
   fill: none;
   stroke: rgba(255, 255, 255, 0.52);
@@ -1911,11 +1931,20 @@ button:disabled {
   font-size: 12px;
 }
 
-/* ==================== 右侧公共目标卡 & 相册 ==================== */
+/* ==================== 右侧公共目标卡 (支持 3~5 张自动滚动) & 相册 ==================== */
+.public-targets-panel {
+  max-height: 66%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
 .public-cards-list {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  overflow-y: auto;
+  padding-right: 2px;
 }
 
 .city-target-card {
@@ -2320,19 +2349,29 @@ button:disabled {
     gap: 5px;
   }
 
-  /* 顶部 3 张公共目标快捷条 */
+  /* 顶部 3~5 张公共目标快捷条 */
   .mobile-target-strip {
     gap: 5px;
     flex-shrink: 0;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    padding-bottom: 1px;
+  }
+
+  .mobile-target-strip::-webkit-scrollbar {
+    display: none;
   }
 
   .m-target-chip {
-    flex: 1;
-    min-width: 0;
+    flex: 1 0 auto;
+    min-width: 98px;
+    gap: 4px;
     background: #fff9ec;
     border: 1.5px solid #e6c88a;
     border-radius: 9px;
-    padding: 4px 6px;
+    padding: 4px 7px;
     display: flex;
     align-items: center;
     justify-content: space-between;
