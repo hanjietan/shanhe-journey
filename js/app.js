@@ -96,6 +96,7 @@
     justGainedTickets: null, // { playerId, counts: { red: 1, ... } }
     latestNewPublicCardId: null, // 最新从牌堆翻出的那张公共目标卡 ID
     goTrayMinimized: false, // GO! 选色托盘是否临时折叠看大图
+    aiCheckinNotifications: [], // Array<{ id, html, timerId }> 机器人打卡顶部轻量提醒队列
     drawOverlayTimer: null,
     aiTimer: null,
     rollTimer: null,
@@ -235,6 +236,7 @@
         s.avatar = safeAvatar(s.avatar);
         s.color = safeColor(s.color, '#E63946');
         s.accent = safeColor(s.accent, '#FFD6D9');
+        s.isAI = Boolean(s.isAI);
         s.controlledByMe = Boolean(s.controlledByMe || snap.myPlayerIds.includes(s.id));
         s.deviceNum = Math.max(0, Math.floor(Number(s.deviceNum) || 0));
         s.deviceSeatCount = Math.max(1, Math.floor(Number(s.deviceSeatCount) || 1));
@@ -301,6 +303,7 @@
           p.avatar = safeAvatar(p.avatar);
           p.color = safeColor(p.color, '#E63946');
           p.accent = safeColor(p.accent, '#FFD6D9');
+          p.isAI = Boolean(p.isAI);
           p.score = Math.max(0, Math.floor(Number(p.score) || 0));
           p.cityId = hasPackCity(p.cityId) ? p.cityId : 'beijing';
           p.secretCityId = p.secretCityId && hasPackCity(p.secretCityId) ? p.secretCityId : null;
@@ -395,6 +398,53 @@
       app.drawOverlayTimer = null;
     }
     $('ticketDrawOverlay').classList.add('hidden');
+  }
+
+  function renderAiCheckinToast() {
+    const el = $('aiCheckinToast');
+    if (!el) return;
+    if (!app.aiCheckinNotifications || app.aiCheckinNotifications.length === 0) {
+      el.innerHTML = '';
+      el.classList.add('hidden');
+      return;
+    }
+    el.innerHTML = app.aiCheckinNotifications
+      .map((item) => `<div class="ai-checkin-pill">${item.html}</div>`)
+      .join('');
+    el.classList.remove('hidden');
+  }
+
+  function clearAiCheckinToasts() {
+    if (Array.isArray(app.aiCheckinNotifications)) {
+      app.aiCheckinNotifications.forEach((item) => {
+        if (item.timerId) clearTimeout(item.timerId);
+      });
+    }
+    app.aiCheckinNotifications = [];
+    renderAiCheckinToast();
+  }
+
+  function showAiCheckinTopToast(player, cityId, newPublicCardId) {
+    const city = getCity(cityId, app.game);
+    if (!player || !city) return;
+    const newCity = newPublicCardId ? getCity(newPublicCardId, app.game) : null;
+    const id = `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    const html =
+      `🤖 <span style="color:#ffe28a">${escapeHtml(player.name)}</span> 到达【${city.icon}${city.name}】打卡 ` +
+      `<span style="color:#ffd166">+${city.points}分</span>（累计 ${player.score} 分）` +
+      (newCity ? ` · 🆕新目标【${newCity.icon}${newCity.name} +${newCity.points}分】` : '');
+
+    if (app.aiCheckinNotifications.length >= 2) {
+      const oldest = app.aiCheckinNotifications.shift();
+      if (oldest && oldest.timerId) clearTimeout(oldest.timerId);
+    }
+    const timerId = setTimeout(() => {
+      app.aiCheckinNotifications = app.aiCheckinNotifications.filter((it) => it.id !== id);
+      renderAiCheckinToast();
+    }, 4600);
+
+    app.aiCheckinNotifications.push({ id, html, timerId });
+    renderAiCheckinToast();
   }
 
   function stopSecretPeek(shouldRender) {
@@ -1421,6 +1471,7 @@
         $('secretDrawModal').classList.add('hidden');
         stopSecretPeek(false);
         hideTicketDrawOverlay();
+        clearAiCheckinToasts();
         app.plannedSteps = [];
         app.justGainedTickets = null;
         app.latestNewPublicCardId = null;
@@ -1456,6 +1507,7 @@
     clearRollTimer();
     stopSecretPeek(false);
     hideTicketDrawOverlay();
+    clearAiCheckinToasts();
     closeMobileDrawer();
     app.focusedCityId = null;
     if (app.mode === 'LOCAL') {
@@ -1512,6 +1564,7 @@
     unlockOnlineAction();
     stopSecretPeek(false);
     hideTicketDrawOverlay();
+    clearAiCheckinToasts();
     closeMobileDrawer();
     app.focusedCityId = null;
     if (app.mode === 'LOCAL') {
@@ -3093,6 +3146,7 @@
 
     if (ev.type === 'MOVE_COMPLETED' || ev.type === 'GAME_WON') {
       app.justGainedTickets = null;
+      hideTicketDrawOverlay();
       if (ev.newPublicCardId) {
         app.latestNewPublicCardId = ev.newPublicCardId;
       }
@@ -3105,7 +3159,17 @@
 
       if (ev.checkedInCardId && !ev.won) {
         SoundFX.checkIn();
-        openCheckinPostcard(ev.playerId, ev.checkedInCardId, ev.newPublicCardId);
+        const checker = GameEngine.getPlayerById(g, ev.playerId);
+        const seatMeta =
+          app.mode === 'ONLINE' && app.online.roomSnap && Array.isArray(app.online.roomSnap.seats)
+            ? app.online.roomSnap.seats.find((s) => s.id === ev.playerId)
+            : null;
+        const isRobot = Boolean((checker && checker.isAI) || (seatMeta && seatMeta.isAI));
+        if (isRobot) {
+          showAiCheckinTopToast(checker, ev.checkedInCardId, ev.newPublicCardId);
+        } else {
+          openCheckinPostcard(ev.playerId, ev.checkedInCardId, ev.newPublicCardId);
+        }
       }
 
       if (ev.won || g.status === 'FINISHED') {
